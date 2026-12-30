@@ -1,0 +1,6 @@
+---
+- name: Configure base OS hardening and wired switch mesh
+  hosts: all
+  become: true
+  roles:
+    - node-base

@@ -1,0 +1,11 @@
+---
+- name: Reload sshd
+  ansible.builtin.shell: |
+    if systemctl is-active --quiet ssh.service; then
+      systemctl reload ssh.service
+    elif systemctl is-active --quiet sshd.service; then
+      systemctl reload sshd.service
+    else
+      systemctl reload ssh || systemctl restart ssh.socket
+    fi
+  changed_when: true

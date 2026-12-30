@@ -16,6 +16,7 @@ spec:
           longhornUI:
             replicas: 1
           persistence:
+            defaultClass: false
             defaultClassReplicaCount: 2
   destination:
     server: https://kubernetes.default.svc

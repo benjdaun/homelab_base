@@ -1,0 +1,68 @@
+---
+- name: Deploy sshd hardening drop-in
+  ansible.builtin.template:
+    src: 99-hardening.conf.j2
+    dest: /etc/ssh/sshd_config.d/99-hardening.conf
+    owner: root
+    group: root
+    mode: "0644"
+    validate: "/usr/sbin/sshd -t -f %s"
+  notify: Reload sshd
+
+- name: Check current homelab-switch NetworkManager profile
+  ansible.builtin.command:
+    cmd: nmcli -t -f connection.interface-name,ipv4.method,ipv4.addresses,ipv4.never-default con show homelab-switch
+  register: nmcli_switch_check
+  changed_when: false
+  failed_when: false
+  when: wired_interface is defined and switch_ip is defined
+
+- name: Configure homelab-switch static IP on wired interface
+  ansible.builtin.shell: |
+    nmcli connection delete homelab-switch 2>/dev/null || true
+    nmcli connection add \
+      type ethernet \
+      con-name homelab-switch \
+      ifname "{{ wired_interface }}" \
+      ipv4.method manual \
+      ipv4.addresses "{{ switch_ip }}/24" \
+      ipv4.never-default yes \
+      ipv6.method link-local \
+      connection.autoconnect yes \
+      connection.autoconnect-priority 10
+    nmcli connection up homelab-switch
+  when:
+    - wired_interface is defined
+    - switch_ip is defined
+    - >-
+      nmcli_switch_check.rc != 0 or
+      ('connection.interface-name:' ~ wired_interface) not in nmcli_switch_check.stdout_lines or
+      ('ipv4.method:manual') not in nmcli_switch_check.stdout_lines or
+      ('ipv4.addresses:' ~ switch_ip ~ '/24') not in nmcli_switch_check.stdout_lines or
+      ('ipv4.never-default:yes') not in nmcli_switch_check.stdout_lines
+
+- name: Install Longhorn storage prerequisites (open-iscsi, nfs-common)
+  ansible.builtin.apt:
+    name:
+      - open-iscsi
+      - nfs-common
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Enable and start iscsid for Longhorn
+  ansible.builtin.systemd:
+    name: iscsid
+    enabled: true
+    state: started
+
+- name: Manage wired switch mesh entries in /etc/hosts
+  ansible.builtin.blockinfile:
+    path: /etc/hosts
+    marker: "# {mark} ANSIBLE MANAGED HOMELAB SWITCH MESH"
+    block: |
+      {% for host in groups['all'] %}
+      {% if hostvars[host].switch_ip is defined and hostvars[host].node_name is defined %}
+      {{ hostvars[host].switch_ip }} {{ hostvars[host].node_name }}.switch
+      {% endif %}
+      {% endfor %}
