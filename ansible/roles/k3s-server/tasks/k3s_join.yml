@@ -1,36 +1,56 @@
 ---
 - name: Check if K3s is already installed
-  stat:
+  ansible.builtin.stat:
     path: /usr/local/bin/k3s
   register: k3s_binary
 
-- name: Wait for first master to be ready
-  wait_for:
+- name: Wait for first master API to be reachable
+  ansible.builtin.wait_for:
     port: 6443
-    host: "{{ hostvars[groups['master'][0]]['ansible_default_ipv4']['address'] }}"
-    delay: 5
-    timeout: 300
+    host: "{{ groups['master'][0] }}"
+    delay: 2
+    timeout: 180
   when: not k3s_binary.stat.exists
 
-- name: Join additional servers to the cluster
-  shell: |
-    curl -sfL https://get.k3s.io | K3S_TOKEN={{ hostvars[groups['master'][0]]['k3s_cluster_token'] }} sh -s - server \
-      --server https://{{ hostvars[groups['master'][0]]['ansible_default_ipv4']['address'] }}:6443 \
-      --advertise-address={{ ansible_default_ipv4.address }} \
-      --node-ip {{ ansible_default_ipv4.address }} \
-      --tls-san={{ keepalived_vip }} \
-      --tls-san={{ ansible_default_ipv4.address }} \
-      --disable traefik \
-      --disable servicelb \
-      --node-name {{ hostvars[inventory_hostname]['node_name'] }}
-  become: yes
+- name: Ensure /etc/rancher/k3s directory exists
+  ansible.builtin.file:
+    path: /etc/rancher/k3s
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Write K3s server config.yaml
+  ansible.builtin.template:
+    src: k3s-config.yaml.j2
+    dest: /etc/rancher/k3s/config.yaml
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  register: k3s_join_config_result
+
+- name: Join additional K3s server to the HA cluster
+  ansible.builtin.shell: |
+    curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="{{ k3s_version }}" sh -s - server
   when: not k3s_binary.stat.exists
   register: k3s_join_result
 
-- name: Wait for K3s to be ready on this node
-  wait_for:
-    port: 6443
-    host: "{{ ansible_default_ipv4.address }}"
-    delay: 10
-    timeout: 180
-  when: k3s_join_result.changed
+- name: Restart K3s server if config changed on existing node
+  ansible.builtin.systemd:
+    name: k3s
+    state: restarted
+    enabled: true
+  when:
+    - k3s_binary.stat.exists
+    - k3s_join_config_result.changed
+
+- name: Wait for K3s API to be ready on this node
+  ansible.builtin.uri:
+    url: https://127.0.0.1:6443/readyz
+    validate_certs: false
+    status_code: [200, 401]
+  register: k3s_join_ready
+  until: k3s_join_ready.status in [200, 401]
+  retries: 60
+  delay: 5

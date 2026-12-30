@@ -1,0 +1,16 @@
+node-name: {{ node_name }}
+node-ip: {{ inventory_hostname }}
+advertise-address: {{ inventory_hostname }}
+flannel-iface: {{ wired_interface }}
+tls-san:
+  - {{ keepalived_vip }}
+  - {{ inventory_hostname }}
+disable:
+  - traefik
+  - servicelb
+{% if inventory_hostname == groups['master'][0] %}
+cluster-init: true
+{% else %}
+server: https://{{ groups['master'][0] }}:6443
+token: {{ hostvars[groups['master'][0]]['k3s_cluster_token'] }}
+{% endif %}

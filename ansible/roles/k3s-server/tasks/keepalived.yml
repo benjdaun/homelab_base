@@ -1,40 +1,36 @@
 ---
-- name: Install keepalived
-  apt:
-    name: keepalived
+- name: Install keepalived and curl
+  ansible.builtin.apt:
+    name:
+      - keepalived
+      - curl
     state: present
-    update_cache: yes
-  become: yes
+    update_cache: true
+    cache_valid_time: 3600
+  become: true
   tags: keepalived
 
-- name: Get first master IP address
-  set_fact:
-    first_master_ip: "{{ hostvars[groups['master'][0]]['ansible_default_ipv4']['address'] }}"
-  tags: keepalived
-
-- name: Calculate keepalived virtual IP (add 10 to first master IP)
-  set_fact:
-    keepalived_vip: "{{ first_master_ip | ansible.utils.ipmath(10) }}"
-  tags: keepalived
-
-- name: Display calculated VIP
-  debug:
-    msg: "Keepalived VIP will be: {{ keepalived_vip }}"
+- name: Display Keepalived VIP
+  ansible.builtin.debug:
+    msg: "Keepalived VIP: {{ keepalived_vip }}"
   tags: keepalived
 
 - name: Configure keepalived
-  template:
+  ansible.builtin.template:
     src: keepalived.conf.j2
     dest: /etc/keepalived/keepalived.conf
-    backup: yes
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
   notify: Restart keepalived
-  become: yes
+  become: true
   tags: keepalived
 
 - name: Enable and start keepalived
-  systemd:
+  ansible.builtin.systemd:
     name: keepalived
-    enabled: yes
+    enabled: true
     state: started
-  become: yes
+  become: true
   tags: keepalived

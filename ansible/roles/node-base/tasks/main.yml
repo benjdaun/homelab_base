@@ -66,3 +66,23 @@
       {{ hostvars[host].switch_ip }} {{ hostvars[host].node_name }}.switch
       {% endif %}
       {% endfor %}
+
+- name: Allow homelab LAN, switch mesh, and K3s pod/service CIDRs in UFW
+  ansible.builtin.command:
+    cmd: "ufw allow from {{ item }}"
+  loop:
+    - 192.168.0.0/24
+    - 10.10.0.0/24
+    - 10.42.0.0/16
+    - 10.43.0.0/16
+  register: ufw_allow_result
+  changed_when: "'Rule added' in ufw_allow_result.stdout"
+
+- name: Allow K3s pod CIDR routing in UFW
+  ansible.builtin.command:
+    cmd: "{{ item }}"
+  loop:
+    - ufw route allow from 10.42.0.0/16
+    - ufw route allow to 10.42.0.0/16
+  register: ufw_route_result
+  changed_when: "'Rule added' in ufw_route_result.stdout"

@@ -1,63 +1,104 @@
 ---
-- name: Check if K3s is already installed
-  stat:
+- name: Check if K3s binary is installed
+  ansible.builtin.stat:
     path: /usr/local/bin/k3s
   register: k3s_binary
 
-- name: Install K3s server (first master)
-  shell: |
-    curl -sfL https://get.k3s.io | sh -s - server \
-      --cluster-init \
-      --advertise-address={{ ansible_default_ipv4.address }} \
-      --node-ip {{ ansible_default_ipv4.address }} \
-      --tls-san={{ keepalived_vip }} \
-      --tls-san={{ ansible_default_ipv4.address }} \
-      --disable traefik \
-      --disable servicelb \
-      --node-name {{ hostvars[inventory_hostname]['node_name'] }}
-  become: yes
+- name: Check if embedded etcd is already initialized
+  ansible.builtin.stat:
+    path: /var/lib/rancher/k3s/server/db/etcd
+  register: k3s_etcd_dir
+
+- name: Check if SQLite state.db exists (pre-migration)
+  ansible.builtin.stat:
+    path: /var/lib/rancher/k3s/server/db/state.db
+  register: k3s_sqlite_db
+
+- name: Ensure /etc/rancher/k3s directory exists
+  ansible.builtin.file:
+    path: /etc/rancher/k3s
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Back up SQLite state.db before migrating to embedded etcd
+  when:
+    - k3s_binary.stat.exists
+    - not k3s_etcd_dir.stat.exists
+    - k3s_sqlite_db.stat.exists
+  block:
+    - name: Stop K3s cleanly for consistent SQLite backup
+      ansible.builtin.systemd:
+        name: k3s
+        state: stopped
+
+    - name: Create pre-etcd backup directory
+      ansible.builtin.file:
+        path: /var/lib/rancher/k3s/server/db/pre-etcd-backup
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Copy SQLite state.db files to backup directory
+      ansible.builtin.shell: cp -a /var/lib/rancher/k3s/server/db/state.db* /var/lib/rancher/k3s/server/db/pre-etcd-backup/
+      changed_when: true
+
+- name: Write K3s server config.yaml
+  ansible.builtin.template:
+    src: k3s-config.yaml.j2
+    dest: /etc/rancher/k3s/config.yaml
+    owner: root
+    group: root
+    mode: "0600"
+  register: k3s_config_result
+
+- name: Ensure existing k3s.service delegates flags to config.yaml (avoid duplicate slice flags like --node-ip)
+  ansible.builtin.replace:
+    path: /etc/systemd/system/k3s.service
+    regexp: 'ExecStart=/usr/local/bin/k3s \\\n[\s\S]*?(?=\n\n|\Z)'
+    replace: "ExecStart=/usr/local/bin/k3s server"
+  when: k3s_binary.stat.exists
+  register: k3s_unit_cleaned
+
+- name: Reload systemd if k3s.service was updated
+  ansible.builtin.systemd:
+    daemon_reload: true
+  when: k3s_unit_cleaned is changed
+
+- name: Install K3s server (first master) if not installed
+  ansible.builtin.shell: |
+    curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="{{ k3s_version }}" sh -s - server
   when: not k3s_binary.stat.exists
   register: k3s_install_result
 
-- name: Wait for K3s to be ready
-  wait_for:
-    port: 6443
-    host: "{{ ansible_default_ipv4.address }}"
-    delay: 10
-    timeout: 300
-  when: k3s_install_result.changed
+- name: Start or restart K3s server to apply config / migrate to embedded etcd
+  ansible.builtin.systemd:
+    name: k3s
+    state: restarted
+    enabled: true
+  when:
+    - k3s_binary.stat.exists
+    - k3s_config_result.changed or k3s_unit_cleaned.changed or not k3s_etcd_dir.stat.exists
 
-- name: Ensure kubeconfig directory exists
-  file:
-    path: "{{ project_dir }}/kubeconfigs/{{ env | default('dev') }}"
-    state: directory
-    mode: '0755'
-  delegate_to: localhost
-  become: no
-
-- name: Retrieve kubeconfig file from the first master node
-  fetch:
-    src: /etc/rancher/k3s/k3s.yaml
-    dest: "{{ project_dir }}/kubeconfigs/{{ env | default('dev') }}/{{ unique_hash }}-kubeconfig"
-    flat: yes
-  become: yes
-
-- name: Replace server IP in kubeconfig file to use VIP
-  lineinfile:
-    path: "{{ project_dir }}/kubeconfigs/{{ env | default('dev') }}/{{ unique_hash }}-kubeconfig"
-    regexp: 'https://127\.0\.0\.1:6443'
-    line: "    server: https://{{ keepalived_vip }}:6443"
-  delegate_to: localhost
-  become: no
-
-- name: Retrieve K3s server token
-  shell: cat /var/lib/rancher/k3s/server/token
-  register: k3s_token
-  become: yes
-  retries: 5
+- name: Wait for K3s API to be ready on first master
+  ansible.builtin.uri:
+    url: https://127.0.0.1:6443/readyz
+    validate_certs: false
+    status_code: [200, 401]
+  register: k3s_ready
+  until: k3s_ready.status in [200, 401]
+  retries: 60
   delay: 5
 
+- name: Retrieve K3s server token
+  ansible.builtin.slurp:
+    src: /var/lib/rancher/k3s/server/token
+  register: k3s_token_raw
+
 - name: Set K3s token as a fact
-  set_fact:
-    k3s_cluster_token: "{{ k3s_token.stdout }}"
+  ansible.builtin.set_fact:
+    k3s_cluster_token: "{{ k3s_token_raw.content | b64decode | trim }}"
+  no_log: true
 

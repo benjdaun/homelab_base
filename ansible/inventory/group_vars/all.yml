@@ -1,1 +1,3 @@
-project_dir: "/home/benjamindaunoravicius/homelab_base"
+project_dir: "/Users/benjdaun/workspace/homelab_base"
+keepalived_vip: "192.168.0.239"
+k3s_version: "v1.37.4+k3s1"

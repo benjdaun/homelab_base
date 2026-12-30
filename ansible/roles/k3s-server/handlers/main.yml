@@ -1,5 +1,6 @@
+---
 - name: Restart keepalived
-  service:
+  ansible.builtin.systemd:
     name: keepalived
     state: restarted
-  become: yes
+  become: true
