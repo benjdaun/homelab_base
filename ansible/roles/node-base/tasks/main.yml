@@ -86,3 +86,39 @@
     - ufw route allow to 10.42.0.0/16
   register: ufw_route_result
   changed_when: "'Rule added' in ufw_route_result.stdout"
+
+- name: Check AMD CPU boost sysfs knob
+  ansible.builtin.stat:
+    path: /sys/devices/system/cpu/cpufreq/boost
+  register: amd_boost_knob
+  tags: quiet-mode
+
+- name: Check Intel pstate no_turbo sysfs knob
+  ansible.builtin.stat:
+    path: /sys/devices/system/cpu/intel_pstate/no_turbo
+  register: intel_no_turbo_knob
+  tags: quiet-mode
+
+- name: Persist CPU turbo boost disabled via systemd-tmpfiles (quiet mode)
+  ansible.builtin.copy:
+    dest: /etc/tmpfiles.d/99-homelab-no-turbo.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      # Managed by Ansible (homelab_base node-base) — disable CPU turbo boost for quiet thermals
+      {% if amd_boost_knob.stat.exists %}
+      w /sys/devices/system/cpu/cpufreq/boost - - - - 0
+      {% elif intel_no_turbo_knob.stat.exists %}
+      w /sys/devices/system/cpu/intel_pstate/no_turbo - - - - 1
+      {% endif %}
+  when: amd_boost_knob.stat.exists or intel_no_turbo_knob.stat.exists
+  register: no_turbo_tmpfile
+  tags: quiet-mode
+
+- name: Apply CPU turbo boost tmpfiles rule immediately
+  ansible.builtin.command:
+    cmd: systemd-tmpfiles --create /etc/tmpfiles.d/99-homelab-no-turbo.conf
+  when: amd_boost_knob.stat.exists or intel_no_turbo_knob.stat.exists
+  changed_when: no_turbo_tmpfile.changed
+  tags: quiet-mode
