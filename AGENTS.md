@@ -17,5 +17,11 @@ Codify every persistent change in this repo before applying it:
 
 ## Network & Hardware Invariants
 
-- **Dual-network split:** Wi-Fi (`192.168.0.0/24`, DHCP-reserved on `192.168.0.1`) carries the default route and internet access. The unmanaged ethernet switch (`10.10.0.0/24`, `homelab-switch` profile) carries inter-node traffic and MUST keep `ipv4.never-default yes` so it never hijacks the default route.
+- **Dual-network split:** Wi-Fi (`192.168.0.0/24`, DHCP-reserved on `192.168.0.1`, DHCP pool `.10–.200`) carries the default route and internet access. The unmanaged ethernet switch (`10.10.0.0/24`, `homelab-switch` profile) carries inter-node and K3s Flannel/Longhorn replication traffic and MUST keep `ipv4.never-default yes` so it never hijacks the default route.
 - **Node quirks:** All three nodes run Pop!_OS 24.04 LTS and require an interactive `sudo` password (`-K` in Ansible). `beelink-amd` has an AMD Ryzen 7 5800H / Radeon Vega 8 (`gfx90c`, 16 GiB UMA) and no Linux PWM fan control (BIOS-managed fan curve).
+
+## Cluster Platform, Secrets & SSO
+
+- **3-Node HA K3s:** All three nodes run embedded etcd `control-plane,etcd` (`v1.37.4+k3s1`). Keepalived unicast VRRP serves the K3s API VIP at `192.168.0.239:6443` (`~/.kube/config`), and MetalLB L2 serves `192.168.0.240–250` with Traefik pinned to `192.168.0.240` (`*.lab.beavertech.xyz`).
+- **Vault autonomous operation (no root token needed):** Exchange a short-lived Kubernetes token from `ServiceAccount/vault-operator` (`vault` namespace) at `https://vault.lab.beavertech.xyz/v1/auth/kubernetes/login` with `role: "homelab-operator"` to manage `secret/homelab/*`, `auth/oidc/*`, and ACL policies. Never print or commit secrets.
+- **SSO (Pocket ID v3 + `oauth2-proxy`):** Pocket ID (`https://id.lab.beavertech.xyz`, backed by HA Crunchy Postgres) is the OIDC IdP (`admins` group). Argo CD (local `admin` disabled) and Vault use native OIDC; unauthenticated UIs (e.g. Longhorn at `https://longhorn.lab.beavertech.xyz`) opt into SSO via Traefik annotation `traefik.ingress.kubernetes.io/router.middlewares: oauth2-proxy-auth-chain@kubernetescrd`.
