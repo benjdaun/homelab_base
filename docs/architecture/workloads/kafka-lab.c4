@@ -1,0 +1,174 @@
+// Homelab Private Development Platform — Kafka Zero-Downtime CA Rotation Lab (kafka-demo)
+// Self-contained workload module: Strimzi 1.4.0, Kafka 4.4.0 KRaft, KafkaTrustRollout, mTLS clients,
+// Vault PKI / cert-manager / trust-manager edges, and dedicated static + dynamic views.
+
+model {
+  extend homelab {
+    kafkaLab = subsystem 'Kafka CA Rotation Lab' {
+      #poc #pki
+      technology 'Strimzi 1.4.0 • Kafka 4.4.0 KRaft • mTLS (kafka-demo)'
+      icon tech:kafka-icon
+      summary 'Proof-of-concept zero-downtime CA rotation for a 3-node mTLS Kafka 4.4.0 KRaft cluster.'
+
+      strimzi = controller 'Strimzi Operator 1.4.0' {
+        #poc #pki
+        technology 'generateCertificateAuthority: false'
+        icon tech:kubernetes
+        summary 'Manages Kafka 4.4.0 KRaft cluster lifecycle using externally managed cert-manager/Vault PKI certs.'
+      }
+
+      kafkaCluster = broker 'Kafka 4.4.0 KRaft Cluster' {
+        #poc #pki #ha
+        technology 'orders-dual-0..2 • mTLS :9093 • KRaft'
+        icon tech:kafka-icon
+        summary '3-node KRaft Kafka cluster enforcing mTLS on port 9093 with Longhorn persistent volumes.'
+        metadata {
+          brokers 'orders-dual-0, orders-dual-1, orders-dual-2'
+          listener 'mTLS :9093'
+          mode 'KRaft (ZooKeeper-less)'
+        }
+      }
+
+      trustRolloutCtrl = controller 'KafkaTrustRollout Controller' {
+        #poc #pki
+        technology 'Custom Go Operator'
+        icon tech:go
+        summary 'Orchestrates phased zero-downtime truststore & broker/client CA cutover without message loss.'
+      }
+
+      ordersProducer = workload 'orders-producer' {
+        #poc #pki
+        technology 'mTLS Kafka Client (Vault pki-clients)'
+        icon tech:go
+        summary 'Continuously publishes order events over mTLS :9093 during live CA rotations.'
+      }
+
+      ordersConsumer = workload 'orders-consumer' {
+        #poc #pki
+        technology 'mTLS Kafka Client (Vault pki-clients)'
+        icon tech:go
+        summary 'Consumes order events over mTLS :9093, verifying uninterrupted delivery across CA cutover.'
+      }
+    }
+  }
+
+  // --- Vault PKI, cert-manager, trust-manager & Storage Relationships ---
+  homelab.ingress.certManager -[https]-> homelab.secrets.vault 'Signs Kafka broker & client certs (pki-cluster-v1/v2, pki-clients)'
+  homelab.ingress.trustManager -[sync]-> homelab.kafkaLab.kafkaCluster 'Publishes synchronized CA bundle (orders-trust)'
+  homelab.ingress.trustManager -[sync]-> homelab.kafkaLab.ordersProducer 'Distributes trusted CA bundle (orders-trust)'
+  homelab.ingress.trustManager -[sync]-> homelab.kafkaLab.ordersConsumer 'Distributes trusted CA bundle (orders-trust)'
+  homelab.kafkaLab.kafkaCluster -[replication]-> homelab.storage.longhorn 'Persists KRaft log & topic partitions'
+
+  // --- Kafka Lab Internal & Operator Relationships ---
+  homelab.kafkaLab.strimzi -[sync]-> homelab.kafkaLab.kafkaCluster 'Reconciles 3-node KRaft brokers (orders-dual-0..2)'
+  homelab.ingress.certManager -[sync]-> homelab.kafkaLab.kafkaCluster 'Rotates broker leaf certs & keys'
+  homelab.ingress.certManager -[sync]-> homelab.kafkaLab.ordersProducer 'Rotates producer mTLS client cert'
+  homelab.ingress.certManager -[sync]-> homelab.kafkaLab.ordersConsumer 'Rotates consumer mTLS client cert'
+  homelab.kafkaLab.trustRolloutCtrl -[sync]-> homelab.ingress.trustManager 'Updates dual-CA trust bundle during rotation'
+  homelab.kafkaLab.trustRolloutCtrl -[sync]-> homelab.kafkaLab.kafkaCluster 'Coordinates zero-downtime broker trust rollout'
+  homelab.kafkaLab.trustRolloutCtrl -[sync]-> homelab.kafkaLab.ordersProducer 'Triggers client trust reload'
+  homelab.kafkaLab.trustRolloutCtrl -[sync]-> homelab.kafkaLab.ordersConsumer 'Triggers client trust reload'
+  homelab.kafkaLab.ordersProducer -[mtls]-> homelab.kafkaLab.kafkaCluster 'Produces order events (:9093)'
+  homelab.kafkaLab.ordersConsumer -[mtls]-> homelab.kafkaLab.kafkaCluster 'Consumes order events (:9093)'
+}
+
+views {
+  // ===========================================================================
+  // 5. Secrets, Vault PKI & Kafka mTLS Trust Rotation (Subsystem View)
+  // ===========================================================================
+  view secrets-kafka-pki {
+    title '05 — Secrets, Vault PKI & Kafka mTLS Rotation'
+    description '''
+      End-to-end private PKI & zero-downtime CA rotation architecture (`kafka-demo`):
+      **Vault 2.2.3** (`pki-cluster-v1`, `pki-cluster-v2`, `pki-clients`, K8s Auth roles) ->
+      **cert-manager** & **External Secrets Operator** -> **Strimzi 1.4.0** (`generateCertificateAuthority: false`)
+      managing 3-node **Kafka 4.4.0 KRaft** (`orders-dual-0..2`, mTLS :9093) -> **trust-manager** (`orders-trust`) ->
+      custom Go **KafkaTrustRollout** controller -> mTLS producer & consumer clients.
+      Click **KafkaTrustRollout Controller** to open the step-by-step zero-downtime rotation sequence.
+    '''
+
+    include
+      homelab.secrets.vault,
+      homelab.secrets.eso,
+      homelab.ingress.certManager,
+      homelab.ingress.trustManager,
+      homelab.kafkaLab.*,
+      homelab.storage.longhorn
+
+    include homelab.kafkaLab.trustRolloutCtrl with {
+      navigateTo kafka-ca-rotation-flow
+    }
+
+    style homelab.secrets {
+      color security-violet
+      opacity 14%
+    }
+    style homelab.ingress {
+      color sky
+      opacity 14%
+    }
+    style homelab.kafkaLab {
+      color amber
+      opacity 12%
+    }
+    style homelab.kafkaLab.trustRolloutCtrl {
+      color security-violet
+    }
+    style homelab.kafkaLab.kafkaCluster {
+      color amber
+    }
+
+    autoLayout LeftRight 110 80
+  }
+
+  // ===========================================================================
+  // 5b. Kafka Zero-Downtime CA Rotation Sequence (Dynamic View)
+  // ===========================================================================
+  dynamic view kafka-ca-rotation-flow {
+    variant sequence
+
+    title '05b — Kafka Zero-Downtime CA Rotation Flow'
+    description '''
+      Phased zero-downtime CA rotation from Vault `pki-cluster-v1` to `pki-cluster-v2` on the
+      3-node Kafka 4.4.0 KRaft cluster (`orders-dual-0..2`, mTLS :9093) orchestrated by the
+      custom Go `KafkaTrustRollout` controller.
+    '''
+
+    homelab.kafkaLab.trustRolloutCtrl -> homelab.ingress.trustManager '1. Publish dual-CA bundle (v1 + v2 CAs in orders-trust)' {
+      technology 'trust-manager Bundle'
+      notes '''
+        Both old (`pki-cluster-v1`) and new (`pki-cluster-v2`) root/intermediate CAs are trusted
+        simultaneously before any broker or client certificate switches.
+      '''
+    }
+
+    parallel '2. Propagate dual-CA truststore to brokers & clients' {
+      homelab.ingress.trustManager -> homelab.kafkaLab.kafkaCluster 'Mount updated orders-trust CA bundle'
+      homelab.ingress.trustManager -> homelab.kafkaLab.ordersProducer 'Mount updated orders-trust CA bundle'
+      homelab.ingress.trustManager -> homelab.kafkaLab.ordersConsumer 'Mount updated orders-trust CA bundle'
+    }
+
+    homelab.ingress.certManager -> homelab.secrets.vault '3. Sign new broker leaf certs from pki-cluster-v2' {
+      technology 'Vault K8s Auth (kafka-cluster)'
+    }
+    homelab.ingress.certManager <- homelab.secrets.vault 'Signed v2 broker certificates'
+
+    homelab.ingress.certManager -> homelab.kafkaLab.kafkaCluster '4. Update broker TLS Secrets'
+    homelab.kafkaLab.trustRolloutCtrl -> homelab.kafkaLab.kafkaCluster '5. Trigger rolling broker trust/cert reload (orders-dual-0..2)' {
+      technology 'Strimzi + KRaft Rolling Reconcile'
+      notes '''
+        Strimzi (`generateCertificateAuthority: false`) reloads brokers one by one while
+        clients trust both v1 and v2 CAs — zero dropped mTLS connections.
+      '''
+    }
+
+    parallel '6. Uninterrupted mTLS traffic during & after cutover' {
+      homelab.kafkaLab.ordersProducer -> homelab.kafkaLab.kafkaCluster 'Produce orders over mTLS :9093'
+      homelab.kafkaLab.ordersConsumer -> homelab.kafkaLab.kafkaCluster 'Consume orders over mTLS :9093'
+    }
+
+    homelab.kafkaLab.trustRolloutCtrl -> homelab.ingress.trustManager '7. Prune retired pki-cluster-v1 CA from orders-trust' {
+      technology 'Final Cleanup Phase'
+    }
+  }
+}

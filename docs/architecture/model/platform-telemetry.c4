@@ -1,0 +1,48 @@
+// Homelab Private Development Platform — Observability & Telemetry
+// Prometheus, Grafana (4 provisioned dashboards), and AMD Radeon Vega 8 GPU Metrics Exporter.
+
+model {
+  extend homelab {
+    telemetry = subsystem 'Observability & Telemetry' {
+      technology 'Prometheus • Grafana • AMD GPU Exporter (inference-telemetry)'
+      icon tech:grafana
+      summary 'Metrics collection and 4 provisioned Grafana dashboards covering failover, UX, and Mac/AMD GPUs.'
+
+      prometheus = service 'Prometheus' {
+        technology 'TSDB • inference-telemetry namespace'
+        icon tech:prometheus
+        summary 'Scrapes InferenceFailover gateway, llama.cpp standby, and AMD Radeon Vega 8 GPU metrics.'
+      }
+
+      grafana = ui 'Grafana' {
+        technology '4 Provisioned Dashboards'
+        icon tech:grafana
+        summary 'Visualizes reliability-failover, user-experience, mac-gpu-engine, and amd-gpu-engine.'
+        description '''
+          Provisioned dashboards in `inference-telemetry`:
+          - `reliability-failover`
+          - `user-experience`
+          - `mac-gpu-engine`
+          - `amd-gpu-engine`
+        '''
+        metadata {
+          dashboards ['reliability-failover', 'user-experience', 'mac-gpu-engine', 'amd-gpu-engine']
+        }
+      }
+
+      amdExporter = service 'AMD GPU Metrics Exporter' {
+        #gpu
+        technology 'Radeon Vega 8 (gfx90c) Exporter'
+        icon tech:amd
+        summary 'Exports GPU utilization, VRAM (16 GiB UMA), and thermal metrics from beelink-amd.'
+      }
+    }
+  }
+
+  // --- Telemetry Relationships ---
+  homelab.telemetry.prometheus -[replication]-> homelab.storage.longhorn 'Persists TSDB metrics data'
+  homelab.telemetry.prometheus -[telemetry]-> homelab.telemetry.amdExporter 'Scrapes Radeon Vega 8 GPU telemetry'
+  homelab.telemetry.grafana -> homelab.telemetry.prometheus 'Queries PromQL for 4 provisioned dashboards' {
+    technology 'PromQL / HTTP'
+  }
+}

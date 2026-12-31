@@ -1,0 +1,155 @@
+// Homelab Private Development Platform — Landscape & Cluster Core
+// Operator, Command Center Mac, external perimeter, and top-level 3-node HA K3s skeleton.
+
+model {
+  // ===========================================================================
+  // 1. Developer & External Perimeter
+  // ===========================================================================
+
+  operator = actor 'Platform Engineer' {
+    summary 'Operates the homelab via Command Center Mac, GitOps PRs, and SSO-protected UIs.'
+    description '''
+      Manages host configuration via Ansible (`homelab_base`), platform apps via GitOps (`homelab-gitops`),
+      and accesses cluster UIs via Pocket ID passkeys (`admins` group).
+    '''
+  }
+
+  commandCenter = workstation 'Command Center (Mac)' {
+    technology 'macOS • Ansible • kubectl • SSH'
+    summary 'Primary operator workstation and primary AI inference host.'
+    description '''
+      - **K3s API**: `~/.kube/config` targeting Keepalived VIP `192.168.0.239:6443`
+      - **SSH**: Dedicated per-node Ed25519 keys (`~/.ssh/<node>_ed25519`, `IdentitiesOnly yes`)
+      - **IaC**: Runs Ansible (`ansible/base.yml`, `ansible/playbook.yml`) from `homelab_base`
+      - **GitOps**: Pushes manifests to `benjdaun/homelab-gitops`
+    '''
+    metadata {
+      kube_vip '192.168.0.239:6443'
+      ssh_auth 'Ed25519 key-only (IdentitiesOnly yes)'
+      inference_host 'mac-host.homelab.local:8080'
+    }
+
+    macInference = service 'Mac Primary Inference Host' {
+      #gpu
+      technology 'mac-host.homelab.local:8080'
+      icon tech:mac-os
+      summary 'Primary local LLM inference endpoint hosted on Apple Silicon Mac.'
+      description '''
+        Serves OpenAI-compatible inference traffic as the primary backend for
+        [[homelab.inferenceLab.inferenceGateway]]. When unavailable, traffic fails over
+        automatically to [[homelab.inferenceLab.llamaStandby]] on `beelink-amd`.
+      '''
+    }
+  }
+
+  github = externalSystem 'GitHub Repositories' {
+    #external #gitops
+    technology 'git@github.com:benjdaun/*'
+    icon tech:github-icon
+    summary 'Single source of truth for IaC (homelab_base) and GitOps (homelab-gitops).'
+    description '''
+      - **benjdaun/homelab_base**: Ansible inventory (`prod-hosts.ini`), OS hardening, K3s bootstrap, Terraform, architecture docs
+      - **benjdaun/homelab-gitops**: Argo CD App-of-Apps manifests (`applications/`, `platform/`, `workloads/`)
+    '''
+    link https://github.com/benjdaun/homelab_base 'homelab_base'
+    link https://github.com/benjdaun/homelab-gitops 'homelab-gitops'
+  }
+
+  cloudflare = externalSystem 'Cloudflare DNS' {
+    #external
+    technology 'Authoritative DNS & ACME DNS-01'
+    icon tech:cloudflare-icon
+    summary 'Resolves *.lab.beavertech.xyz to 192.168.0.240 and solves ACME DNS-01 challenges.'
+    description '''
+      Authoritative DNS zone for `lab.beavertech.xyz`:
+      - Wildcard record `*.lab.beavertech.xyz` -> `192.168.0.240` (Traefik MetalLB VIP)
+      - API token synced from [[homelab.secrets.vault]] via [[homelab.secrets.eso]] for ACME DNS-01
+    '''
+  }
+
+  letsencrypt = externalSystem 'Let\'s Encrypt ACME' {
+    #external #pki
+    technology 'ACME v2 Production CA'
+    icon tech:letsencrypt
+    summary 'Issues trusted public TLS certificates for *.lab.beavertech.xyz.'
+    description '''
+      Production ACME endpoint backing `ClusterIssuer/letsencrypt-prod` in [[homelab.ingress.certManager]].
+      Validates domain ownership privately via Cloudflare DNS-01 without exposing inbound ports to the internet.
+    '''
+  }
+
+  // ===========================================================================
+  // 2. Homelab Private Development Platform (3-Node HA K3s Skeleton + Core)
+  // ===========================================================================
+
+  homelab = platform 'Homelab Private Dev Platform' {
+    #ha
+    technology '3-Node HA K3s v1.37.4+k3s1 (Pop!_OS 24.04 LTS)'
+    icon tech:k3s
+    summary 'Self-hosted 3-node HA Kubernetes platform with GitOps, SSO, Vault PKI, Longhorn, and PoC workloads.'
+    description '''
+      3-node embedded-etcd HA K3s cluster (`beelink-amd`, `beelink-intel`, `dell`) running over a
+      dual-network split: Wi-Fi LAN (`192.168.0.0/24`) for default route & VIPs, and an unmanaged
+      Ethernet switch (`10.10.0.0/24`) for Flannel VXLAN and Longhorn block replication.
+    '''
+    metadata {
+      k3s_version 'v1.37.4+k3s1'
+      containerd '2.3.8'
+      pod_cidr '10.42.0.0/16'
+      service_cidr '10.43.0.0/16'
+      api_vip '192.168.0.239:6443'
+      metallb_pool '192.168.0.240-192.168.0.250'
+    }
+
+    // -------------------------------------------------------------------------
+    // Subsystem: K3s Cluster Core (Control Plane, CNI, Local Registry)
+    // -------------------------------------------------------------------------
+    clusterCore = subsystem 'K3s Cluster Core' {
+      #ha
+      technology 'K3s v1.37.4+k3s1 • etcd • Keepalived • Flannel'
+      icon tech:k3s
+      summary 'Embedded-etcd HA control plane, VRRP API VIP, Flannel VXLAN CNI, and local registry.'
+
+      k3sServer = infraComponent 'K3s Control Plane & etcd' {
+        #ha
+        technology 'K3s v1.37.4+k3s1 • embedded etcd • containerd 2.3.8'
+        icon tech:etcd
+        summary 'All 3 nodes run control-plane + embedded etcd quorum behind VIP 192.168.0.239:6443.'
+      }
+
+      keepalived = infraComponent 'Keepalived VRRP' {
+        #ha
+        technology 'Unicast VRRP • 192.168.0.239:6443'
+        icon bootstrap:broadcast
+        summary 'Provides HA unicast VRRP failover for the K3s API Server VIP across all 3 nodes.'
+      }
+
+      flannel = infraComponent 'Flannel VXLAN CNI' {
+        technology 'flannel-iface on 10.10.0.0/24 • Pods 10.42.0.0/16'
+        icon tech:flannel
+        summary 'Routes pod-to-pod overlay traffic across the dedicated Ethernet switch mesh.'
+      }
+
+      localRegistry = infraComponent 'Local Container Registry' {
+        technology 'OCI Registry • 127.0.0.1:5050 (beelink-amd)'
+        icon tech:docker-icon
+        summary 'Local container registry on beelink-amd serving custom Kafka demo images.'
+      }
+    }
+  }
+
+  // ===========================================================================
+  // 3. Operator & Control Plane Relationships
+  // ===========================================================================
+
+  operator -> commandCenter 'Operates via SSH, Ansible, kubectl & browser'
+  commandCenter -> github 'Pushes IaC (homelab_base) & GitOps PRs (homelab-gitops)' {
+    technology 'Git over SSH'
+  }
+  commandCenter -[https]-> homelab.clusterCore.k3sServer 'Administers cluster via VIP 192.168.0.239:6443' {
+    technology 'kubectl / K8s API'
+  }
+  commandCenter -> homelab.clusterCore.keepalived 'Applies Ansible hardening & VRRP config' {
+    technology 'Ansible over Ed25519 SSH'
+  }
+}

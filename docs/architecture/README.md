@@ -23,33 +23,89 @@ Run from `docs/architecture/`:
 | `npm run export:all` | Regenerate Mermaid (`.mmd`), Graphviz (`.dot`), DrawIO (`.drawio`), and JSON (`model.json`) into `exports/` |
 | `npm run publish` | Validate, build, and package `dist/` into `homelab-gitops/platform/docs/` for Argo CD deployment |
 
-## Source Layout
+## Modular Source Layout
 
-- `likec4.config.json` — Project metadata (`homelab-platform`) and default styling/exclusions
-- `spec.c4` — Semantic element kinds, deployment node kinds, typed relationships, color tokens, and tags
-- `model.c4` — Logical C4 model: operator, Command Center Mac, external perimeter (GitHub, Cloudflare DNS, Let's Encrypt), and all homelab platform subsystems & workloads
-- `deployment.c4` — Physical 3-node hardware & dual-network topology (`192.168.0.0/24` Wi-Fi LAN + VIPs vs `10.10.0.0/24` dedicated Ethernet switch mesh)
-- `views.c4` — Layered static & deployment views with `navigateTo` drill-downs
-- `flows.c4` — Interactive dynamic UML sequence views (`variant sequence`)
-- `exports/` — Generated Mermaid, Graphviz DOT, DrawIO, and JSON model exports
-- `publish-to-gitops.sh` — Packages `dist/` into chunked ConfigMaps under `homelab-gitops/platform/docs/` and updates the rollout hash
+LikeC4 automatically merges all `.c4` files across subdirectories. Subsystems and workloads attach cleanly to the top-level `homelab` platform using `extend homelab { ... }`:
+
+```text
+docs/architecture/
+├── likec4.config.json          # Project metadata (homelab-platform), defaults, exclusions
+├── spec.c4                     # Element kinds, deployment kinds, relationship kinds, colors, tags
+├── model/
+│   ├── landscape.c4            # Operator, Command Center Mac, external perimeter, homelab & clusterCore
+│   ├── platform-gitops.c4      # Argo CD & GitOps relationships (via extend homelab)
+│   ├── platform-edge.c4        # MetalLB, Traefik, cert-manager, trust-manager, Docs Portal
+│   ├── platform-identity.c4    # Pocket ID v3, Crunchy Postgres HA, oauth2-proxy
+│   ├── platform-secrets.c4     # HashiCorp Vault 2.2.3, External Secrets Operator
+│   ├── platform-storage.c4     # Longhorn v1.7.1 distributed block storage
+│   └── platform-telemetry.c4   # Prometheus, Grafana, AMD GPU Metrics Exporter
+├── workloads/
+│   ├── kafka-lab.c4            # Strimzi, Kafka 4.4.0, KafkaTrustRollout, clients + secrets-kafka-pki & kafka-ca-rotation-flow views
+│   └── inference-failover.c4   # InferenceFailover CRD/Gateway, Vulkan standby + inference-observability & inference-failover-flow views
+├── deployment/
+│   └── physical-network.c4     # Dual-network split (Wi-Fi LAN vs Switch mesh), 3 Pop!_OS nodes, VIPs, K3s runtime, Vega 8 GPU
+├── views/
+│   ├── overview.c4             # index (01 Platform Landscape) & platform-containers (02 Core Platform Services)
+│   ├── physical.c4             # physical-network (03 Physical Hardware & Dual-Network Deployment)
+│   └── ingress-sso.c4          # ingress-sso-flow (04 Ingress, TLS & SSO Auth Sequence)
+├── exports/                    # Generated Mermaid, Graphviz DOT, DrawIO, and JSON model exports
+└── publish-to-gitops.sh        # Packages dist/ into chunked ConfigMaps under homelab-gitops/platform/docs/
+```
 
 ## Views Implemented
 
-| View ID | Title | Type | Purpose |
+| View ID | Title | Type | Source File |
 | --- | --- | --- | --- |
-| `index` | 01 — Homelab Platform Landscape | Element (C4 L1–2) | Top-level overview of operator, external services, and homelab subsystems with click-through drill-downs |
-| `platform-containers` | 02 — Core Platform Services (C4 L2) | Element (C4 L2) | Argo CD, MetalLB, Traefik, cert-manager, trust-manager, Pocket ID v3, Crunchy Postgres HA, oauth2-proxy, Vault, ESO, Longhorn, Telemetry, and workload drill-downs |
-| `physical-network` | 03 — Physical Hardware & Dual-Network Topology | Deployment | 3 Pop!_OS nodes (`beelink-amd`, `beelink-intel`, `dell`), Wi-Fi `192.168.0.0/24` vs Switch `10.10.0.0/24`, Keepalived VIP `.239`, MetalLB `.240–.250`, K3s embedded etcd, Flannel, Longhorn, Vega 8 GPU, local registry |
-| `ingress-sso-flow` | 04 — Ingress, TLS & SSO Authentication Flow | Dynamic (Sequence) | DNS + TLS ingress plus `alt` branches for Native OIDC (Argo CD / Vault) and ForwardAuth SSO (`oauth2-proxy` -> Longhorn / Docs) |
-| `secrets-kafka-pki` | 05 — Secrets, Vault PKI & Kafka mTLS Rotation | Element | Vault PKI mounts (`pki-cluster-v1`, `pki-cluster-v2`, `pki-clients`), ESO, cert-manager, Strimzi 1.4.0, Kafka 4.4.0 KRaft, trust-manager (`orders-trust`), `KafkaTrustRollout`, and mTLS clients |
-| `kafka-ca-rotation-flow` | 05b — Kafka Zero-Downtime CA Rotation Flow | Dynamic (Sequence) | Phased dual-CA truststore propagation, `pki-cluster-v2` signing, rolling broker reload, and CA retirement |
-| `inference-observability` | 06 — AI Inference Failover & Observability | Element | `InferenceFailover` CRD/controller, Gateway, primary Mac host (`mac-host.homelab.local:8080`), standby Vulkan `llama.cpp` on `beelink-amd` Vega 8, Prometheus, AMD GPU Exporter, and 4 Grafana dashboards |
-| `inference-failover-flow` | 06b — AI Inference Automatic Failover Flow | Dynamic (Sequence) | Continuous health probing, automatic primary -> standby failover, and Prometheus/Grafana telemetry |
+| `index` | 01 — Homelab Platform Landscape | Element (C4 L1–2) | `views/overview.c4` |
+| `platform-containers` | 02 — Core Platform Services (C4 L2) | Element (C4 L2) | `views/overview.c4` |
+| `physical-network` | 03 — Physical Hardware & Dual-Network Topology | Deployment | `views/physical.c4` |
+| `ingress-sso-flow` | 04 — Ingress, TLS & SSO Authentication Flow | Dynamic (Sequence) | `views/ingress-sso.c4` |
+| `secrets-kafka-pki` | 05 — Secrets, Vault PKI & Kafka mTLS Rotation | Element | `workloads/kafka-lab.c4` |
+| `kafka-ca-rotation-flow` | 05b — Kafka Zero-Downtime CA Rotation Flow | Dynamic (Sequence) | `workloads/kafka-lab.c4` |
+| `inference-observability` | 06 — AI Inference Failover & Observability | Element | `workloads/inference-failover.c4` |
+| `inference-failover-flow` | 06b — AI Inference Automatic Failover Flow | Dynamic (Sequence) | `workloads/inference-failover.c4` |
+
+## Adding a New Service / Workload
+
+To document a new platform subsystem or workload without touching existing monolithic files:
+
+1. **Create a new `.c4` file** under `model/platform-<domain>.c4` (for core platform services) or `workloads/<name>.c4` (for PoC/application workloads) and attach it via `extend homelab`:
+
+   ```c4
+   model {
+     extend homelab {
+       myWorkload = subsystem 'My New Workload' {
+         #poc
+         technology 'Kubernetes • Namespace my-workload'
+         summary 'Short one-line purpose of the workload.'
+
+         api = service 'My API' {
+           technology 'Go / HTTP :8080'
+           summary 'Handles incoming requests.'
+         }
+       }
+     }
+
+     // Own all cross-cutting relationships here (avoid duplicating edges elsewhere)
+     homelab.ingress.traefik -[https]-> homelab.myWorkload.api 'Routes my-app.lab.beavertech.xyz (ForwardAuth)'
+     homelab.myWorkload.api -[replication]-> homelab.storage.longhorn 'Persists application state'
+   }
+
+   views {
+     view my-workload {
+       title '07 — My New Workload'
+       include homelab.ingress.traefik, homelab.myWorkload.*, homelab.storage.longhorn
+       autoLayout LeftRight 110 80
+     }
+   }
+   ```
+
+2. **Wire drill-downs** in `views/overview.c4` (`index` and `platform-containers`) with `include homelab.myWorkload with { navigateTo my-workload }`, and optionally map node placement in `deployment/physical-network.c4`.
+3. **Validate & preview** with `npm run validate` and `npm run dev`.
 
 ## Updating & Deploying
 
-1. Edit `model.c4`, `deployment.c4`, `views.c4`, or `flows.c4`.
+1. Edit the relevant domain/workload/view `.c4` file under `model/`, `workloads/`, `deployment/`, or `views/`.
 2. Preview locally with `npm run dev`.
-3. Run `npm run publish` (validates, builds `dist/`, and updates `homelab-gitops/platform/docs/`).
+3. Run `npm run publish` (validates with `--max-warnings 0`, builds `dist/`, and updates `homelab-gitops/platform/docs/`).
 4. Commit & push both `homelab_base` and `homelab-gitops`; Argo CD automatically rolls `https://docs.lab.beavertech.xyz/`.

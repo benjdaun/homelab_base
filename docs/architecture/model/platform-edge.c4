@@ -1,0 +1,89 @@
+// Homelab Private Development Platform — Edge, Ingress, TLS & Docs Portal
+// MetalLB L2, Traefik Ingress, cert-manager, trust-manager, and Architecture Docs Portal.
+
+model {
+  extend homelab {
+    ingress = subsystem 'Ingress & TLS' {
+      #pki
+      technology 'MetalLB L2 • Traefik • cert-manager • trust-manager'
+      icon tech:traefik-proxy
+      summary 'L2 virtual IPs, HTTPS ingress routing, ACME & Vault PKI certificates, and trust bundles.'
+
+      metallb = gateway 'MetalLB L2' {
+        technology 'IPAddressPool 192.168.0.240–250'
+        icon bootstrap:diagram-3
+        summary 'Announces L2 LoadBalancer IPs on Wi-Fi LAN; pins Traefik to 192.168.0.240.'
+      }
+
+      traefik = gateway 'Traefik Ingress' {
+        technology 'LoadBalancer 192.168.0.240 • Ingress + CRD Middleware'
+        icon tech:traefik-proxy
+        summary 'Terminates TLS for *.lab.beavertech.xyz, enforces HTTP->HTTPS, and applies SSO middleware.'
+        description '''
+          Pinned to `192.168.0.240` via MetalLB L2.
+          - Enforces permanent HTTP (80) -> HTTPS (443) redirect
+          - Supports Kubernetes Ingress and Traefik CRD `Middleware` chains
+          - Applies `oauth2-proxy-auth-chain@kubernetescrd` to unauthenticated internal UIs
+        '''
+        metadata {
+          vip '192.168.0.240'
+          domain '*.lab.beavertech.xyz'
+        }
+      }
+
+      certManager = controller 'cert-manager' {
+        #pki
+        technology 'ACME DNS-01 + Vault PKI Issuers'
+        icon bootstrap:patch-check
+        summary 'Automates Let\'s Encrypt public TLS certs and Vault-backed Kafka mTLS certificates.'
+        description '''
+          Reconciles `Certificate` resources from two trust hierarchies:
+          1. Public ingress TLS via `ClusterIssuer/letsencrypt-prod` (Cloudflare DNS-01)
+          2. Private mTLS certs via Vault PKI issuers (`pki-cluster-v1`, `pki-cluster-v2`, `pki-clients`)
+        '''
+      }
+
+      trustManager = controller 'trust-manager' {
+        #pki
+        technology 'Bundle/orders-trust'
+        icon bootstrap:shield-check
+        summary 'Distributes synchronized CA trust bundles across namespaces for zero-downtime CA rotation.'
+      }
+
+      docsPortal = ui 'Architecture Docs Portal' {
+        #sso-proxy
+        technology 'https://docs.lab.beavertech.xyz'
+        icon bootstrap:book
+        summary 'Serves interactive LikeC4 architecture portal behind oauth2-proxy ForwardAuth.'
+        metadata {
+          url 'https://docs.lab.beavertech.xyz'
+          auth 'Traefik ForwardAuth (oauth2-proxy)'
+        }
+      }
+    }
+  }
+
+  // --- Edge, DNS, TLS & Ingress Routing Relationships ---
+  operator -[https]-> homelab.ingress.traefik 'Accesses *.lab.beavertech.xyz UIs'
+  cloudflare -> homelab.ingress.metallb 'Resolves *.lab.beavertech.xyz -> 192.168.0.240' {
+    technology 'DNS A Record'
+  }
+  homelab.ingress.metallb -> homelab.ingress.traefik 'Advertises L2 VIP 192.168.0.240' {
+    technology 'ARP / L2'
+  }
+  homelab.ingress.certManager -[https]-> letsencrypt 'Requests public certs (ClusterIssuer/letsencrypt-prod)' {
+    technology 'ACME v2'
+  }
+  homelab.ingress.certManager -[https]-> cloudflare 'Solves ACME DNS-01 challenges' {
+    technology 'Cloudflare API'
+  }
+  homelab.ingress.certManager -[sync]-> homelab.ingress.traefik 'Provisions TLS Secrets for *.lab.beavertech.xyz'
+
+  // --- Traefik Platform UI Routes ---
+  homelab.ingress.traefik -[https]-> homelab.gitops.argocd 'Routes argocd.lab.beavertech.xyz'
+  homelab.ingress.traefik -[https]-> homelab.identity.pocketId 'Routes id.lab.beavertech.xyz'
+  homelab.ingress.traefik -[https]-> homelab.identity.oauth2Proxy 'Routes auth.lab.beavertech.xyz & ForwardAuth check'
+  homelab.ingress.traefik -[https]-> homelab.secrets.vault 'Routes vault.lab.beavertech.xyz'
+  homelab.ingress.traefik -[https]-> homelab.storage.longhorn 'Routes longhorn.lab.beavertech.xyz (ForwardAuth)'
+  homelab.ingress.traefik -[https]-> homelab.ingress.docsPortal 'Routes docs.lab.beavertech.xyz (ForwardAuth)'
+}

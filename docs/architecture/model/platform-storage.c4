@@ -1,0 +1,30 @@
+// Homelab Private Development Platform — Distributed Storage
+// Longhorn v1.7.1 replicated block storage over the dedicated 10.10.0.0/24 switch fabric.
+
+model {
+  extend homelab {
+    storage = subsystem 'Distributed Storage' {
+      #ha #sso-proxy
+      technology 'Longhorn v1.7.1 (2 replicas over 10.10.0.0/24)'
+      icon bootstrap:hdd-stack
+      summary 'Replicated persistent block volumes across the 3 nodes over the dedicated Ethernet switch.'
+
+      longhorn = database 'Longhorn' {
+        #ha #sso-proxy
+        technology 'https://longhorn.lab.beavertech.xyz • v1.7.1 • open-iscsi'
+        icon bootstrap:hdd-network
+        summary '2-replica distributed block storage replicating over 10.10.0.0/24; UI behind oauth2-proxy.'
+        description '''
+          Default Kubernetes `StorageClass` replicating block volumes (2 replicas) across nodes over
+          the `10.10.0.0/24` switch fabric (`open-iscsi`). Backs Vault, Crunchy Postgres, Kafka KRaft,
+          and telemetry volumes. Web UI protected by [[homelab.identity.oauth2Proxy]].
+        '''
+        metadata {
+          url 'https://longhorn.lab.beavertech.xyz'
+          replicas '2'
+          auth 'Traefik ForwardAuth (oauth2-proxy)'
+        }
+      }
+    }
+  }
+}

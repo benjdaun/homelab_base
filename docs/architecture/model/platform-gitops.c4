@@ -1,0 +1,36 @@
+// Homelab Private Development Platform — GitOps Control Plane
+// Argo CD App-of-Apps watching benjdaun/homelab-gitops.
+
+model {
+  extend homelab {
+    gitops = subsystem 'GitOps Control Plane' {
+      #gitops #sso-native
+      technology 'Argo CD App-of-Apps'
+      icon tech:argocd
+      summary 'Continuous reconciliation of all cluster platform apps and workloads from GitHub.'
+
+      argocd = ui 'Argo CD' {
+        #gitops #sso-native
+        technology 'https://argocd.lab.beavertech.xyz'
+        icon tech:argocd
+        summary 'Root app homelab watches homelab-gitops/applications/; native OIDC via Pocket ID.'
+        description '''
+          App-of-Apps GitOps engine managing all cluster services and PoC workloads.
+          - Local `admin` account disabled
+          - Native OIDC login via [[homelab.identity.pocketId]] (`admins` group)
+          - Auto-sync with `prune: true` and `selfHeal: true`
+        '''
+        metadata {
+          url 'https://argocd.lab.beavertech.xyz'
+          root_app 'homelab'
+          auth 'Native OIDC (local admin disabled)'
+        }
+      }
+    }
+  }
+
+  // --- GitOps Relationships ---
+  homelab.gitops.argocd -[gitops]-> github 'Watches homelab-gitops/applications/ (root app: homelab)'
+  homelab.gitops.argocd -[sync]-> homelab.clusterCore.k3sServer 'Reconciles Helm & Kustomize manifests'
+  homelab.gitops.argocd -[oidc]-> homelab.identity.pocketId 'Native OIDC login (admins group)'
+}

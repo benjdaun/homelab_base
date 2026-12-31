@@ -1,0 +1,70 @@
+// Homelab Private Development Platform — Physical Hardware & Dual-Network Deployment View
+
+views {
+  // ===========================================================================
+  // 3. Physical Hardware & Dual-Network Deployment View
+  // ===========================================================================
+  deployment view physical-network {
+    title '03 — Physical Hardware & Dual-Network Topology'
+    description '''
+      Physical 3-node HA K3s topology (`Pop!_OS 24.04 LTS`, `v1.37.4+k3s1`) enforcing a strict
+      **dual-network split**:
+      - **Wi-Fi LAN (`192.168.0.0/24`)**: Default route (`192.168.0.1`), DHCP static MAC reservations,
+        Keepalived K3s API VIP (`192.168.0.239:6443`), MetalLB L2 Pool (`192.168.0.240–250`).
+      - **Unmanaged Ethernet Switch (`10.10.0.0/24`)**: `homelab-switch` (`ipv4.never-default yes`),
+        `/etc/hosts` `.switch` mesh, embedded etcd, Flannel VXLAN (`10.42.0.0/16`), Longhorn block replication.
+    '''
+
+    include
+      lanWifi,
+      lanWifi.*,
+      switchMesh,
+      switchMesh.beelinkAmd,
+      switchMesh.beelinkAmd.*,
+      switchMesh.beelinkAmd.k3sAmd.*,
+      switchMesh.beelinkIntel,
+      switchMesh.beelinkIntel.*,
+      switchMesh.beelinkIntel.k3sIntel.*,
+      switchMesh.dell,
+      switchMesh.dell.*,
+      switchMesh.dell.k3sDell.*
+
+    // Drill-downs from physical nodes (must come BEFORE exclude rules)
+    include switchMesh.beelinkAmd.k3sAmd.llama with {
+      navigateTo inference-observability
+    }
+    include switchMesh.dell.k3sDell.vault with {
+      navigateTo secrets-kafka-pki
+    }
+    include switchMesh.beelinkIntel.k3sIntel.traefik with {
+      navigateTo ingress-sso-flow
+    }
+
+    // Exclude app-level logical edges so physical Wi-Fi vs Switch topology stays crystal-clear
+    exclude lanWifi.macWorkstation -> switchMesh.**
+    exclude switchMesh.beelinkIntel.k3sIntel.traefik -> switchMesh.**
+    exclude switchMesh.dell.k3sDell.argocd -> switchMesh.**
+    exclude switchMesh.dell.k3sDell.vault -> switchMesh.**
+
+    style lanWifi {
+      color sky
+      opacity 12%
+    }
+    style switchMesh {
+      color indigo
+      opacity 14%
+    }
+    style switchMesh.beelinkAmd, switchMesh.beelinkIntel, switchMesh.dell {
+      color k3s-blue
+      opacity 16%
+    }
+
+    rank same {
+      switchMesh.beelinkAmd,
+      switchMesh.beelinkIntel,
+      switchMesh.dell
+    }
+
+    autoLayout TopBottom 100 75
+  }
+}

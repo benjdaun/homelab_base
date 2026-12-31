@@ -1,0 +1,69 @@
+// Homelab Private Development Platform — Identity & SSO
+// Pocket ID v3, Crunchy Postgres HA, and shared oauth2-proxy ForwardAuth gateway.
+
+model {
+  extend homelab {
+    identity = subsystem 'Identity & SSO' {
+      #ha #sso-native #sso-proxy
+      technology 'Pocket ID v3 • Crunchy Postgres HA • oauth2-proxy'
+      icon tech:oauth
+      summary 'Centralized passkey/OIDC identity provider and shared ForwardAuth SSO proxy.'
+
+      pocketId = service 'Pocket ID v3' {
+        #sso-native
+        technology 'https://id.lab.beavertech.xyz • OIDC IdP'
+        icon tech:oauth
+        summary 'OIDC Identity Provider (passkeys/PKCE, admins group) for native OIDC and oauth2-proxy.'
+        description '''
+          Central OIDC Identity Provider for `*.lab.beavertech.xyz`:
+          - Issues OIDC tokens with `admins` group claim (passkeys + PKCE)
+          - Native OIDC clients: [[homelab.gitops.argocd]] and [[homelab.secrets.vault]]
+          - Shared ForwardAuth client: [[homelab.identity.oauth2Proxy]]
+        '''
+        metadata {
+          url 'https://id.lab.beavertech.xyz'
+          group 'admins'
+        }
+      }
+
+      crunchyPg = database 'Crunchy Postgres HA' {
+        #ha
+        technology 'PostgresCluster/pocket-id-pg • PG 16 (2 replicas) • pgBackRest'
+        icon tech:postgresql
+        summary '2-replica HA PostgreSQL 16 cluster managed by Crunchy Data Operator with pgBackRest backups.'
+        description '''
+          Managed by Crunchy Data Postgres Operator (`crunchy-data-pg-operator`):
+          - 2-replica HA PostgreSQL 16 (`pocket-id-pg`)
+          - Persistent volumes provisioned on [[homelab.storage.longhorn]]
+          - Scheduled backups via pgBackRest
+        '''
+      }
+
+      oauth2Proxy = gateway 'oauth2-proxy' {
+        #sso-proxy
+        technology 'https://auth.lab.beavertech.xyz • ForwardAuth'
+        icon bootstrap:shield-lock
+        summary 'Shared ForwardAuth SSO gateway (.lab.beavertech.xyz cookie, allowed-group: admins).'
+        description '''
+          Protects unauthenticated internal web UIs via Traefik middleware
+          `oauth2-proxy-auth-chain@kubernetescrd`:
+          - Shared session cookie domain: `.lab.beavertech.xyz`
+          - Group authorization: `allowed-group: admins`
+          - Protects [[homelab.storage.longhorn]] and [[homelab.ingress.docsPortal]]
+        '''
+        metadata {
+          url 'https://auth.lab.beavertech.xyz'
+          middleware 'oauth2-proxy-auth-chain@kubernetescrd'
+          cookie_domain '.lab.beavertech.xyz'
+        }
+      }
+    }
+  }
+
+  // --- Identity & Persistence Relationships ---
+  homelab.identity.oauth2Proxy -[oidc]-> homelab.identity.pocketId 'OIDC PKCE authentication (allowed-group: admins)'
+  homelab.identity.pocketId -> homelab.identity.crunchyPg 'Stores users, passkeys & OIDC clients' {
+    technology 'PostgreSQL 16 (TLS)'
+  }
+  homelab.identity.crunchyPg -[replication]-> homelab.storage.longhorn 'Persists PG 16 data & pgBackRest volumes'
+}
