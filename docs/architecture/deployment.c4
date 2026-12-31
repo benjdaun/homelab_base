@@ -1,0 +1,151 @@
+// Homelab Private Development Platform — Physical Hardware & Dual-Network Deployment Model
+// Wi-Fi LAN (192.168.0.0/24) carries default route & VIPs;
+// Unmanaged Switch (10.10.0.0/24, ipv4.never-default yes) carries K3s Flannel & Longhorn replication.
+
+deployment {
+  lanWifi = network 'Wi-Fi LAN (192.168.0.0/24)' {
+    technology 'Default Route • DHCP .10–.200 (Static MAC Reservations)'
+    summary 'Carries default route, internet egress, SSH/Ansible, K3s API VIP, and MetalLB L2 ingress.'
+    description '''
+      - Gateway: Fizz Router (`192.168.0.1`), DHCP pool `192.168.0.10–200` with static MAC reservations for all 3 nodes
+      - Virtual IPs outside DHCP pool:
+        - Keepalived K3s API VIP: `192.168.0.239:6443`
+        - MetalLB L2 Pool: `192.168.0.240–192.168.0.250` (Traefik pinned to `192.168.0.240`)
+      - UFW allows `192.168.0.0/24`, `10.10.0.0/24`, Pods `10.42.0.0/16`, Services `10.43.0.0/16`
+    '''
+
+    fizzRouter = router 'Fizz Router Gateway' {
+      technology '192.168.0.1 • DHCP .10–.200 • Internet Egress'
+      summary 'LAN gateway with static MAC DHCP reservations and outbound internet NAT.'
+    }
+
+    k3sVip = vip 'Keepalived K3s API VIP' {
+      technology '192.168.0.239:6443 • Unicast VRRP'
+      summary 'Highly available K3s API endpoint floating across all 3 control-plane nodes.'
+    }
+
+    metallbPool = vip 'MetalLB L2 VIP Pool' {
+      technology '192.168.0.240–192.168.0.250'
+      summary 'L2 ARP LoadBalancer pool; Traefik Ingress is pinned to 192.168.0.240 (*.lab.beavertech.xyz).'
+    }
+
+    macWorkstation = host 'Command Center (Mac)' {
+      technology 'macOS • mac-host.homelab.local:8080'
+      icon tech:mac-os
+      summary 'Operator workstation (~/.kube/config, Ed25519 SSH, Ansible) and primary LLM inference host.'
+      workstation = instanceOf commandCenter
+    }
+  }
+
+  switchMesh = switchFabric 'Unmanaged Ethernet Switch (10.10.0.0/24)' {
+    technology 'homelab-switch • ipv4.never-default yes • /etc/hosts .switch mesh'
+    summary 'Dedicated east-west switch fabric for K3s Flannel VXLAN, embedded etcd, and Longhorn replication.'
+    description '''
+      NetworkManager profile `homelab-switch` enforces `ipv4.never-default yes` so the switch
+      never hijacks the Wi-Fi default route. Carries:
+      - Inter-node K3s Flannel VXLAN (`flannel-iface`, Pods `10.42.0.0/16`, Services `10.43.0.0/16`)
+      - Embedded etcd Raft consensus across all 3 nodes
+      - Longhorn 2-replica block storage replication (`open-iscsi`)
+    '''
+
+    beelinkAmd = host 'beelink-amd' {
+      technology 'Pop!_OS 24.04 • Wi-Fi 192.168.0.135 (wlo1) • Switch 10.10.0.11 (enp1s0)'
+      icon tech:amd
+      summary 'AMD Ryzen 7 5800H • Radeon Vega 8 (gfx90c, 16 GiB UMA) • Local Registry :5050.'
+      description '''
+        - **CPU / GPU**: AMD Ryzen 7 5800H / Radeon Vega 8 (`gfx90c`, 16 GiB UMA, `/dev/dri/renderD128`)
+        - **Network**: Wi-Fi `192.168.0.135` (`wlo1`), Switch `10.10.0.11` (`enp1s0`)
+        - **OS Hardening**: Pop!_OS 24.04 LTS, key-only SSH, `open-iscsi`, quiet-mode CPU turbo disabled, BIOS fan curve
+        - **Extra**: Hosts local OCI container registry `127.0.0.1:5050` for Kafka demo images
+      '''
+      metadata {
+        wifi_ip '192.168.0.135 (wlo1)'
+        switch_ip '10.10.0.11 (enp1s0)'
+        hardware 'AMD Ryzen 7 5800H / Vega 8 gfx90c (16 GiB UMA)'
+      }
+
+      k3sAmd = k3sRuntime 'K3s Node (control-plane, etcd)' {
+        technology 'v1.37.4+k3s1 • containerd 2.3.8'
+        k3s = instanceOf homelab.clusterCore.k3sServer
+        flannel = instanceOf homelab.clusterCore.flannel
+        storage = instanceOf homelab.storage.longhorn
+        llama = instanceOf homelab.inferenceLab.llamaStandby
+        registry = instanceOf homelab.clusterCore.localRegistry
+      }
+
+      vega8 = gpuDevice 'Radeon Vega 8 (gfx90c)' {
+        technology '16 GiB UMA • /dev/dri/renderD128 • dri-device-plugin'
+        summary 'Exposed to K3s as devic.es/dri-render for Vulkan standby inference.'
+      }
+    }
+
+    beelinkIntel = host 'beelink-intel' {
+      technology 'Pop!_OS 24.04 • Wi-Fi 192.168.0.129 (wlp3s0) • Switch 10.10.0.12 (enp1s0)'
+      icon tech:intel
+      summary 'HA K3s control-plane/etcd node; Wi-Fi 192.168.0.129, Switch 10.10.0.12.'
+      description '''
+        - **Network**: Wi-Fi `192.168.0.129` (`wlp3s0`), Switch `10.10.0.12` (`enp1s0`)
+        - **OS Hardening**: Pop!_OS 24.04 LTS, key-only SSH, `open-iscsi`, quiet-mode CPU turbo disabled
+      '''
+      metadata {
+        wifi_ip '192.168.0.129 (wlp3s0)'
+        switch_ip '10.10.0.12 (enp1s0)'
+      }
+
+      k3sIntel = k3sRuntime 'K3s Node (control-plane, etcd)' {
+        technology 'v1.37.4+k3s1 • containerd 2.3.8'
+        k3s = instanceOf homelab.clusterCore.k3sServer
+        flannel = instanceOf homelab.clusterCore.flannel
+        storage = instanceOf homelab.storage.longhorn
+        traefik = instanceOf homelab.ingress.traefik
+        pocketId = instanceOf homelab.identity.pocketId
+      }
+    }
+
+    dell = host 'dell' {
+      technology 'Pop!_OS 24.04 • Wi-Fi 192.168.0.144 (wlp2s0) • Switch 10.10.0.13 (enp0s31f6)'
+      icon tech:linux-tux
+      summary 'HA K3s control-plane/etcd node; Wi-Fi 192.168.0.144, Switch 10.10.0.13.'
+      description '''
+        - **Network**: Wi-Fi `192.168.0.144` (`wlp2s0`), Switch `10.10.0.13` (`enp0s31f6`)
+        - **OS Hardening**: Pop!_OS 24.04 LTS, key-only SSH, `open-iscsi`, quiet-mode CPU turbo disabled
+      '''
+      metadata {
+        wifi_ip '192.168.0.144 (wlp2s0)'
+        switch_ip '10.10.0.13 (enp0s31f6)'
+      }
+
+      k3sDell = k3sRuntime 'K3s Node (control-plane, etcd)' {
+        technology 'v1.37.4+k3s1 • containerd 2.3.8'
+        k3s = instanceOf homelab.clusterCore.k3sServer
+        flannel = instanceOf homelab.clusterCore.flannel
+        storage = instanceOf homelab.storage.longhorn
+        argocd = instanceOf homelab.gitops.argocd
+        vault = instanceOf homelab.secrets.vault
+      }
+    }
+
+    // Dedicated 10.10.0.0/24 east-west switch mesh links
+    beelinkAmd.k3sAmd -[replication]<-> beelinkIntel.k3sIntel 'etcd / Flannel VXLAN / Longhorn'
+    beelinkIntel.k3sIntel -[replication]<-> dell.k3sDell 'etcd / Flannel VXLAN / Longhorn'
+    beelinkAmd.k3sAmd -[replication]<-> dell.k3sDell 'etcd / Flannel VXLAN / Longhorn'
+    beelinkAmd.k3sAmd.llama -> beelinkAmd.vega8 'Vulkan compute (devic.es/dri-render)' {
+      technology '/dev/dri/renderD128'
+    }
+  }
+
+  // North-South Wi-Fi LAN & VIP relationships
+  lanWifi.macWorkstation -> lanWifi.k3sVip 'kubectl / K8s API (:6443)' {
+    technology 'HTTPS / TLS'
+  }
+  lanWifi.macWorkstation -> lanWifi.metallbPool 'HTTPS *.lab.beavertech.xyz' {
+    technology 'TLS 1.3'
+  }
+  lanWifi.k3sVip -> switchMesh.beelinkAmd.k3sAmd 'VRRP unicast'
+  lanWifi.k3sVip -> switchMesh.beelinkIntel.k3sIntel 'VRRP unicast'
+  lanWifi.k3sVip -> switchMesh.dell.k3sDell 'VRRP unicast'
+  lanWifi.metallbPool -> switchMesh.beelinkIntel.k3sIntel.traefik 'L2 ARP 192.168.0.240'
+  switchMesh -> lanWifi.fizzRouter 'Default route & internet egress (Wi-Fi NICs)' {
+    technology '192.168.0.1'
+  }
+}

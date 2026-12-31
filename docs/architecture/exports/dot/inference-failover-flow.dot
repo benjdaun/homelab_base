@@ -1,0 +1,228 @@
+digraph {
+  likec4_viewId = "inference-failover-flow";
+  bgcolor = "transparent";
+  layout = "dot";
+  compound = true;
+  rankdir = "LR";
+  splines = "spline";
+  outputorder = "nodesfirst";
+  nodesep = 1.528;
+  ranksep = 1.667;
+  pad = 0.209;
+  fontname = "Arial";
+  ordering = "in";
+  graph [
+    fontsize = 20;
+    labeljust = "l";
+    labelloc = "t";
+  ];
+  edge [
+    arrowsize = 0.75;
+    fontname = "Arial";
+    fontsize = 14;
+    penwidth = 2;
+    color = "#64748b";
+    fontcolor = "#cbd5e1";
+    style = "dashed";
+  ];
+  node [
+    fontname = "Arial";
+    shape = "rect";
+    fillcolor = "#3b82f6";
+    fontcolor = "#eff6ff";
+    color = "#2563eb";
+    style = "filled";
+    penwidth = 0;
+  ];
+  "failoverctrl" [
+    likec4_id = "homelab.inferenceLab.failoverCtrl";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">InferenceFailover<BR/>Controller</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ffffff">Custom CRD Controller</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ffffff">Continuously health-probes<BR/>primary Mac host and<BR/>switches gateway routing to<BR/>standby on failure.</FONT></TD></TR></TABLE>>;
+    margin = "0.389,0.223";
+    width = 4.584;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#7C3AED";
+    fontcolor = "#ffffff";
+    color = "#4e0cc3";
+  ];
+  "macinference" [
+    likec4_id = "commandCenter.macInference";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Mac Primary<BR/>Inference Host</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#bfdbfe">mac-host.homelab.local:8080</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#bfdbfe">Primary local LLM inference<BR/>endpoint hosted on Apple<BR/>Silicon Mac.</FONT></TD></TR></TABLE>>;
+    margin = "0.389,0.223";
+    width = 4.584;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#3b82f6";
+    fontcolor = "#eff6ff";
+    color = "#2563eb";
+  ];
+  "operator" [
+    likec4_id = "operator";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="2" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Platform Engineer</FONT></TD><TD ROWSPAN="2" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#c2f0c2">Operates the homelab via<BR/>Command Center Mac, GitOps<BR/>PRs, and SSO-protected UIs.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#428a4f";
+    fontcolor = "#f8fafc";
+    color = "#2d5d39";
+  ];
+  "grafana" [
+    likec4_id = "homelab.telemetry.grafana";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Grafana</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">4 Provisioned Dashboards</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Visualizes reliability-failover,<BR/>user-experience, mac-gpu-<BR/>engine, and amd-gpu-engine.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.306";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#2563EB";
+    fontcolor = "#f1ffff";
+    color = "#0042c2";
+  ];
+  "prometheus" [
+    likec4_id = "homelab.telemetry.prometheus";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Prometheus</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#bfdbfe">TSDB • inference-telemetry</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#bfdbfe">Scrapes InferenceFailover<BR/>gateway, llama.cpp standby,<BR/>and AMD Radeon Vega 8<BR/>GPU metrics.</FONT></TD></TR></TABLE>>;
+    margin = "0.389,0.223";
+    width = 4.584;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#3b82f6";
+    fontcolor = "#eff6ff";
+    color = "#2563eb";
+  ];
+  "inferencegateway" [
+    likec4_id = "homelab.inferenceLab.inferenceGateway";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Inference Gateway</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#B6ECF7">OpenAI-Compatible Proxy •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#B6ECF7">Routes LLM requests to<BR/>primary mac-<BR/>host.homelab.local:8080 or<BR/>standby llama.cpp Vulkan pod.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#0284c7";
+    fontcolor = "#f0f9ff";
+    color = "#0369a1";
+  ];
+  "llamastandby" [
+    likec4_id = "homelab.inferenceLab.llamaStandby";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">llama.cpp<BR/>Vulkan Standby</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#eeffff">qwen2.5-1.5b-instruct • Vulkan •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#eeffff">Standby GPU inference<BR/>server on beelink-amd<BR/>Radeon Vega 8 (gfx90c) via<BR/>dri-device-plugin.</FONT></TD></TR></TABLE>>;
+    margin = "0.389,0.223";
+    width = 4.584;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#059669";
+    fontcolor = "#ffffff";
+    color = "#007046";
+  ];
+  "amdexporter" [
+    likec4_id = "homelab.telemetry.amdExporter";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">AMD GPU<BR/>Metrics Exporter</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#bfdbfe">Radeon Vega 8 (gfx90c) Exporter</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#bfdbfe">Exports GPU utilization,<BR/>VRAM (16 GiB UMA), and<BR/>thermal metrics from<BR/>beelink-amd.</FONT></TD></TR></TABLE>>;
+    margin = "0.389,0.223";
+    width = 4.584;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#3b82f6";
+    fontcolor = "#eff6ff";
+    color = "#2563eb";
+  ];
+  "failoverctrl" -> "macinference" [
+    likec4_id = "step-01:loop.01";
+    color = "#AC4D39";
+    fontcolor = "#fcd9d2";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>0</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Probe /health on<BR/>mac-host.homelab.local:8080<BR/>Health-Probed Failover</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "operator" -> "inferencegateway" [
+    likec4_id = "step-02:alt.01:when.01";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>1</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">POST /v1/chat/completions<BR/>HTTP / OpenAI API</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "macinference" -> "inferencegateway" [
+    likec4_id = "step-02:alt.01:when.02";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>2</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Forward to primary Mac host<BR/>HTTP :8080 (Wi-Fi LAN)</FONT></TD></TR></TABLE>>;
+    arrowtail = "normal";
+    dir = "back";
+  ];
+  "macinference" -> "inferencegateway" [
+    likec4_id = "step-02:alt.01:when.03";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>3</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Streamed LLM response</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "operator" -> "inferencegateway" [
+    likec4_id = "step-02:alt.01:when.04";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>4</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">200 OK (Primary Mac)</FONT></TD></TR></TABLE>>;
+    arrowtail = "normal";
+    dir = "back";
+  ];
+  "failoverctrl" -> "llamastandby" [
+    likec4_id = "step-02:alt.02:else.01";
+    color = "#AC4D39";
+    fontcolor = "#fcd9d2";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>5</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Verify standby llama.cpp Vulkan ready<BR/>Health-Probed Failover</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "failoverctrl" -> "llamastandby" [
+    likec4_id = "step-02:alt.02:else.02";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>6</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">200 OK (Vega 8 GPU ready)</FONT></TD></TR></TABLE>>;
+    arrowtail = "normal";
+    dir = "back";
+  ];
+  "failoverctrl" -> "inferencegateway" [
+    likec4_id = "step-02:alt.02:else.03";
+    style = "dotted";
+    color = "#6366f1";
+    fontcolor = "#cbd0fd";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>7</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Switch active backend -&gt; llama.cpp<BR/>standby<BR/>InferenceFailover CRD Reconcile</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "operator" -> "inferencegateway" [
+    likec4_id = "step-02:alt.02:else.04";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>8</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">POST /v1/chat/completions<BR/>HTTP / OpenAI API</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "inferencegateway" -> "llamastandby" [
+    likec4_id = "step-02:alt.02:else.05";
+    color = "#AC4D39";
+    fontcolor = "#fcd9d2";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>9</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Route to qwen2.5-1.5b-instruct (Vulkan /<BR/>Vega 8)<BR/>Health-Probed Failover</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "inferencegateway" -> "llamastandby" [
+    likec4_id = "step-02:alt.02:else.06";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>10</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Streamed LLM response</FONT></TD></TR></TABLE>>;
+    arrowtail = "normal";
+    dir = "back";
+  ];
+  "operator" -> "inferencegateway" [
+    likec4_id = "step-02:alt.02:else.07";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>11</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">200 OK (Standby beelink-amd)</FONT></TD></TR></TABLE>>;
+    arrowtail = "normal";
+    dir = "back";
+  ];
+  "prometheus" -> "inferencegateway" [
+    likec4_id = "step-03:par.01";
+    style = "dotted";
+    color = "#64748b";
+    fontcolor = "#cbd5e1";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>12</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Scrape failover state &amp; latency<BR/>Prometheus Scrape / Metrics</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "prometheus" -> "amdexporter" [
+    likec4_id = "step-03:par.02";
+    style = "dotted";
+    color = "#64748b";
+    fontcolor = "#cbd5e1";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>13</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Scrape Vega 8 GPU utilization &amp; VRAM<BR/>Prometheus Scrape / Metrics</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "grafana" -> "prometheus" [
+    likec4_id = "step-04";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>14</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Render reliability-failover &amp;<BR/>amd-gpu-engine dashboards<BR/>PromQL / HTTP</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+}

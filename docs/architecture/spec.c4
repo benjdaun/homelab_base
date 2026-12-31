@@ -1,0 +1,246 @@
+// Homelab Private Development Platform — LikeC4 Specification
+// Defines semantic element kinds, deployment node kinds, relationship types, and tags.
+
+specification {
+  // Custom color tokens for clear architectural layering
+  color k3s-blue #2563EB
+  color security-violet #7C3AED
+  color storage-teal #0D9488
+  color gpu-emerald #059669
+
+  // --- Logical Element Kinds ---
+  element actor {
+    notation 'Person / Operator'
+    style {
+      shape person
+      color green
+      icon bootstrap:person
+    }
+  }
+
+  element workstation {
+    notation 'Operator Workstation'
+    style {
+      shape browser
+      color slate
+      icon tech:mac-os
+    }
+  }
+
+  element externalSystem {
+    notation 'External SaaS / Service'
+    style {
+      shape rectangle
+      color sky
+      border dashed
+    }
+  }
+
+  element platform {
+    notation 'Kubernetes Platform'
+    style {
+      shape rectangle
+      color primary
+      border solid
+      opacity 12%
+    }
+  }
+
+  element subsystem {
+    notation 'Platform Subsystem'
+    style {
+      shape rectangle
+      color indigo
+      border solid
+      opacity 18%
+    }
+  }
+
+  element service {
+    notation 'Platform Service'
+    style {
+      shape component
+      color blue
+    }
+  }
+
+  element controller {
+    notation 'Kubernetes Controller / Operator'
+    style {
+      shape component
+      color security-violet
+      icon tech:kubernetes
+    }
+  }
+
+  element gateway {
+    notation 'Ingress / Proxy / Gateway'
+    style {
+      shape rectangle
+      color sky
+    }
+  }
+
+  element ui {
+    notation 'Web UI / Portal'
+    style {
+      shape browser
+      color k3s-blue
+    }
+  }
+
+  element database {
+    notation 'Stateful Storage / Database'
+    style {
+      shape storage
+      color storage-teal
+    }
+  }
+
+  element broker {
+    notation 'Message Broker / Event Stream'
+    style {
+      shape queue
+      color amber
+    }
+  }
+
+  element workload {
+    notation 'Workload / Client Pod'
+    style {
+      shape component
+      color gpu-emerald
+    }
+  }
+
+  element infraComponent {
+    notation 'Cluster Infrastructure Component'
+    style {
+      shape component
+      color slate
+    }
+  }
+
+  // --- Deployment Node Kinds ---
+  deploymentNode network {
+    notation 'LAN Network Segment'
+    style {
+      color sky
+      border dashed
+      opacity 12%
+      icon bootstrap:wifi
+    }
+  }
+
+  deploymentNode switchFabric {
+    notation 'Dedicated Ethernet Switch Fabric'
+    style {
+      color indigo
+      border dashed
+      opacity 15%
+      icon bootstrap:ethernet
+    }
+  }
+
+  deploymentNode router {
+    notation 'Network Router / Gateway'
+    style {
+      color slate
+      icon bootstrap:router
+    }
+  }
+
+  deploymentNode vip {
+    notation 'Virtual IP / L2 Pool'
+    style {
+      color amber
+      border solid
+      icon bootstrap:broadcast
+    }
+  }
+
+  deploymentNode host {
+    notation 'Physical Node (Pop!_OS 24.04 LTS)'
+    style {
+      color k3s-blue
+      opacity 14%
+      icon tech:linux-tux
+    }
+  }
+
+  deploymentNode k3sRuntime {
+    notation 'K3s Node Runtime (v1.37.4+k3s1)'
+    style {
+      color blue
+      opacity 18%
+      icon tech:k3s
+    }
+  }
+
+  deploymentNode gpuDevice {
+    notation 'Hardware GPU Accelerator'
+    style {
+      color gpu-emerald
+      icon tech:amd
+    }
+  }
+
+  // --- Typed Relationships ---
+  relationship https {
+    technology 'HTTPS / TLS 1.3'
+    color primary
+    line solid
+  }
+
+  relationship mtls {
+    technology 'mTLS (TLS 1.3)'
+    color green
+    line solid
+  }
+
+  relationship gitops {
+    technology 'GitOps (SSH / Polling)'
+    color secondary
+    line dashed
+  }
+
+  relationship oidc {
+    technology 'OIDC / OAuth 2.0 (PKCE)'
+    color amber
+    line dashed
+  }
+
+  relationship sync {
+    technology 'K8s API / Sync'
+    color indigo
+    line dotted
+  }
+
+  relationship replication {
+    technology '10.10.0.0/24 Switch Fabric'
+    color storage-teal
+    line solid
+  }
+
+  relationship failover {
+    technology 'Health-Probed Failover'
+    color red
+    line dashed
+  }
+
+  relationship telemetry {
+    technology 'Prometheus Scrape / Metrics'
+    color muted
+    line dotted
+  }
+
+  // --- Tags ---
+  tag external
+  tag ha
+  tag sso-native
+  tag sso-proxy
+  tag pki
+  tag gpu
+  tag gitops
+  tag poc
+}

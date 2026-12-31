@@ -1,0 +1,107 @@
+---
+title: "02 — Core Platform Services (C4 L2)"
+---
+graph TB
+  Operator@{ icon: "fa:user", shape: rounded, label: "Platform Engineer" }
+  subgraph Homelab["`Homelab Private Dev Platform`"]
+    subgraph Homelab.Ingress["`Ingress & TLS`"]
+      Homelab.Ingress.CertManager@{ shape: rectangle, label: "cert-manager" }
+      Homelab.Ingress.TrustManager@{ shape: rectangle, label: "trust-manager" }
+      Homelab.Ingress.Metallb@{ shape: rectangle, label: "MetalLB L2" }
+      Homelab.Ingress.Traefik@{ shape: rectangle, label: "Traefik Ingress" }
+      Homelab.Ingress.DocsPortal@{ shape: rounded, label: "Architecture Docs Portal" }
+    end
+    subgraph Homelab.Telemetry["`Observability & Telemetry`"]
+      Homelab.Telemetry.Grafana@{ shape: rounded, label: "Grafana" }
+      Homelab.Telemetry.Prometheus@{ shape: rectangle, label: "Prometheus" }
+    end
+    Homelab.InferenceLab@{ shape: rectangle, label: "AI Inference Failover Lab" }
+    Homelab.KafkaLab@{ shape: rectangle, label: "Kafka CA Rotation Lab" }
+    subgraph Homelab.Secrets["`Secrets & Vault PKI`"]
+      Homelab.Secrets.Eso@{ shape: rectangle, label: "External Secrets Operator" }
+      Homelab.Secrets.Vault@{ shape: rectangle, label: "HashiCorp Vault" }
+    end
+    subgraph Homelab.Gitops["`GitOps Control Plane`"]
+      Homelab.Gitops.Argocd@{ shape: rounded, label: "Argo CD" }
+    end
+    subgraph Homelab.Identity["`Identity & SSO`"]
+      Homelab.Identity.Oauth2Proxy@{ shape: rectangle, label: "oauth2-proxy" }
+      Homelab.Identity.PocketId@{ shape: rectangle, label: "Pocket ID v3" }
+      Homelab.Identity.CrunchyPg@{ shape: disk, label: "Crunchy Postgres HA" }
+    end
+    subgraph Homelab.Storage["`Distributed Storage`"]
+      Homelab.Storage.Longhorn@{ shape: disk, label: "Longhorn" }
+    end
+  end
+  Cloudflare@{ shape: rectangle, label: "Cloudflare DNS" }
+  Letsencrypt@{ shape: rectangle, label: "Let's Encrypt ACME" }
+  Github@{ shape: rectangle, label: "GitHub Repositories" }
+  Homelab.Gitops.Argocd -. "`Watches homelab-
+gitops/applications/ (root
+app: homelab)`" .-> Github
+  Operator -- "`Accesses *.lab.beavertech.xyz UIs`" --> Homelab.Ingress.Traefik
+  Cloudflare -. "`Resolves *.lab.beavertech.xyz
+-> 192.168.0.240`" .-> Homelab.Ingress.Metallb
+  Homelab.Ingress.Traefik -- "`Routes argocd.lab.beavertech.xyz`" --> Homelab.Gitops.Argocd
+  Homelab.Ingress.CertManager -- "`Solves ACME DNS-01 challenges`" --> Cloudflare
+  Homelab.Ingress.CertManager -- "`Requests public certs
+(ClusterIssuer/letsencrypt-prod)`" --> Letsencrypt
+  Homelab.Ingress.Metallb -. "`Advertises L2 VIP 192.168.0.240`" .-> Homelab.Ingress.Traefik
+  Homelab.Ingress.Traefik -- "`Routes docs.lab.beavertech.xyz
+(ForwardAuth)`" --> Homelab.Ingress.DocsPortal
+  Homelab.Ingress.CertManager -. "`Provisions TLS Secrets
+for *.lab.beavertech.xyz`" .-> Homelab.Ingress.Traefik
+  Homelab.Gitops.Argocd -. "`Native OIDC login (admins group)`" .-> Homelab.Identity.PocketId
+  Homelab.Ingress.Traefik -- "`Routes id.lab.beavertech.xyz`" --> Homelab.Identity.PocketId
+  Homelab.Ingress.Traefik -- "`Routes auth.lab.beavertech.xyz
+& ForwardAuth check`" --> Homelab.Identity.Oauth2Proxy
+  Homelab.Identity.PocketId -. "`Stores users, passkeys
+& OIDC clients`" .-> Homelab.Identity.CrunchyPg
+  Homelab.Identity.Oauth2Proxy -. "`OIDC PKCE authentication
+(allowed-group: admins)`" .-> Homelab.Identity.PocketId
+  Homelab.Ingress.Traefik -- "`Routes vault.lab.beavertech.xyz`" --> Homelab.Secrets.Vault
+  Homelab.Ingress.CertManager -- "`Signs Kafka broker & client certs
+(pki-cluster-v1/v2, pki-clients)`" --> Homelab.Secrets.Vault
+  Homelab.Secrets.Vault -. "`Native OIDC login (admins group)`" .-> Homelab.Identity.PocketId
+  Homelab.Secrets.Eso -. "`Syncs OIDC client Secret`" .-> Homelab.Gitops.Argocd
+  Homelab.Secrets.Eso -. "`Syncs cloudflare-api-token Secret`" .-> Homelab.Ingress.CertManager
+  Homelab.Secrets.Eso -. "`Syncs OIDC client
+Secret & cookie secret`" .-> Homelab.Identity.Oauth2Proxy
+  Homelab.Secrets.Eso -- "`Authenticates via K8s Auth
+(external-secrets) & reads KV v2`" --> Homelab.Secrets.Vault
+  Homelab.Ingress.Traefik -- "`Routes
+longhorn.lab.beavertech.xyz
+(ForwardAuth)`" --> Homelab.Storage.Longhorn
+  Homelab.Identity.CrunchyPg -- "`Persists PG 16 data &
+pgBackRest volumes`" --> Homelab.Storage.Longhorn
+  Homelab.Secrets.Vault -- "`Persists Vault Raft/file storage`" --> Homelab.Storage.Longhorn
+  Homelab.Telemetry.Prometheus -- "`Persists TSDB metrics data`" --> Homelab.Storage.Longhorn
+  Homelab.Telemetry.Grafana -. "`Queries PromQL for 4
+provisioned dashboards`" .-> Homelab.Telemetry.Prometheus
+  Homelab.Ingress.CertManager -. "`Rotates broker & client mTLS certs`" .-> Homelab.KafkaLab
+  Homelab.Ingress.TrustManager -. "`Distributes orders-trust CA bundle`" .-> Homelab.KafkaLab
+  Homelab.KafkaLab -. "`Updates dual-CA trust
+bundle during rotation`" .-> Homelab.Ingress.TrustManager
+  Homelab.KafkaLab -- "`Persists KRaft log
+& topic partitions`" --> Homelab.Storage.Longhorn
+  Homelab.Telemetry.Prometheus -. "`Scrapes gateway &
+llama.cpp metrics`" .-> Homelab.InferenceLab
+  classDef security_violet fill:#7C3AED,stroke:#4e0cc3,color:#ffffff
+  class Homelab.Ingress.CertManager,Homelab.Ingress.TrustManager,Homelab.Secrets.Eso security_violet
+  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class Cloudflare,Letsencrypt,Homelab.Ingress.Metallb,Homelab.Ingress.Traefik,Github,Homelab.Identity.Oauth2Proxy sky
+  classDef k3s_blue fill:#2563EB,stroke:#0042c2,color:#f1ffff
+  class Homelab.Telemetry.Grafana,Homelab.Ingress.DocsPortal,Homelab.Gitops.Argocd k3s_blue
+  classDef blue fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class Homelab.Telemetry.Prometheus,Homelab.Secrets.Vault,Homelab.Identity.PocketId blue
+  classDef indigo fill:#6366f1,stroke:#4f46e5,color:#eef2ff
+  class Homelab.InferenceLab,Homelab.KafkaLab indigo
+  classDef storage_teal fill:#0D9488,stroke:#006f64,color:#ffffff
+  class Homelab.Identity.CrunchyPg,Homelab.Storage.Longhorn storage_teal
+  linkStyle 0 stroke:#0ea5e9,stroke-dasharray:8 4
+  linkStyle 1,3,4,5,7,10,11,14,15,20,21 stroke:#3b82f6
+  linkStyle 2,6,12,25 stroke:#64748b,stroke-dasharray:8 4
+  linkStyle 8,17,18,19,26,27,28 stroke:#6366f1
+  linkStyle 9,13,16 stroke:#b45309,stroke-dasharray:8 4
+  linkStyle 22,23,24,29 stroke:#0a6f66
+  linkStyle 30 stroke:#64748b

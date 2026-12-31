@@ -1,0 +1,76 @@
+---
+title: "01 — Homelab Platform Landscape"
+---
+graph TB
+  subgraph Homelab["`Homelab Private Dev Platform`"]
+    Homelab.Gitops@{ shape: rectangle, label: "GitOps Control Plane" }
+    Homelab.ClusterCore@{ shape: rectangle, label: "K3s Cluster Core" }
+    Homelab.Ingress@{ shape: rectangle, label: "Ingress & TLS" }
+    Homelab.Telemetry@{ shape: rectangle, label: "Observability & Telemetry" }
+    Homelab.Secrets@{ shape: rectangle, label: "Secrets & Vault PKI" }
+    Homelab.KafkaLab@{ shape: rectangle, label: "Kafka CA Rotation Lab" }
+    Homelab.InferenceLab@{ shape: rectangle, label: "AI Inference Failover Lab" }
+    Homelab.Identity@{ shape: rectangle, label: "Identity & SSO" }
+    Homelab.Storage@{ shape: rectangle, label: "Distributed Storage" }
+  end
+  subgraph _gr1["`Operator & External Perimeter`"]
+    _gr1.Operator@{ icon: "fa:user", shape: rounded, label: "Platform Engineer" }
+    _gr1.Cloudflare@{ shape: rectangle, label: "Cloudflare DNS" }
+    _gr1.CommandCenter@{ shape: rounded, label: "Command Center (Mac)" }
+    _gr1.Github@{ shape: rectangle, label: "GitHub Repositories" }
+    _gr1.Letsencrypt@{ shape: rectangle, label: "Let's Encrypt ACME" }
+  end
+  _gr1.Operator -. "`Operates via SSH, Ansible,
+kubectl & browser`" .-> _gr1.CommandCenter
+  _gr1.CommandCenter -. "`Pushes IaC (homelab_base) &
+GitOps PRs (homelab-gitops)`" .-> _gr1.Github
+  _gr1.CommandCenter -- "`kubectl (VIP :6443) & Ansible SSH`" --> Homelab.ClusterCore
+  Homelab.Gitops -. "`Watches homelab-
+gitops/applications/ (root
+app: homelab)`" .-> _gr1.Github
+  Homelab.Gitops -. "`Reconciles Helm &
+Kustomize manifests`" .-> Homelab.ClusterCore
+  _gr1.Operator -- "`Accesses *.lab.beavertech.xyz UIs`" --> Homelab.Ingress
+  _gr1.Cloudflare -. "`Resolves *.lab.beavertech.xyz
+-> 192.168.0.240`" .-> Homelab.Ingress
+  Homelab.Ingress -- "`Solves ACME DNS-01 challenges`" --> _gr1.Cloudflare
+  Homelab.Ingress -- "`Requests public certs
+(ClusterIssuer/letsencrypt-prod)`" --> _gr1.Letsencrypt
+  Homelab.Ingress -- "`Routes argocd.lab.beavertech.xyz`" --> Homelab.Gitops
+  Homelab.Gitops -. "`Native OIDC login (admins group)`" .-> Homelab.Identity
+  Homelab.Ingress -- "`Routes id/auth & ForwardAuth SSO`" --> Homelab.Identity
+  Homelab.Ingress -- "`Routes Vault UI & signs PKI certs`" --> Homelab.Secrets
+  Homelab.Secrets -. "`Syncs OIDC client Secret`" .-> Homelab.Gitops
+  Homelab.Secrets -. "`Syncs cloudflare-api-token Secret`" .-> Homelab.Ingress
+  Homelab.Secrets -. "`OIDC login & syncs OIDC Secrets`" .-> Homelab.Identity
+  Homelab.Ingress -- "`Routes
+longhorn.lab.beavertech.xyz
+(ForwardAuth)`" --> Homelab.Storage
+  Homelab.Identity -- "`Persists PG 16 data &
+pgBackRest volumes`" --> Homelab.Storage
+  Homelab.Secrets -- "`Persists Vault Raft/file storage`" --> Homelab.Storage
+  Homelab.Ingress -. "`Issues mTLS certs
+& CA trust bundle`" .-> Homelab.KafkaLab
+  Homelab.KafkaLab -. "`Updates dual-CA trust
+bundle during rotation`" .-> Homelab.Ingress
+  Homelab.KafkaLab -- "`Persists KRaft log
+& topic partitions`" --> Homelab.Storage
+  _gr1.Operator -. "`Sends LLM inference prompts`" .-> Homelab.InferenceLab
+  Homelab.Telemetry -. "`Scrapes failover & GPU metrics`" .-> Homelab.InferenceLab
+  Homelab.InferenceLab -. "`Primary LLM route & health probes`" .-> _gr1.CommandCenter
+  classDef indigo fill:#6366f1,stroke:#4f46e5,color:#eef2ff
+  class Homelab.Gitops,Homelab.ClusterCore,Homelab.Ingress,Homelab.Telemetry,Homelab.Secrets,Homelab.Identity,Homelab.Storage indigo
+  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class _gr1.Cloudflare,_gr1.Github,_gr1.Letsencrypt sky
+  classDef slate fill:#64748b,stroke:#475569,color:#f8fafc
+  class _gr1.CommandCenter slate
+  classDef gpu_emerald fill:#059669,stroke:#007046,color:#ffffff
+  class Homelab.KafkaLab,Homelab.InferenceLab gpu_emerald
+  linkStyle 0,1,6,15,22 stroke:#64748b,stroke-dasharray:8 4
+  linkStyle 2,5,7,8,9,11,12,16 stroke:#3b82f6
+  linkStyle 3 stroke:#0ea5e9,stroke-dasharray:8 4
+  linkStyle 4,13,14,19,20 stroke:#6366f1
+  linkStyle 10 stroke:#b45309,stroke-dasharray:8 4
+  linkStyle 17,18,21 stroke:#0a6f66
+  linkStyle 23 stroke:#64748b
+  linkStyle 24 stroke:#AC4D39,stroke-dasharray:8 4

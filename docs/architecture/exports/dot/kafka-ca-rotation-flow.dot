@@ -1,0 +1,210 @@
+digraph {
+  likec4_viewId = "kafka-ca-rotation-flow";
+  bgcolor = "transparent";
+  layout = "dot";
+  compound = true;
+  rankdir = "LR";
+  splines = "spline";
+  outputorder = "nodesfirst";
+  nodesep = 1.528;
+  ranksep = 1.667;
+  pad = 0.209;
+  fontname = "Arial";
+  ordering = "in";
+  graph [
+    fontsize = 20;
+    labeljust = "l";
+    labelloc = "t";
+  ];
+  edge [
+    arrowsize = 0.75;
+    fontname = "Arial";
+    fontsize = 14;
+    penwidth = 2;
+    color = "#64748b";
+    fontcolor = "#cbd5e1";
+    style = "dashed";
+  ];
+  node [
+    fontname = "Arial";
+    shape = "rect";
+    fillcolor = "#3b82f6";
+    fontcolor = "#eff6ff";
+    color = "#2563eb";
+    style = "filled";
+    penwidth = 0;
+  ];
+  "trustrolloutctrl" [
+    likec4_id = "homelab.kafkaLab.trustRolloutCtrl";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">KafkaTrustRollout<BR/>Controller</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ffffff">Custom Go Operator</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ffffff">Orchestrates phased zero-<BR/>downtime truststore &amp;<BR/>broker/client CA cutover<BR/>without message loss.</FONT></TD></TR></TABLE>>;
+    margin = "0.389,0.223";
+    width = 4.584;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#7C3AED";
+    fontcolor = "#ffffff";
+    color = "#4e0cc3";
+  ];
+  "trustmanager" [
+    likec4_id = "homelab.ingress.trustManager";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">trust-manager</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ffffff">Bundle/orders-trust</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ffffff">Distributes synchronized CA<BR/>trust bundles across<BR/>namespaces for zero-<BR/>downtime CA rotation.</FONT></TD></TR></TABLE>>;
+    margin = "0.389,0.223";
+    width = 4.584;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#7C3AED";
+    fontcolor = "#ffffff";
+    color = "#4e0cc3";
+  ];
+  "kafkacluster" [
+    likec4_id = "homelab.kafkaLab.kafkaCluster";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="96"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Kafka 4.4.0<BR/>KRaft Cluster</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f9b27c">orders-dual-0..2 • mTLS :9093 •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f9b27c">3-node KRaft Kafka cluster<BR/>enforcing mTLS on port<BR/>9093 with Longhorn<BR/>persistent volumes.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.487;
+    fixedsize = true;
+    fillcolor = "#A35829";
+    fontcolor = "#FFE0C2";
+    color = "#7E451D";
+  ];
+  "ordersproducer" [
+    likec4_id = "homelab.kafkaLab.ordersProducer";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">orders-producer</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#eeffff">mTLS Kafka Client (Vault pki-</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#eeffff">Continuously publishes<BR/>order events over mTLS<BR/>:9093 during live CA<BR/>rotations.</FONT></TD></TR></TABLE>>;
+    margin = "0.389,0.223";
+    width = 4.584;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#059669";
+    fontcolor = "#ffffff";
+    color = "#007046";
+  ];
+  "ordersconsumer" [
+    likec4_id = "homelab.kafkaLab.ordersConsumer";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">orders-consumer</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#eeffff">mTLS Kafka Client (Vault pki-</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#eeffff">Consumes order events over<BR/>mTLS :9093, verifying<BR/>uninterrupted delivery<BR/>across CA cutover.</FONT></TD></TR></TABLE>>;
+    margin = "0.389,0.223";
+    width = 4.584;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#059669";
+    fontcolor = "#ffffff";
+    color = "#007046";
+  ];
+  "certmanager" [
+    likec4_id = "homelab.ingress.certManager";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">cert-manager</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ffffff">ACME DNS-01 + Vault PKI</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ffffff">Automates Let's Encrypt<BR/>public TLS certs and Vault-<BR/>backed Kafka mTLS<BR/>certificates.</FONT></TD></TR></TABLE>>;
+    margin = "0.389,0.223";
+    width = 4.584;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#7C3AED";
+    fontcolor = "#ffffff";
+    color = "#4e0cc3";
+  ];
+  "vault" [
+    likec4_id = "homelab.secrets.vault";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">HashiCorp Vault</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#bfdbfe">https://vault.lab.beavertech.xyz •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#bfdbfe">Central secrets engine (KV<BR/>v2) and private CA (pki-<BR/>cluster-v1, pki-cluster-v2,<BR/>pki-clients).</FONT></TD></TR></TABLE>>;
+    margin = "0.389,0.223";
+    width = 4.584;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#3b82f6";
+    fontcolor = "#eff6ff";
+    color = "#2563eb";
+  ];
+  "trustrolloutctrl" -> "trustmanager" [
+    likec4_id = "step-01";
+    style = "dotted";
+    color = "#6366f1";
+    fontcolor = "#cbd0fd";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>0</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">1. Publish dual-CA bundle (v1 + v2 CAs<BR/>in orders-trust)<BR/>trust-manager Bundle</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "trustmanager" -> "kafkacluster" [
+    likec4_id = "step-02:par.01";
+    style = "dotted";
+    color = "#6366f1";
+    fontcolor = "#cbd0fd";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>1</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Mount updated orders-trust CA bundle<BR/>K8s API / Sync</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "trustmanager" -> "ordersproducer" [
+    likec4_id = "step-02:par.02";
+    style = "dotted";
+    color = "#6366f1";
+    fontcolor = "#cbd0fd";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>2</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Mount updated orders-trust CA bundle<BR/>K8s API / Sync</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "trustmanager" -> "ordersconsumer" [
+    likec4_id = "step-02:par.03";
+    style = "dotted";
+    color = "#6366f1";
+    fontcolor = "#cbd0fd";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>3</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Mount updated orders-trust CA bundle<BR/>K8s API / Sync</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "certmanager" -> "vault" [
+    likec4_id = "step-03";
+    style = "solid";
+    color = "#3b82f6";
+    fontcolor = "#eff5fd";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>4</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">3. Sign new broker leaf certs from<BR/>pki-cluster-v2<BR/>Vault K8s Auth (kafka-cluster)</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "certmanager" -> "vault" [
+    likec4_id = "step-04";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>5</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Signed v2 broker certificates</FONT></TD></TR></TABLE>>;
+    arrowtail = "normal";
+    dir = "back";
+  ];
+  "kafkacluster" -> "certmanager" [
+    likec4_id = "step-05";
+    style = "dotted";
+    color = "#6366f1";
+    fontcolor = "#cbd0fd";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>6</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">4. Update broker TLS Secrets<BR/>K8s API / Sync</FONT></TD></TR></TABLE>>;
+    arrowtail = "normal";
+    dir = "back";
+  ];
+  "trustrolloutctrl" -> "kafkacluster" [
+    likec4_id = "step-06";
+    style = "dotted";
+    color = "#6366f1";
+    fontcolor = "#cbd0fd";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>7</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">5. Trigger rolling broker trust/cert<BR/>reload (orders-dual-0..2)<BR/>Strimzi + KRaft Rolling Reconcile</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "kafkacluster" -> "ordersproducer" [
+    likec4_id = "step-07:par.01";
+    style = "solid";
+    color = "#15803d";
+    fontcolor = "#bbfcd3";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>8</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Produce orders over mTLS :9093<BR/>mTLS (TLS 1.3)</FONT></TD></TR></TABLE>>;
+    arrowtail = "normal";
+    dir = "back";
+  ];
+  "kafkacluster" -> "ordersconsumer" [
+    likec4_id = "step-07:par.02";
+    style = "solid";
+    color = "#15803d";
+    fontcolor = "#bbfcd3";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>9</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Consume orders over mTLS :9093<BR/>mTLS (TLS 1.3)</FONT></TD></TR></TABLE>>;
+    arrowtail = "normal";
+    dir = "back";
+  ];
+  "trustrolloutctrl" -> "trustmanager" [
+    likec4_id = "step-08";
+    style = "dotted";
+    color = "#6366f1";
+    fontcolor = "#cbd0fd";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>10</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">7. Prune retired pki-cluster-v1 CA from<BR/>orders-trust<BR/>Final Cleanup Phase</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+}

@@ -1,0 +1,19 @@
+{
+  "name": "homelab-architecture",
+  "private": true,
+  "scripts": {
+    "dev": "likec4 start",
+    "build": "rm -rf dist && likec4 build --base / --use-hash-history --no-build-webcomponent --title \"Homelab Architecture\" -o dist .",
+    "preview": "likec4 preview -o dist",
+    "validate": "likec4 validate --max-warnings 0 .",
+    "export:mermaid": "likec4 gen mermaid -o exports/mermaid .",
+    "export:dot": "likec4 gen dot -o exports/dot .",
+    "export:json": "likec4 export json -o exports/model.json .",
+    "export:drawio": "likec4 export drawio -o exports/drawio .",
+    "export:all": "npm run export:mermaid && npm run export:dot && npm run export:json && npm run export:drawio",
+    "publish": "npm run validate && npm run build && ./publish-to-gitops.sh"
+  },
+  "dependencies": {
+    "likec4": "latest"
+  }
+}

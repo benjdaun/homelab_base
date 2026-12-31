@@ -1,0 +1,178 @@
+// Homelab Private Development Platform — Dynamic Sequence Views
+// Interactive step-by-step protocol flows with UML sequence framing.
+
+views {
+  // ===========================================================================
+  // 4. Ingress, TLS & SSO Authentication (Dynamic Sequence View)
+  // ===========================================================================
+  dynamic view ingress-sso-flow {
+    variant sequence
+
+    title '04 — Ingress, TLS & SSO Authentication Flow'
+    description '''
+      End-to-end HTTPS ingress and Pocket ID v3 SSO flow for `*.lab.beavertech.xyz`:
+      Cloudflare DNS (`192.168.0.240`) -> MetalLB L2 -> Traefik TLS (Let's Encrypt DNS-01),
+      followed by both **Native OIDC** (Argo CD / Vault) and **ForwardAuth SSO**
+      (`oauth2-proxy-auth-chain@kubernetescrd` -> Longhorn / Docs Portal).
+    '''
+
+    operator -> cloudflare '1. Resolve *.lab.beavertech.xyz' {
+      technology 'DNS Query'
+      notes '''
+        Cloudflare authoritative DNS returns `192.168.0.240` (Traefik MetalLB VIP).
+        No public inbound firewall ports are opened; Let's Encrypt uses DNS-01.
+      '''
+    }
+    operator <- cloudflare 'Returns 192.168.0.240'
+
+    operator -> homelab.ingress.traefik '2. HTTPS request (TLS 1.3)' {
+      technology 'HTTPS :443 (letsencrypt-prod cert)'
+      notes '''
+        MetalLB L2 answers ARP for `192.168.0.240`.
+        Traefik redirects HTTP (:80) -> HTTPS (:443) and terminates TLS using
+        certificates managed by `cert-manager` (`ClusterIssuer/letsencrypt-prod`).
+      '''
+    }
+
+    alt 'SSO Integration Mode' {
+      when 'Native OIDC (Argo CD / Vault)' {
+        homelab.ingress.traefik -> homelab.gitops.argocd '3a. Forward to Argo CD (or Vault)' {
+          technology 'HTTPS / Internal Service'
+        }
+        homelab.gitops.argocd -> homelab.identity.pocketId '4a. Redirect for OIDC Authorization Code + PKCE' {
+          technology 'OIDC (id.lab.beavertech.xyz)'
+          notes '''
+            Argo CD (local `admin` disabled) and Vault both integrate natively with Pocket ID v3.
+          '''
+        }
+        homelab.identity.pocketId -> homelab.identity.crunchyPg '5a. Verify passkey user & admins group' {
+          technology 'PostgreSQL 16 (2-replica HA)'
+        }
+        homelab.identity.pocketId <- homelab.identity.crunchyPg 'User record + admins group'
+        homelab.gitops.argocd <- homelab.identity.pocketId '6a. Issue signed OIDC ID Token (admins)'
+        homelab.ingress.traefik <- homelab.gitops.argocd '7a. Authenticated UI response'
+        operator <- homelab.ingress.traefik '8a. Render Argo CD / Vault UI'
+      }
+
+      else 'ForwardAuth SSO (Longhorn / Docs Portal)' {
+        homelab.ingress.traefik -> homelab.identity.oauth2Proxy '3b. ForwardAuth check (oauth2-proxy-auth-chain@kubernetescrd)' {
+          technology 'HTTP ForwardAuth'
+          notes '''
+            Unauthenticated UIs opt in with Traefik annotation:
+            `traefik.ingress.kubernetes.io/router.middlewares: oauth2-proxy-auth-chain@kubernetescrd`
+          '''
+        }
+        opt 'No valid .lab.beavertech.xyz SSO cookie' {
+          homelab.identity.oauth2Proxy -> homelab.identity.pocketId '4b. OIDC PKCE login (allowed-group: admins)' {
+            technology 'OIDC (auth.lab.beavertech.xyz)'
+          }
+          homelab.identity.pocketId -> homelab.identity.crunchyPg '5b. Validate passkey & group membership'
+          homelab.identity.pocketId <- homelab.identity.crunchyPg 'Verified (admins)'
+          homelab.identity.oauth2Proxy <- homelab.identity.pocketId '6b. Return OIDC tokens -> set .lab.beavertech.xyz cookie'
+        }
+        homelab.ingress.traefik <- homelab.identity.oauth2Proxy '7b. 202 Accepted (X-Auth-Request-User/Groups)'
+        homelab.ingress.traefik -> homelab.storage.longhorn '8b. Proxy request to Longhorn (or Docs Portal)' {
+          technology 'Internal HTTP'
+        }
+        homelab.ingress.traefik <- homelab.storage.longhorn '9b. UI response'
+        operator <- homelab.ingress.traefik '10b. Render protected UI'
+      }
+    }
+  }
+
+  // ===========================================================================
+  // 5b. Kafka Zero-Downtime CA Rotation Sequence (Dynamic View)
+  // ===========================================================================
+  dynamic view kafka-ca-rotation-flow {
+    variant sequence
+
+    title '05b — Kafka Zero-Downtime CA Rotation Flow'
+    description '''
+      Phased zero-downtime CA rotation from Vault `pki-cluster-v1` to `pki-cluster-v2` on the
+      3-node Kafka 4.4.0 KRaft cluster (`orders-dual-0..2`, mTLS :9093) orchestrated by the
+      custom Go `KafkaTrustRollout` controller.
+    '''
+
+    homelab.kafkaLab.trustRolloutCtrl -> homelab.ingress.trustManager '1. Publish dual-CA bundle (v1 + v2 CAs in orders-trust)' {
+      technology 'trust-manager Bundle'
+      notes '''
+        Both old (`pki-cluster-v1`) and new (`pki-cluster-v2`) root/intermediate CAs are trusted
+        simultaneously before any broker or client certificate switches.
+      '''
+    }
+
+    parallel '2. Propagate dual-CA truststore to brokers & clients' {
+      homelab.ingress.trustManager -> homelab.kafkaLab.kafkaCluster 'Mount updated orders-trust CA bundle'
+      homelab.ingress.trustManager -> homelab.kafkaLab.ordersProducer 'Mount updated orders-trust CA bundle'
+      homelab.ingress.trustManager -> homelab.kafkaLab.ordersConsumer 'Mount updated orders-trust CA bundle'
+    }
+
+    homelab.ingress.certManager -> homelab.secrets.vault '3. Sign new broker leaf certs from pki-cluster-v2' {
+      technology 'Vault K8s Auth (kafka-cluster)'
+    }
+    homelab.ingress.certManager <- homelab.secrets.vault 'Signed v2 broker certificates'
+
+    homelab.ingress.certManager -> homelab.kafkaLab.kafkaCluster '4. Update broker TLS Secrets'
+    homelab.kafkaLab.trustRolloutCtrl -> homelab.kafkaLab.kafkaCluster '5. Trigger rolling broker trust/cert reload (orders-dual-0..2)' {
+      technology 'Strimzi + KRaft Rolling Reconcile'
+      notes '''
+        Strimzi (`generateCertificateAuthority: false`) reloads brokers one by one while
+        clients trust both v1 and v2 CAs — zero dropped mTLS connections.
+      '''
+    }
+
+    parallel '6. Uninterrupted mTLS traffic during & after cutover' {
+      homelab.kafkaLab.ordersProducer -> homelab.kafkaLab.kafkaCluster 'Produce orders over mTLS :9093'
+      homelab.kafkaLab.ordersConsumer -> homelab.kafkaLab.kafkaCluster 'Consume orders over mTLS :9093'
+    }
+
+    homelab.kafkaLab.trustRolloutCtrl -> homelab.ingress.trustManager '7. Prune retired pki-cluster-v1 CA from orders-trust' {
+      technology 'Final Cleanup Phase'
+    }
+  }
+
+  // ===========================================================================
+  // 6b. AI Inference Health-Probed Failover Sequence (Dynamic View)
+  // ===========================================================================
+  dynamic view inference-failover-flow {
+    variant sequence
+
+    title '06b — AI Inference Automatic Failover Flow'
+    description '''
+      Health-probed failover from the primary Apple Silicon Mac (`mac-host.homelab.local:8080`)
+      to the standby `llama.cpp` Vulkan GPU pod (`qwen2.5-1.5b-instruct` on `beelink-amd` Vega 8),
+      instrumented by Prometheus & Grafana (`inference-telemetry`).
+    '''
+
+    loop 'Continuous Health Probing' {
+      homelab.inferenceLab.failoverCtrl -> commandCenter.macInference 'Probe /health on mac-host.homelab.local:8080'
+    }
+
+    alt 'Primary Mac Host Status' {
+      when 'Primary Healthy' {
+        operator -> homelab.inferenceLab.inferenceGateway 'POST /v1/chat/completions'
+        homelab.inferenceLab.inferenceGateway -> commandCenter.macInference 'Forward to primary Mac host'
+        homelab.inferenceLab.inferenceGateway <- commandCenter.macInference 'Streamed LLM response'
+        operator <- homelab.inferenceLab.inferenceGateway '200 OK (Primary Mac)'
+      }
+
+      else 'Primary Unreachable (Failover Triggered)' {
+        homelab.inferenceLab.failoverCtrl -> homelab.inferenceLab.llamaStandby 'Verify standby llama.cpp Vulkan ready'
+        homelab.inferenceLab.failoverCtrl <- homelab.inferenceLab.llamaStandby '200 OK (Vega 8 GPU ready)'
+        homelab.inferenceLab.failoverCtrl -> homelab.inferenceLab.inferenceGateway 'Switch active backend -> llama.cpp standby' {
+          technology 'InferenceFailover CRD Reconcile'
+        }
+        operator -> homelab.inferenceLab.inferenceGateway 'POST /v1/chat/completions'
+        homelab.inferenceLab.inferenceGateway -> homelab.inferenceLab.llamaStandby 'Route to qwen2.5-1.5b-instruct (Vulkan / Vega 8)'
+        homelab.inferenceLab.inferenceGateway <- homelab.inferenceLab.llamaStandby 'Streamed LLM response'
+        operator <- homelab.inferenceLab.inferenceGateway '200 OK (Standby beelink-amd)'
+      }
+    }
+
+    parallel 'Telemetry & Dashboards' {
+      homelab.telemetry.prometheus -> homelab.inferenceLab.inferenceGateway 'Scrape failover state & latency'
+      homelab.telemetry.prometheus -> homelab.telemetry.amdExporter 'Scrape Vega 8 GPU utilization & VRAM'
+    }
+    homelab.telemetry.grafana -> homelab.telemetry.prometheus 'Render reliability-failover & amd-gpu-engine dashboards'
+  }
+}

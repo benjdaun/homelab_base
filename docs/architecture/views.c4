@@ -1,0 +1,349 @@
+// Homelab Private Development Platform — Static & Deployment Views
+// Layered C4 drill-downs: click any subsystem or node to explore deeper views.
+
+views {
+  // ===========================================================================
+  // 1. Index — Homelab Platform Landscape (C4 Level 1–2)
+  // ===========================================================================
+  view index {
+    title '01 — Homelab Platform Landscape'
+    description '''
+      High-level overview of the **3-node HA K3s Private Development Platform** (`v1.37.4+k3s1`),
+      external perimeter (GitHub, Cloudflare DNS, Let's Encrypt), Command Center Mac, and core subsystems.
+      Click any subsystem to drill down into detailed container, deployment, or sequence views.
+    '''
+
+    group 'Operator & External Perimeter' {
+      color slate
+      opacity 12%
+      include
+        operator,
+        commandCenter,
+        github,
+        cloudflare,
+        letsencrypt
+    }
+
+    include homelab with {
+      navigateTo platform-containers
+    }
+    include homelab.clusterCore with {
+      navigateTo physical-network
+    }
+    include homelab.gitops with {
+      navigateTo platform-containers
+    }
+    include homelab.ingress with {
+      navigateTo ingress-sso-flow
+    }
+    include homelab.identity with {
+      navigateTo ingress-sso-flow
+    }
+    include homelab.secrets with {
+      navigateTo secrets-kafka-pki
+    }
+    include homelab.storage with {
+      navigateTo physical-network
+    }
+    include homelab.telemetry with {
+      navigateTo inference-observability
+    }
+    include homelab.kafkaLab with {
+      navigateTo secrets-kafka-pki
+    }
+    include homelab.inferenceLab with {
+      navigateTo inference-observability
+    }
+
+    // Keep landscape readable by avoiding noisy telemetry/storage cross-edges at L1
+    exclude homelab.telemetry -> homelab.storage
+
+    // Give clean human-readable labels to rolled-up multi-edge subsystem links
+    include commandCenter -> homelab.clusterCore with {
+      title 'kubectl (VIP :6443) & Ansible SSH'
+    }
+    include homelab.ingress -> homelab.identity with {
+      title 'Routes id/auth & ForwardAuth SSO'
+    }
+    include homelab.ingress -> homelab.secrets with {
+      title 'Routes Vault UI & signs PKI certs'
+    }
+    include homelab.secrets -> homelab.identity with {
+      title 'OIDC login & syncs OIDC Secrets'
+    }
+    include homelab.ingress -> homelab.kafkaLab with {
+      title 'Issues mTLS certs & CA trust bundle'
+    }
+    include homelab.telemetry -> homelab.inferenceLab with {
+      title 'Scrapes failover & GPU metrics'
+    }
+    include homelab.inferenceLab -> commandCenter with {
+      title 'Primary LLM route & health probes'
+    }
+
+    style operator {
+      color green
+    }
+    style github, cloudflare, letsencrypt {
+      color sky
+    }
+    style homelab.kafkaLab, homelab.inferenceLab {
+      color gpu-emerald
+    }
+
+    autoLayout TopBottom 110 85
+  }
+
+  // ===========================================================================
+  // 2. Core Platform Services (C4 Level 2)
+  // ===========================================================================
+  view platform-containers {
+    title '02 — Core Platform Services (C4 L2)'
+    description '''
+      Core platform containers reconciled by **Argo CD** (`homelab-gitops/applications/`):
+      Ingress & TLS (MetalLB, Traefik, cert-manager, trust-manager), Identity & SSO
+      (Pocket ID v3, Crunchy Postgres HA, oauth2-proxy), Secrets (Vault 2.2.3, ESO),
+      Distributed Storage (Longhorn v1.7.1), Telemetry, and PoC Workloads.
+    '''
+
+    include
+      operator,
+      github,
+      cloudflare,
+      letsencrypt
+
+    include homelab.gitops.*
+    include homelab.ingress.*
+    include homelab.identity.*
+    include homelab.secrets.*
+    include homelab.storage.*
+    include homelab.telemetry.prometheus
+    include homelab.telemetry.grafana
+
+    // Show workloads as drillable subsystem boxes to prevent spaghetti
+    include homelab.kafkaLab with {
+      navigateTo secrets-kafka-pki
+    }
+    include homelab.inferenceLab with {
+      navigateTo inference-observability
+    }
+
+    // Navigation drill-downs to specialized views
+    include homelab.ingress.traefik with {
+      navigateTo ingress-sso-flow
+    }
+    include homelab.identity.pocketId with {
+      navigateTo ingress-sso-flow
+    }
+    include homelab.identity.oauth2Proxy with {
+      navigateTo ingress-sso-flow
+    }
+    include homelab.secrets.vault with {
+      navigateTo secrets-kafka-pki
+    }
+    include homelab.storage.longhorn with {
+      navigateTo physical-network
+    }
+    include homelab.telemetry.grafana with {
+      navigateTo inference-observability
+    }
+
+    // Trim direct operator->inferenceLab edge on platform services view to keep ingress focused
+    exclude operator -> homelab.inferenceLab
+
+    // Clean labels for rolled-up edges into workload subsystems
+    include homelab.ingress.certManager -> homelab.kafkaLab with {
+      title 'Rotates broker & client mTLS certs'
+    }
+    include homelab.ingress.trustManager -> homelab.kafkaLab with {
+      title 'Distributes orders-trust CA bundle'
+    }
+    include homelab.telemetry.prometheus -> homelab.inferenceLab with {
+      title 'Scrapes gateway & llama.cpp metrics'
+    }
+
+    style homelab.gitops {
+      color secondary
+      opacity 14%
+    }
+    style homelab.ingress {
+      color sky
+      opacity 14%
+    }
+    style homelab.identity {
+      color amber
+      opacity 14%
+    }
+    style homelab.secrets {
+      color security-violet
+      opacity 14%
+    }
+    style homelab.storage {
+      color storage-teal
+      opacity 14%
+    }
+    style homelab.telemetry {
+      color slate
+      opacity 14%
+    }
+
+    autoLayout TopBottom 110 80
+  }
+
+  // ===========================================================================
+  // 3. Physical Hardware & Dual-Network Deployment View
+  // ===========================================================================
+  deployment view physical-network {
+    title '03 — Physical Hardware & Dual-Network Topology'
+    description '''
+      Physical 3-node HA K3s topology (`Pop!_OS 24.04 LTS`, `v1.37.4+k3s1`) enforcing a strict
+      **dual-network split**:
+      - **Wi-Fi LAN (`192.168.0.0/24`)**: Default route (`192.168.0.1`), DHCP static MAC reservations,
+        Keepalived K3s API VIP (`192.168.0.239:6443`), MetalLB L2 Pool (`192.168.0.240–250`).
+      - **Unmanaged Ethernet Switch (`10.10.0.0/24`)**: `homelab-switch` (`ipv4.never-default yes`),
+        `/etc/hosts` `.switch` mesh, embedded etcd, Flannel VXLAN (`10.42.0.0/16`), Longhorn block replication.
+    '''
+
+    include
+      lanWifi,
+      lanWifi.*,
+      switchMesh,
+      switchMesh.beelinkAmd,
+      switchMesh.beelinkAmd.*,
+      switchMesh.beelinkAmd.k3sAmd.*,
+      switchMesh.beelinkIntel,
+      switchMesh.beelinkIntel.*,
+      switchMesh.beelinkIntel.k3sIntel.*,
+      switchMesh.dell,
+      switchMesh.dell.*,
+      switchMesh.dell.k3sDell.*
+
+    // Drill-downs from physical nodes (must come BEFORE exclude rules)
+    include switchMesh.beelinkAmd.k3sAmd.llama with {
+      navigateTo inference-observability
+    }
+    include switchMesh.dell.k3sDell.vault with {
+      navigateTo secrets-kafka-pki
+    }
+    include switchMesh.beelinkIntel.k3sIntel.traefik with {
+      navigateTo ingress-sso-flow
+    }
+
+    // Exclude app-level logical edges so physical Wi-Fi vs Switch topology stays crystal-clear
+    exclude lanWifi.macWorkstation -> switchMesh.**
+    exclude switchMesh.beelinkIntel.k3sIntel.traefik -> switchMesh.**
+    exclude switchMesh.dell.k3sDell.argocd -> switchMesh.**
+    exclude switchMesh.dell.k3sDell.vault -> switchMesh.**
+
+    style lanWifi {
+      color sky
+      opacity 12%
+    }
+    style switchMesh {
+      color indigo
+      opacity 14%
+    }
+    style switchMesh.beelinkAmd, switchMesh.beelinkIntel, switchMesh.dell {
+      color k3s-blue
+      opacity 16%
+    }
+
+    rank same {
+      switchMesh.beelinkAmd,
+      switchMesh.beelinkIntel,
+      switchMesh.dell
+    }
+
+    autoLayout TopBottom 100 75
+  }
+
+  // ===========================================================================
+  // 5. Secrets, Vault PKI & Kafka mTLS Trust Rotation (Subsystem View)
+  // ===========================================================================
+  view secrets-kafka-pki {
+    title '05 — Secrets, Vault PKI & Kafka mTLS Rotation'
+    description '''
+      End-to-end private PKI & zero-downtime CA rotation architecture (`kafka-demo`):
+      **Vault 2.2.3** (`pki-cluster-v1`, `pki-cluster-v2`, `pki-clients`, K8s Auth roles) ->
+      **cert-manager** & **External Secrets Operator** -> **Strimzi 1.4.0** (`generateCertificateAuthority: false`)
+      managing 3-node **Kafka 4.4.0 KRaft** (`orders-dual-0..2`, mTLS :9093) -> **trust-manager** (`orders-trust`) ->
+      custom Go **KafkaTrustRollout** controller -> mTLS producer & consumer clients.
+      Click **KafkaTrustRollout Controller** to open the step-by-step zero-downtime rotation sequence.
+    '''
+
+    include
+      homelab.secrets.vault,
+      homelab.secrets.eso,
+      homelab.ingress.certManager,
+      homelab.ingress.trustManager,
+      homelab.kafkaLab.*,
+      homelab.storage.longhorn
+
+    include homelab.kafkaLab.trustRolloutCtrl with {
+      navigateTo kafka-ca-rotation-flow
+    }
+
+    style homelab.secrets {
+      color security-violet
+      opacity 14%
+    }
+    style homelab.ingress {
+      color sky
+      opacity 14%
+    }
+    style homelab.kafkaLab {
+      color amber
+      opacity 12%
+    }
+    style homelab.kafkaLab.trustRolloutCtrl {
+      color security-violet
+    }
+    style homelab.kafkaLab.kafkaCluster {
+      color amber
+    }
+
+    autoLayout LeftRight 110 80
+  }
+
+  // ===========================================================================
+  // 6. AI Inference Failover & Observability
+  // ===========================================================================
+  view inference-observability {
+    title '06 — AI Inference Failover & Observability'
+    description '''
+      Resilient local AI inference (`inference-demo`) and telemetry (`inference-telemetry`):
+      **InferenceFailover Controller** health-probes primary Apple Silicon Mac
+      (`mac-host.homelab.local:8080`) and flips **Inference Gateway** automatically to standby
+      **llama.cpp Vulkan** (`qwen2.5-1.5b-instruct`) running on `beelink-amd` Radeon Vega 8
+      (`devic.es/dri-render`). **Prometheus** + **AMD GPU Metrics Exporter** feed 4 provisioned
+      **Grafana** dashboards. Click **InferenceFailover Controller** to view the failover sequence.
+    '''
+
+    include
+      operator,
+      commandCenter.macInference,
+      homelab.inferenceLab.*,
+      homelab.telemetry.*
+
+    include homelab.inferenceLab.failoverCtrl with {
+      navigateTo inference-failover-flow
+    }
+    include homelab.inferenceLab.llamaStandby with {
+      navigateTo physical-network
+    }
+
+    style homelab.inferenceLab {
+      color gpu-emerald
+      opacity 14%
+    }
+    style homelab.telemetry {
+      color indigo
+      opacity 14%
+    }
+    style commandCenter.macInference {
+      color slate
+    }
+
+    autoLayout LeftRight 110 80
+  }
+}

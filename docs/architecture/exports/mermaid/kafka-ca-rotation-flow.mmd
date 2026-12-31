@@ -1,0 +1,38 @@
+---
+title: "05b — Kafka Zero-Downtime CA Rotation Flow"
+---
+graph LR
+  HomelabKafkaLabTrustRolloutCtrl@{ shape: rectangle, label: "KafkaTrustRollout Controller" }
+  HomelabIngressTrustManager@{ shape: rectangle, label: "trust-manager" }
+  HomelabKafkaLabKafkaCluster@{ shape: horizontal-cylinder, label: "Kafka 4.4.0 KRaft Cluster" }
+  HomelabKafkaLabOrdersProducer@{ shape: rectangle, label: "orders-producer" }
+  HomelabKafkaLabOrdersConsumer@{ shape: rectangle, label: "orders-consumer" }
+  HomelabIngressCertManager@{ shape: rectangle, label: "cert-manager" }
+  HomelabSecretsVault@{ shape: rectangle, label: "HashiCorp Vault" }
+  HomelabKafkaLabTrustRolloutCtrl -. "`1. Publish dual-CA bundle (v1 + v2 CAs 
+in orders-trust)`" .-> HomelabIngressTrustManager
+  HomelabIngressTrustManager -. "`Mount updated orders-trust CA bundle`" .-> HomelabKafkaLabKafkaCluster
+  HomelabIngressTrustManager -. "`Mount updated orders-trust CA bundle`" .-> HomelabKafkaLabOrdersProducer
+  HomelabIngressTrustManager -. "`Mount updated orders-trust CA bundle`" .-> HomelabKafkaLabOrdersConsumer
+  HomelabIngressCertManager -- "`3. Sign new broker leaf certs from 
+pki-cluster-v2`" --> HomelabSecretsVault
+  HomelabSecretsVault -. "`Signed v2 broker certificates`" .-> HomelabIngressCertManager
+  HomelabIngressCertManager -. "`4. Update broker TLS Secrets`" .-> HomelabKafkaLabKafkaCluster
+  HomelabKafkaLabTrustRolloutCtrl -. "`5. Trigger rolling broker trust/cert 
+reload (orders-dual-0..2)`" .-> HomelabKafkaLabKafkaCluster
+  HomelabKafkaLabOrdersProducer -- "`Produce orders over mTLS :9093`" --> HomelabKafkaLabKafkaCluster
+  HomelabKafkaLabOrdersConsumer -- "`Consume orders over mTLS :9093`" --> HomelabKafkaLabKafkaCluster
+  HomelabKafkaLabTrustRolloutCtrl -. "`7. Prune retired pki-cluster-v1 CA from 
+orders-trust`" .-> HomelabIngressTrustManager
+  classDef security_violet fill:#7C3AED,stroke:#4e0cc3,color:#ffffff
+  class HomelabKafkaLabTrustRolloutCtrl,HomelabIngressTrustManager,HomelabIngressCertManager security_violet
+  classDef amber fill:#A35829,stroke:#7E451D,color:#FFE0C2
+  class HomelabKafkaLabKafkaCluster amber
+  classDef gpu_emerald fill:#059669,stroke:#007046,color:#ffffff
+  class HomelabKafkaLabOrdersProducer,HomelabKafkaLabOrdersConsumer gpu_emerald
+  classDef blue fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class HomelabSecretsVault blue
+  linkStyle 0,1,2,3,6,7,10 stroke:#6366f1
+  linkStyle 4 stroke:#3b82f6
+  linkStyle 5 stroke:#64748b,stroke-dasharray:8 4
+  linkStyle 8,9 stroke:#15803d

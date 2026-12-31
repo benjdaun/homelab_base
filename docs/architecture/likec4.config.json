@@ -1,0 +1,20 @@
+{
+  "$schema": "https://likec4.dev/schemas/config.json",
+  "name": "homelab-platform",
+  "title": "Homelab Private Development Platform",
+  "exclude": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/exports/**"
+  ],
+  "inferTechnologyFromIcon": false,
+  "styles": {
+    "defaults": {
+      "size": "md",
+      "opacity": 20,
+      "relationship": {
+        "color": "slate"
+      }
+    }
+  }
+}

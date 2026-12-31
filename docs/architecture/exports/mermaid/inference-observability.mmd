@@ -1,0 +1,49 @@
+---
+title: "06 — AI Inference Failover & Observability"
+---
+graph LR
+  Operator@{ icon: "fa:user", shape: rounded, label: "Platform Engineer" }
+  subgraph Homelab["`Homelab Private Dev Platform`"]
+    subgraph Homelab.Telemetry["`Observability & Telemetry`"]
+      Homelab.Telemetry.Grafana@{ shape: rounded, label: "Grafana" }
+      Homelab.Telemetry.Prometheus@{ shape: rectangle, label: "Prometheus" }
+      Homelab.Telemetry.AmdExporter@{ shape: rectangle, label: "AMD GPU Metrics Exporter" }
+    end
+    subgraph Homelab.InferenceLab["`AI Inference Failover Lab`"]
+      Homelab.InferenceLab.FailoverCtrl@{ shape: rectangle, label: "InferenceFailover Controller" }
+      Homelab.InferenceLab.InferenceGateway@{ shape: rectangle, label: "Inference Gateway" }
+      Homelab.InferenceLab.LlamaStandby@{ shape: rectangle, label: "llama.cpp Vulkan Standby" }
+    end
+  end
+  subgraph CommandCenter["`Command Center (Mac)`"]
+    CommandCenter.MacInference@{ shape: rectangle, label: "Mac Primary Inference Host" }
+  end
+  Operator -. "`Sends LLM inference prompts`" .-> Homelab.InferenceLab.InferenceGateway
+  Homelab.InferenceLab.FailoverCtrl -. "`Health-probes primary Mac host`" .-> CommandCenter.MacInference
+  Homelab.InferenceLab.InferenceGateway -. "`Primary route (healthy)`" .-> CommandCenter.MacInference
+  Homelab.InferenceLab.FailoverCtrl -. "`Updates active upstream
+target on failover`" .-> Homelab.InferenceLab.InferenceGateway
+  Homelab.InferenceLab.FailoverCtrl -. "`Health-probes standby Vulkan pod`" .-> Homelab.InferenceLab.LlamaStandby
+  Homelab.InferenceLab.InferenceGateway -. "`Automatic failover route`" .-> Homelab.InferenceLab.LlamaStandby
+  Homelab.Telemetry.Prometheus -. "`Scrapes failover & latency metrics`" .-> Homelab.InferenceLab.InferenceGateway
+  Homelab.Telemetry.Prometheus -. "`Scrapes token throughput metrics`" .-> Homelab.InferenceLab.LlamaStandby
+  Homelab.Telemetry.Prometheus -. "`Scrapes Radeon Vega
+8 GPU telemetry`" .-> Homelab.Telemetry.AmdExporter
+  Homelab.Telemetry.Grafana -. "`Queries PromQL for 4
+provisioned dashboards`" .-> Homelab.Telemetry.Prometheus
+  classDef k3s_blue fill:#2563EB,stroke:#0042c2,color:#f1ffff
+  class Homelab.Telemetry.Grafana k3s_blue
+  classDef blue fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class Homelab.Telemetry.Prometheus,Homelab.Telemetry.AmdExporter blue
+  classDef security_violet fill:#7C3AED,stroke:#4e0cc3,color:#ffffff
+  class Homelab.InferenceLab.FailoverCtrl security_violet
+  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class Homelab.InferenceLab.InferenceGateway sky
+  classDef gpu_emerald fill:#059669,stroke:#007046,color:#ffffff
+  class Homelab.InferenceLab.LlamaStandby gpu_emerald
+  classDef slate fill:#64748b,stroke:#475569,color:#f8fafc
+  class CommandCenter.MacInference slate
+  linkStyle 0,2,9 stroke:#64748b,stroke-dasharray:8 4
+  linkStyle 1,4,5 stroke:#AC4D39,stroke-dasharray:8 4
+  linkStyle 3 stroke:#6366f1
+  linkStyle 6,7,8 stroke:#64748b
