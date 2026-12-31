@@ -10,6 +10,11 @@ Codify every persistent change in this repo before applying it:
 - **Drift check:** Run `ansible-playbook -i ansible/inventory/prod-hosts.ini ansible/base.yml -K --check --diff` to verify nodes match code.
 - **Ad-hoc SSH:** Use SSH for read-only inspection and diagnostics; move any persistent fix into Ansible or GitOps manifests before finishing.
 
+## Git Workflow (Branches, Worktrees & PRs)
+
+- Develop every change on a dedicated feature branch (using `git worktree` under `../.worktrees/` for parallel tasks or isolated subagent work) rather than committing directly to `main`.
+- Open a Pull Request into `main` for review and merge, then remove the merged branch and worktree.
+
 ## Command Center & SSH Conventions
 
 - This Mac is the command center. Each node has a dedicated Ed25519 key (`~/.ssh/<node>_ed25519`) configured with `IdentitiesOnly yes` in `~/.ssh/config`.
