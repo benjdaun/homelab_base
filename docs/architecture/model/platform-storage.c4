@@ -1,13 +1,13 @@
 // Homelab Private Development Platform — Distributed Storage
-// Longhorn v1.7.1 replicated block storage over the dedicated 10.10.0.0/24 switch fabric.
+// Longhorn v1.7.1 replicated block storage and Garage v2.6.0 3-node HA S3 object storage.
 
 model {
   extend homelab {
     storage = subsystem 'Distributed Storage' {
       #ha #sso-proxy
-      technology 'Longhorn v1.7.1 (2 replicas over 10.10.0.0/24)'
+      technology 'Longhorn v1.7.1 (Block) • Garage v2.6.0 (S3 Object)'
       icon bootstrap:hdd-stack
-      summary 'Replicated persistent block volumes across the 3 nodes over the dedicated Ethernet switch.'
+      summary 'Replicated block volumes (Longhorn) and 3-node HA S3 object storage & static hosting (Garage).'
 
       longhorn = database 'Longhorn' {
         #ha #sso-proxy
@@ -15,7 +15,7 @@ model {
         icon bootstrap:hdd-network
         summary '2-replica distributed block storage replicating over 10.10.0.0/24; UI behind oauth2-proxy.'
         description '''
-          Default Kubernetes `StorageClass` replicating block volumes (2 replicas) across nodes over
+          Kubernetes `StorageClass` replicating block volumes (2 replicas) across nodes over
           the `10.10.0.0/24` switch fabric (`open-iscsi`). Backs Vault, Crunchy Postgres, Kafka KRaft,
           and telemetry volumes. Web UI protected by [[homelab.identity.oauth2Proxy]].
         '''
@@ -25,6 +25,32 @@ model {
           auth 'Traefik ForwardAuth (oauth2-proxy)'
         }
       }
+
+      garage = database 'Garage S3' {
+        #ha #sso-proxy
+        technology 'v2.6.0 • s3.lab.beavertech.xyz (:3900) • Web (:3902) • local-path'
+        icon bootstrap:bucket
+        summary '3-node HA S3-compatible object store (RF=3 across host zones) & native static web host.'
+        description '''
+          3-replica `StatefulSet` pinned 1 pod per physical node (`beelink-amd`, `beelink-intel`, `dell`)
+          on node-local SSDs (`local-path`) with `replication_factor = 3` and `consistency_mode = consistent`.
+          - **S3 API (`:3900`)**: Exposed at `https://s3.lab.beavertech.xyz` (AWS SigV4 auth, region `garage`)
+          - **Static Web (`:3902`)**: Serves `docs` bucket directly for `https://docs.lab.beavertech.xyz` behind [[homelab.identity.oauth2Proxy]]
+          - **Independence**: Runs on `local-path` rather than Longhorn to avoid double replication and circular backup dependencies
+        '''
+        metadata {
+          s3_api 'https://s3.lab.beavertech.xyz'
+          web_endpoint 'Service/garage:3902 (root_domain .lab.beavertech.xyz)'
+          replicas '3 (RF=3 across dell, beelink-intel, beelink-amd)'
+          storage_class 'local-path (50Gi data + 2Gi meta per node)'
+        }
+      }
     }
+  }
+
+  // --- Storage Secrets & Publishing Relationships ---
+  homelab.secrets.eso -[sync]-> homelab.storage.garage 'Syncs garage-secrets (RPC, admin, metrics tokens)'
+  commandCenter -[https]-> homelab.storage.garage 'Publishes LikeC4 portal via aws s3 sync (s3://docs/)' {
+    technology 'S3 API / SigV4'
   }
 }

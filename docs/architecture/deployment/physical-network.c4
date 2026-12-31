@@ -39,13 +39,14 @@ deployment {
 
   switchMesh = switchFabric 'Unmanaged Ethernet Switch (10.10.0.0/24)' {
     technology 'homelab-switch • ipv4.never-default yes • /etc/hosts .switch mesh'
-    summary 'Dedicated east-west switch fabric for K3s Flannel VXLAN, embedded etcd, and Longhorn replication.'
+    summary 'Dedicated east-west switch fabric for K3s Flannel VXLAN, embedded etcd, Longhorn & Garage replication.'
     description '''
       NetworkManager profile `homelab-switch` enforces `ipv4.never-default yes` so the switch
       never hijacks the Wi-Fi default route. Carries:
       - Inter-node K3s Flannel VXLAN (`flannel-iface`, Pods `10.42.0.0/16`, Services `10.43.0.0/16`)
       - Embedded etcd Raft consensus across all 3 nodes
       - Longhorn 2-replica block storage replication (`open-iscsi`)
+      - Garage 3-node S3 RPC & partition replication (`:3901`)
     '''
 
     beelinkAmd = host 'beelink-amd' {
@@ -69,6 +70,7 @@ deployment {
         k3s = instanceOf homelab.clusterCore.k3sServer
         flannel = instanceOf homelab.clusterCore.flannel
         storage = instanceOf homelab.storage.longhorn
+        garage = instanceOf homelab.storage.garage
         llama = instanceOf homelab.inferenceLab.llamaStandby
         registry = instanceOf homelab.clusterCore.localRegistry
       }
@@ -97,6 +99,7 @@ deployment {
         k3s = instanceOf homelab.clusterCore.k3sServer
         flannel = instanceOf homelab.clusterCore.flannel
         storage = instanceOf homelab.storage.longhorn
+        garage = instanceOf homelab.storage.garage
         traefik = instanceOf homelab.ingress.traefik
         pocketId = instanceOf homelab.identity.pocketId
       }
@@ -120,15 +123,16 @@ deployment {
         k3s = instanceOf homelab.clusterCore.k3sServer
         flannel = instanceOf homelab.clusterCore.flannel
         storage = instanceOf homelab.storage.longhorn
+        garage = instanceOf homelab.storage.garage
         argocd = instanceOf homelab.gitops.argocd
         vault = instanceOf homelab.secrets.vault
       }
     }
 
     // Dedicated 10.10.0.0/24 east-west switch mesh links
-    beelinkAmd.k3sAmd -[replication]<-> beelinkIntel.k3sIntel 'etcd / Flannel VXLAN / Longhorn'
-    beelinkIntel.k3sIntel -[replication]<-> dell.k3sDell 'etcd / Flannel VXLAN / Longhorn'
-    beelinkAmd.k3sAmd -[replication]<-> dell.k3sDell 'etcd / Flannel VXLAN / Longhorn'
+    beelinkAmd.k3sAmd -[replication]<-> beelinkIntel.k3sIntel 'etcd / Flannel / Longhorn / Garage'
+    beelinkIntel.k3sIntel -[replication]<-> dell.k3sDell 'etcd / Flannel / Longhorn / Garage'
+    beelinkAmd.k3sAmd -[replication]<-> dell.k3sDell 'etcd / Flannel / Longhorn / Garage'
     beelinkAmd.k3sAmd.llama -> beelinkAmd.vega8 'Vulkan compute (devic.es/dri-render)' {
       technology '/dev/dri/renderD128'
     }

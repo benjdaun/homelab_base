@@ -68,6 +68,12 @@ views {
     include homelab.ingress -> homelab.secrets with {
       title 'Routes Vault UI & signs PKI certs'
     }
+    include homelab.ingress -> homelab.storage with {
+      title 'Routes Longhorn, S3 API & Docs (:3902)'
+    }
+    include homelab.secrets -> homelab.storage with {
+      title 'Vault Longhorn PV & syncs garage-secrets'
+    }
     include homelab.secrets -> homelab.identity with {
       title 'OIDC login & syncs OIDC Secrets'
     }
@@ -142,6 +148,9 @@ views {
       navigateTo secrets-kafka-pki
     }
     include homelab.storage.longhorn with {
+      navigateTo physical-network
+    }
+    include homelab.storage.garage with {
       navigateTo physical-network
     }
     include homelab.telemetry.grafana with {

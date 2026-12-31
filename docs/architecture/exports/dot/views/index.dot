@@ -126,7 +126,7 @@ digraph {
             fixedsize=true,
             fontcolor="#eef2ff",
             height=2.5,
-            label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Distributed Storage</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#c7d2fe">Longhorn v1.7.1 (2 replicas over</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#c7d2fe">Replicated persistent block<BR/>volumes across the 3 nodes<BR/>over the dedicated Ethernet<BR/>switch.</FONT></TD></TR></TABLE>>,
+            label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Distributed Storage</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#c7d2fe">Longhorn v1.7.1 (Block) • Garage</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#c7d2fe">Replicated block volumes<BR/>(Longhorn) and 3-node HA S3<BR/>object storage &amp; static hosting<BR/>(Garage).</FONT></TD></TR></TABLE>>,
             likec4_id="homelab.storage",
             likec4_level=1,
             margin="0.112,0.223",
@@ -246,6 +246,12 @@ digraph {
         label=<<TABLE FIXEDSIZE="TRUE" WIDTH="228" HEIGHT="25" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">kubectl (VIP :6443) &amp; Ansible SSH</FONT></TD></TR></TABLE>>,
         likec4_id=z2g389,
         style=solid];
+    commandcenter -> storage [arrowhead=normal,
+        color="#3b82f6",
+        fontcolor="#eff5fd",
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="181" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Publishes LikeC4 portal via<BR/>aws s3 sync (s3://docs/)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ S3 API / SigV4 ]</FONT></TD></TR></TABLE>>,
+        likec4_id="8hhz1t",
+        style=solid];
     ingress -> gitops [arrowhead=normal,
         color="#3b82f6",
         fontcolor="#eff5fd",
@@ -288,7 +294,7 @@ digraph {
     ingress -> storage [arrowhead=normal,
         color="#3b82f6",
         fontcolor="#eff5fd",
-        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="190" HEIGHT="72" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Routes<BR/>longhorn.lab.beavertech.xyz<BR/>(ForwardAuth)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTPS / TLS 1.3 ]</FONT></TD></TR></TABLE>>,
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="142" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Routes Longhorn, S3<BR/>API &amp; Docs (:3902)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTPS / TLS 1.3 ]</FONT></TD></TR></TABLE>>,
         likec4_id="16b1g04",
         style=solid,
         weight=2];
@@ -316,11 +322,10 @@ digraph {
         likec4_id=qbd7eh,
         style=dashed];
     secrets -> storage [arrowhead=normal,
-        color="#0a6f66",
-        fontcolor="#ffffff",
-        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="202" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Persists Vault Raft/file storage</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ 10.10.0.0/24 Switch Fabric ]</FONT></TD></TR></TABLE>>,
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="145" HEIGHT="42" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Vault Longhorn PV &amp;<BR/>syncs garage-secrets</FONT></TD></TR></TABLE>>,
         likec4_id=m7vcra,
-        style=solid];
+        style=dashed,
+        weight=2];
     kafkalab -> ingress [arrowhead=normal,
         color="#6366f1",
         fontcolor="#cbd0fd",
@@ -332,7 +337,8 @@ digraph {
         fontcolor="#ffffff",
         label=<<TABLE FIXEDSIZE="TRUE" WIDTH="159" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Persists KRaft log<BR/>&amp; topic partitions</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ 10.10.0.0/24 Switch Fabric ]</FONT></TD></TR></TABLE>>,
         likec4_id="15a26l6",
-        style=solid];
+        style=solid,
+        weight=2];
     inferencelab -> commandcenter [arrowhead=normal,
         color="#AC4D39",
         fontcolor="#fcd9d2",
@@ -344,5 +350,6 @@ digraph {
         fontcolor="#ffffff",
         label=<<TABLE FIXEDSIZE="TRUE" WIDTH="159" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Persists PG 16 data &amp;<BR/>pgBackRest volumes</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ 10.10.0.0/24 Switch Fabric ]</FONT></TD></TR></TABLE>>,
         likec4_id="16rya85",
-        style=solid];
+        style=solid,
+        weight=2];
 }

@@ -11,7 +11,7 @@
     "export:json": "likec4 export json -o exports/model.json .",
     "export:drawio": "likec4 export drawio -o exports/drawio .",
     "export:all": "npm run export:mermaid && npm run export:dot && npm run export:json && npm run export:drawio",
-    "publish": "npm run validate && npm run build && ./publish-to-gitops.sh"
+    "publish": "npm run validate && npm run build && ./publish.sh"
   },
   "dependencies": {
     "likec4": "latest"

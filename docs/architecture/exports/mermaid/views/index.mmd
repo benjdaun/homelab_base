@@ -43,12 +43,14 @@ Kustomize manifests`" .-> Homelab.ClusterCore
   Homelab.Secrets -. "`Syncs OIDC client Secret`" .-> Homelab.Gitops
   Homelab.Secrets -. "`Syncs cloudflare-api-token Secret`" .-> Homelab.Ingress
   Homelab.Secrets -. "`OIDC login & syncs OIDC Secrets`" .-> Homelab.Identity
-  Homelab.Ingress -- "`Routes
-longhorn.lab.beavertech.xyz
-(ForwardAuth)`" --> Homelab.Storage
+  _gr1.CommandCenter -- "`Publishes LikeC4 portal via
+aws s3 sync (s3://docs/)`" --> Homelab.Storage
+  Homelab.Ingress -- "`Routes Longhorn, S3
+API & Docs (:3902)`" --> Homelab.Storage
   Homelab.Identity -- "`Persists PG 16 data &
 pgBackRest volumes`" --> Homelab.Storage
-  Homelab.Secrets -- "`Persists Vault Raft/file storage`" --> Homelab.Storage
+  Homelab.Secrets -. "`Vault Longhorn PV &
+syncs garage-secrets`" .-> Homelab.Storage
   Homelab.Ingress -. "`Issues mTLS certs
 & CA trust bundle`" .-> Homelab.KafkaLab
   Homelab.KafkaLab -. "`Updates dual-CA trust
@@ -66,11 +68,11 @@ bundle during rotation`" .-> Homelab.Ingress
   class _gr1.CommandCenter slate
   classDef gpu_emerald fill:#059669,stroke:#007046,color:#ffffff
   class Homelab.KafkaLab,Homelab.InferenceLab gpu_emerald
-  linkStyle 0,1,6,15,22 stroke:#64748b,stroke-dasharray:8 4
-  linkStyle 2,5,7,8,9,11,12,16 stroke:#3b82f6
+  linkStyle 0,1,6,15,19,23 stroke:#64748b,stroke-dasharray:8 4
+  linkStyle 2,5,7,8,9,11,12,16,17 stroke:#3b82f6
   linkStyle 3 stroke:#0ea5e9,stroke-dasharray:8 4
-  linkStyle 4,13,14,19,20 stroke:#6366f1
+  linkStyle 4,13,14,20,21 stroke:#6366f1
   linkStyle 10 stroke:#b45309,stroke-dasharray:8 4
-  linkStyle 17,18,21 stroke:#0a6f66
-  linkStyle 23 stroke:#64748b
-  linkStyle 24 stroke:#AC4D39,stroke-dasharray:8 4
+  linkStyle 18,22 stroke:#0a6f66
+  linkStyle 24 stroke:#64748b
+  linkStyle 25 stroke:#AC4D39,stroke-dasharray:8 4

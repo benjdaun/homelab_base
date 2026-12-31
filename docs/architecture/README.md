@@ -21,7 +21,7 @@ Run from `docs/architecture/`:
 | `npm run build` | Clean and build static portal into `dist/` (`--base / --use-hash-history --no-build-webcomponent`) |
 | `npm run preview` | Preview the production static build locally |
 | `npm run export:all` | Regenerate Mermaid (`.mmd`), Graphviz (`.dot`), DrawIO (`.drawio`), and JSON (`model.json`) into `exports/` |
-| `npm run publish` | Validate, build, and package `dist/` into `homelab-gitops/platform/docs/` for Argo CD deployment |
+| `npm run publish` | Validate, build `dist/`, and atomically sync directly to Garage S3 (`s3://docs/` at `https://s3.lab.beavertech.xyz`) |
 
 ## Modular Source Layout
 
@@ -37,7 +37,7 @@ docs/architecture/
 │   ├── platform-edge.c4        # MetalLB, Traefik, cert-manager, trust-manager, Docs Portal
 │   ├── platform-identity.c4    # Pocket ID v3, Crunchy Postgres HA, oauth2-proxy
 │   ├── platform-secrets.c4     # HashiCorp Vault 2.2.3, External Secrets Operator
-│   ├── platform-storage.c4     # Longhorn v1.7.1 distributed block storage
+│   ├── platform-storage.c4     # Longhorn v1.7.1 block storage & Garage v2.6.0 3-node HA S3 object storage
 │   └── platform-telemetry.c4   # Prometheus, Grafana, AMD GPU Metrics Exporter
 ├── workloads/
 │   ├── kafka-lab.c4            # Strimzi, Kafka 4.4.0, KafkaTrustRollout, clients + secrets-kafka-pki & kafka-ca-rotation-flow views
@@ -49,7 +49,7 @@ docs/architecture/
 │   ├── physical.c4             # physical-network (03 Physical Hardware & Dual-Network Deployment)
 │   └── ingress-sso.c4          # ingress-sso-flow (04 Ingress, TLS & SSO Auth Sequence)
 ├── exports/                    # Generated Mermaid, Graphviz DOT, DrawIO, and JSON model exports
-└── publish-to-gitops.sh        # Packages dist/ into chunked ConfigMaps under homelab-gitops/platform/docs/
+└── publish.sh                  # Fetches docs-publisher key from Vault and syncs dist/ to Garage S3 (`s3://docs/`)
 ```
 
 ## Views Implemented
@@ -107,5 +107,5 @@ To document a new platform subsystem or workload without touching existing monol
 
 1. Edit the relevant domain/workload/view `.c4` file under `model/`, `workloads/`, `deployment/`, or `views/`.
 2. Preview locally with `npm run dev`.
-3. Run `npm run publish` (validates with `--max-warnings 0`, builds `dist/`, and updates `homelab-gitops/platform/docs/`).
-4. Commit & push both `homelab_base` and `homelab-gitops`; Argo CD automatically rolls `https://docs.lab.beavertech.xyz/`.
+3. Run `npm run publish` (validates with `--max-warnings 0`, builds `dist/`, pulls `secret/homelab/garage-docs` from Vault via `vault-operator`, and syncs to `s3://docs/` — **https://docs.lab.beavertech.xyz/** updates in ~1 second with zero GitOps churn).
+4. Commit & push your `.c4` changes in `homelab_base`.

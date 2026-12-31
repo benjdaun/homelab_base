@@ -83,6 +83,20 @@ digraph {
     fontcolor = "#f8fafc";
     color = "#475569";
   ];
+  "garage" [
+    likec4_id = "switchMesh.beelinkAmd.k3sAmd.garage";
+    likec4_level = 3;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Garage S3</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f2ffff">v2.6.0 • s3.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f2ffff">3-node HA S3-compatible<BR/>object store (RF=3 across host<BR/>zones) &amp; native static web<BR/>host.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#0D9488";
+    fontcolor = "#ffffff";
+    color = "#006f64";
+    penwidth = 2;
+    shape = "cylinder";
+  ];
   "flannel" [
     likec4_id = "switchMesh.beelinkAmd.k3sAmd.flannel";
     likec4_level = 3;
@@ -183,6 +197,20 @@ digraph {
     penwidth = 2;
     shape = "cylinder";
   ];
+  "garage_1" [
+    likec4_id = "switchMesh.beelinkIntel.k3sIntel.garage";
+    likec4_level = 3;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Garage S3</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f2ffff">v2.6.0 • s3.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f2ffff">3-node HA S3-compatible<BR/>object store (RF=3 across host<BR/>zones) &amp; native static web<BR/>host.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#0D9488";
+    fontcolor = "#ffffff";
+    color = "#006f64";
+    penwidth = 2;
+    shape = "cylinder";
+  ];
   "pocketid" [
     likec4_id = "switchMesh.beelinkIntel.k3sIntel.pocketId";
     likec4_level = 3;
@@ -269,6 +297,20 @@ digraph {
     penwidth = 2;
     shape = "cylinder";
   ];
+  "garage_2" [
+    likec4_id = "switchMesh.dell.k3sDell.garage";
+    likec4_level = 3;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Garage S3</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f2ffff">v2.6.0 • s3.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f2ffff">3-node HA S3-compatible<BR/>object store (RF=3 across host<BR/>zones) &amp; native static web<BR/>host.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#0D9488";
+    fontcolor = "#ffffff";
+    color = "#006f64";
+    penwidth = 2;
+    shape = "cylinder";
+  ];
   "flannel_2" [
     likec4_id = "switchMesh.dell.k3sDell.flannel";
     likec4_level = 3;
@@ -324,6 +366,7 @@ digraph {
         margin = 50;
         label = <<FONT POINT-SIZE="11" COLOR="#bfdbfeb3"><B>K3S NODE (CONTROL-PLANE, ETCD)</B></FONT>>;
         "k3s";
+        "garage";
         "flannel";
         "storage";
         "registry";
@@ -350,6 +393,7 @@ digraph {
         label = <<FONT POINT-SIZE="11" COLOR="#bfdbfeb3"><B>K3S NODE (CONTROL-PLANE, ETCD)</B></FONT>>;
         "traefik";
         "storage_1";
+        "garage_1";
         "pocketid";
         "k3s_1";
         "flannel_1";
@@ -377,6 +421,7 @@ digraph {
         "k3s_2";
         "vault";
         "storage_2";
+        "garage_2";
         "flannel_2";
       }
     }
@@ -386,6 +431,12 @@ digraph {
     "k3s";
     "k3s_1";
     "k3s_2";
+  }
+  subgraph {
+    rank = "same";
+    "garage";
+    "garage_1";
+    "garage_2";
   }
   subgraph {
     rank = "same";
@@ -454,7 +505,7 @@ digraph {
     lhead = "cluster_k3sintel";
     ltail = "cluster_k3samd";
     weight = 2;
-    xlabel = <<TABLE FIXEDSIZE="TRUE" WIDTH="216" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">etcd / Flannel VXLAN / Longhorn</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ 10.10.0.0/24 Switch Fabric ]</FONT></TD></TR></TABLE>>;
+    xlabel = <<TABLE FIXEDSIZE="TRUE" WIDTH="226" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">etcd / Flannel / Longhorn / Garage</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ 10.10.0.0/24 Switch Fabric ]</FONT></TD></TR></TABLE>>;
     color = "#0a6f66";
     fontcolor = "#ffffff";
     arrowhead = "normal";
@@ -473,7 +524,7 @@ digraph {
     lhead = "cluster_k3sdell";
     ltail = "cluster_k3samd";
     weight = 2;
-    xlabel = <<TABLE FIXEDSIZE="TRUE" WIDTH="216" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">etcd / Flannel VXLAN / Longhorn</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ 10.10.0.0/24 Switch Fabric ]</FONT></TD></TR></TABLE>>;
+    xlabel = <<TABLE FIXEDSIZE="TRUE" WIDTH="226" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">etcd / Flannel / Longhorn / Garage</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ 10.10.0.0/24 Switch Fabric ]</FONT></TD></TR></TABLE>>;
     color = "#0a6f66";
     fontcolor = "#ffffff";
     arrowhead = "normal";
@@ -485,7 +536,7 @@ digraph {
     lhead = "cluster_k3sdell";
     ltail = "cluster_k3sintel";
     weight = 2;
-    xlabel = <<TABLE FIXEDSIZE="TRUE" WIDTH="216" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">etcd / Flannel VXLAN / Longhorn</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ 10.10.0.0/24 Switch Fabric ]</FONT></TD></TR></TABLE>>;
+    xlabel = <<TABLE FIXEDSIZE="TRUE" WIDTH="226" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">etcd / Flannel / Longhorn / Garage</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ 10.10.0.0/24 Switch Fabric ]</FONT></TD></TR></TABLE>>;
     color = "#0a6f66";
     fontcolor = "#ffffff";
     arrowhead = "normal";

@@ -99,8 +99,8 @@ digraph {
                 fixedsize=true,
                 fontcolor="#f1ffff",
                 group="homelab.ingress",
-                height=2.639,
-                label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Architecture<BR/>Docs Portal</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">https://docs.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Serves interactive LikeC4<BR/>architecture portal behind<BR/>oauth2-proxy ForwardAuth.</FONT></TD></TR></TABLE>>,
+                height=2.875,
+                label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Architecture<BR/>Docs Portal</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">https://docs.lab.beavertech.xyz •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Serves interactive LikeC4<BR/>portal directly from Garage<BR/>bucket `docs` behind oauth2-<BR/>proxy.</FONT></TD></TR></TABLE>>,
                 likec4_id="homelab.ingress.docsPortal",
                 likec4_level=2,
                 margin="0.112,0.306",
@@ -233,7 +233,7 @@ digraph {
                 likec4_depth=1,
                 likec4_id="homelab.storage",
                 likec4_level=1,
-                margin=32,
+                margin=40,
                 style=filled
             ];
             longhorn [color="#006f64",
@@ -243,6 +243,18 @@ digraph {
                 height=2.5,
                 label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Longhorn</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f2ffff">https://longhorn.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f2ffff">2-replica distributed block<BR/>storage replicating over<BR/>10.10.0.0/24; UI behind<BR/>oauth2-proxy.</FONT></TD></TR></TABLE>>,
                 likec4_id="homelab.storage.longhorn",
+                likec4_level=2,
+                margin="0.112,0",
+                penwidth=2,
+                shape=cylinder,
+                width=4.445];
+            garage [color="#006f64",
+                fillcolor="#0D9488",
+                fixedsize=true,
+                fontcolor="#ffffff",
+                height=2.5,
+                label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Garage S3</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f2ffff">v2.6.0 • s3.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f2ffff">3-node HA S3-compatible<BR/>object store (RF=3 across host<BR/>zones) &amp; native static web<BR/>host.</FONT></TD></TR></TABLE>>,
+                likec4_id="homelab.storage.garage",
                 likec4_level=2,
                 margin="0.112,0",
                 penwidth=2,
@@ -391,7 +403,6 @@ digraph {
         fontcolor="#eff5fd",
         label=<<TABLE FIXEDSIZE="TRUE" WIDTH="211" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Routes docs.lab.beavertech.xyz<BR/>(ForwardAuth)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTPS / TLS 1.3 ]</FONT></TD></TR></TABLE>>,
         likec4_id="9y1m6b",
-        minlen=1,
         style=solid,
         weight=3];
     traefik -> vault [arrowhead=normal,
@@ -424,6 +435,18 @@ digraph {
         label=<<TABLE FIXEDSIZE="TRUE" WIDTH="190" HEIGHT="72" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Routes<BR/>longhorn.lab.beavertech.xyz<BR/>(ForwardAuth)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTPS / TLS 1.3 ]</FONT></TD></TR></TABLE>>,
         likec4_id=vu6skz,
         style=solid];
+    traefik -> garage [arrowhead=normal,
+        color="#3b82f6",
+        fontcolor="#eff5fd",
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="196" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Routes s3.lab.beavertech.xyz<BR/>(:3900) &amp; docs (:3902)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTPS / TLS 1.3 ]</FONT></TD></TR></TABLE>>,
+        likec4_id=tt1sad,
+        style=solid];
+    docsportal -> garage [arrowhead=normal,
+        color="#3b82f6",
+        fontcolor="#eff5fd",
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="163" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Backed by Garage static<BR/>web bucket `docs`</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTPS / TLS 1.3 ]</FONT></TD></TR></TABLE>>,
+        likec4_id="1shorb0",
+        style=solid];
     eso -> certmanager [arrowhead=normal,
         color="#6366f1",
         fontcolor="#cbd0fd",
@@ -449,6 +472,12 @@ digraph {
         fontcolor="#cbd0fd",
         label=<<TABLE FIXEDSIZE="TRUE" WIDTH="153" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Syncs OIDC client<BR/>Secret &amp; cookie secret</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ K8s API / Sync ]</FONT></TD></TR></TABLE>>,
         likec4_id="1iuv0vt",
+        style=dotted];
+    eso -> garage [arrowhead=normal,
+        color="#6366f1",
+        fontcolor="#cbd0fd",
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="185" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Syncs garage-secrets (RPC,<BR/>admin, metrics tokens)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ K8s API / Sync ]</FONT></TD></TR></TABLE>>,
+        likec4_id=gc1wqg,
         style=dotted];
     vault -> pocketid [arrowhead=normal,
         color="#b45309",

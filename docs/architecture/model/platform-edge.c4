@@ -52,11 +52,12 @@ model {
 
       docsPortal = ui 'Architecture Docs Portal' {
         #sso-proxy
-        technology 'https://docs.lab.beavertech.xyz'
+        technology 'https://docs.lab.beavertech.xyz • Garage S3 Web (:3902)'
         icon bootstrap:book
-        summary 'Serves interactive LikeC4 architecture portal behind oauth2-proxy ForwardAuth.'
+        summary 'Serves interactive LikeC4 portal directly from Garage bucket `docs` behind oauth2-proxy.'
         metadata {
           url 'https://docs.lab.beavertech.xyz'
+          backend 'Garage S3 static web endpoint (bucket: docs)'
           auth 'Traefik ForwardAuth (oauth2-proxy)'
         }
       }
@@ -85,5 +86,7 @@ model {
   homelab.ingress.traefik -[https]-> homelab.identity.oauth2Proxy 'Routes auth.lab.beavertech.xyz & ForwardAuth check'
   homelab.ingress.traefik -[https]-> homelab.secrets.vault 'Routes vault.lab.beavertech.xyz'
   homelab.ingress.traefik -[https]-> homelab.storage.longhorn 'Routes longhorn.lab.beavertech.xyz (ForwardAuth)'
+  homelab.ingress.traefik -[https]-> homelab.storage.garage 'Routes s3.lab.beavertech.xyz (:3900) & docs (:3902)'
   homelab.ingress.traefik -[https]-> homelab.ingress.docsPortal 'Routes docs.lab.beavertech.xyz (ForwardAuth)'
+  homelab.ingress.docsPortal -[https]-> homelab.storage.garage 'Backed by Garage static web bucket `docs`'
 }
