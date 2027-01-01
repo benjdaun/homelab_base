@@ -122,3 +122,10 @@
   when: amd_boost_knob.stat.exists or intel_no_turbo_knob.stat.exists
   changed_when: no_turbo_tmpfile.changed
   tags: quiet-mode
+
+- name: Configure dynamic TTM GTT kernel parameters on beelink-amd
+  ansible.builtin.include_tasks: ttm_gtt.yml
+  when: node_name is defined and node_name == 'beelink-amd'
+  tags:
+    - ttm-gtt
+    - gpu

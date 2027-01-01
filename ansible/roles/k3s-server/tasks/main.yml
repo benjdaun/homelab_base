@@ -9,6 +9,12 @@
   when: inventory_hostname != groups['master'][0]
   tags: k3s_join
 
+- name: Configure cluster-wide K3s registries.yaml
+  ansible.builtin.include_tasks: k3s_registries.yml
+  tags:
+    - k3s_registries
+    - registries
+
 - name: Install and configure keepalived
   ansible.builtin.include_tasks: keepalived.yml
   tags: keepalived
