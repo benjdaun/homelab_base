@@ -1,0 +1,66 @@
+---
+# Dedicated autonomous Ansible operations user (`ansible-ops`).
+# - Password hash is supplied strictly at runtime via ANSIBLE_OPS_PASSWORD_HASH (never committed).
+# - SSH access is key-only and restricted to the Command Center IP (`from="{{ ansible_ops_ssh_from }}"`).
+# - Sudo requires password authentication (NO NOPASSWD) and records session output for `sudoreplay`.
+
+- name: Assert ANSIBLE_OPS_PASSWORD_HASH is provided at runtime
+  ansible.builtin.assert:
+    that:
+      - (lookup('env', 'ANSIBLE_OPS_PASSWORD_HASH') | length) > 0
+      - lookup('env', 'ANSIBLE_OPS_PASSWORD_HASH') is regex('^\$6\$[A-Za-z0-9./$+=_-]+$')
+    fail_msg: >-
+      ANSIBLE_OPS_PASSWORD_HASH must be set in the environment as a SHA-512 ($6$...) crypt hash.
+      Use ./ansible/run-ansible-ops.sh (when autonomous become is enabled) or
+      ./scripts/ansible-ops-ctl.sh with-hash -- ansible-playbook ... for the one-time -K bootstrap.
+    quiet: true
+  no_log: true
+
+- name: Check local ansible-ops SSH public key exists on control node
+  ansible.builtin.stat:
+    path: "{{ ansible_ops_ssh_pubkey_path | expanduser }}"
+  delegate_to: localhost
+  become: false
+  run_once: true
+  register: ansible_ops_pubkey_stat
+
+- name: Assert local ansible-ops SSH public key exists on control node
+  ansible.builtin.assert:
+    that:
+      - ansible_ops_pubkey_stat.stat.exists
+    fail_msg: >-
+      Missing local SSH public key at {{ ansible_ops_ssh_pubkey_path }}.
+      Run ./scripts/ansible-ops-ctl.sh bootstrap first.
+  run_once: true
+
+- name: Ensure ansible-ops user exists with Vault-managed password hash
+  ansible.builtin.user:
+    name: ansible-ops
+    comment: "Homelab autonomous Ansible operations"
+    shell: /bin/bash
+    groups: sudo
+    append: true
+    create_home: true
+    password: "{{ lookup('env', 'ANSIBLE_OPS_PASSWORD_HASH') }}"
+    update_password: always
+    state: present
+  no_log: true
+
+- name: Install restricted SSH public key for ansible-ops
+  ansible.posix.authorized_key:
+    user: ansible-ops
+    path: /home/ansible-ops/.ssh/authorized_keys
+    state: present
+    key: "{{ lookup('file', ansible_ops_ssh_pubkey_path | expanduser) }}"
+    key_options: 'from="{{ ansible_ops_ssh_from }}"'
+    manage_dir: true
+    exclusive: true
+
+- name: Deploy audited sudoers drop-in for ansible-ops (password required, no NOPASSWD)
+  ansible.builtin.template:
+    src: 90-ansible-ops.sudoers.j2
+    dest: /etc/sudoers.d/90-ansible-ops
+    owner: root
+    group: root
+    mode: "0440"
+    validate: "/usr/sbin/visudo -cf %s"

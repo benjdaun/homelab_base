@@ -246,6 +246,12 @@ digraph {
         likec4_id=j2g9xf,
         style=dashed,
         weight=2];
+    commandcenter -> secrets [arrowhead=normal,
+        color="#3b82f6",
+        fontcolor="#eff5fd",
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="227" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Mints/revokes short-lived ansible-<BR/>ops become tokens (kill switch)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ Vault API / ansible-ops-ctl.sh ]</FONT></TD></TR></TABLE>>,
+        likec4_id=jmoui5,
+        style=solid];
     commandcenter -> nd_clustercore [arrowhead=normal,
         color="#3b82f6",
         fontcolor="#eff5fd",
@@ -356,11 +362,13 @@ digraph {
         fontcolor="#cbd0fd",
         label=<<TABLE FIXEDSIZE="TRUE" WIDTH="152" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Syncs Grafana OIDC<BR/>&amp; Loki/Tempo S3 keys</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ K8s API / Sync ]</FONT></TD></TR></TABLE>>,
         likec4_id=rrxts0,
-        style=dotted];
+        style=dotted,
+        weight=2];
     secrets -> identity [arrowhead=normal,
         label=<<TABLE FIXEDSIZE="TRUE" WIDTH="219" HEIGHT="25" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">OIDC login &amp; syncs OIDC Secrets</FONT></TD></TR></TABLE>>,
         likec4_id=qbd7eh,
-        style=dashed];
+        style=dashed,
+        weight=2];
     secrets -> aiplatform [arrowhead=normal,
         color="#6366f1",
         fontcolor="#cbd0fd",

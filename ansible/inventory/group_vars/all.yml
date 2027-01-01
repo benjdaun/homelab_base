@@ -4,3 +4,5 @@ k3s_version: "v1.37.4+k3s1"
 ttm_host_os_floor_mb: 18432
 k3s_registry_host: "registry.lab.beavertech.xyz"
 k3s_registry_endpoint: "https://registry.lab.beavertech.xyz"
+ansible_ops_ssh_from: "192.168.0.11"
+ansible_ops_ssh_pubkey_path: "~/.ssh/ansible-ops_ed25519.pub"

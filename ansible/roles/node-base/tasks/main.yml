@@ -134,3 +134,14 @@
   tags:
     - ttm-gtt
     - gpu
+
+- name: Configure ansible-ops user and audited sudoers
+  ansible.builtin.include_tasks:
+    file: ansible_ops.yml
+    apply:
+      tags:
+        - ansible-ops
+        - security
+  tags:
+    - ansible-ops
+    - security

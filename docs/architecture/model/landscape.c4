@@ -19,8 +19,8 @@ model {
     summary 'Primary operator workstation and optional Apple Silicon AI inference upstream.'
     description '''
       - **K3s API**: `~/.kube/config` targeting Keepalived VIP `192.168.0.239:6443`
-      - **SSH**: Dedicated per-node Ed25519 keys (`~/.ssh/<node>_ed25519`, `IdentitiesOnly yes`)
-      - **IaC**: Runs Ansible (`ansible/base.yml`, `ansible/playbook.yml`) from `homelab_base`
+      - **SSH**: Dedicated per-node Ed25519 keys (`~/.ssh/<node>_ed25519`, `IdentitiesOnly yes`) plus `ansible-ops` key (`~/.ssh/ansible-ops_ed25519`, restricted to `from="192.168.0.11"`)
+      - **IaC & Autonomous Sudo**: Runs Ansible via `ansible/run-ansible-ops.sh` backed by [[homelab.secrets.vault]] short-lived revocable sprint tokens (`scripts/ansible-ops-ctl.sh enable|disable|status|rotate`) and `sudoreplay` audit logging (zero `NOPASSWD`)
       - **GitOps**: Opens PRs against `benjdaun/homelab-gitops` and `benjdaun/homelab_base`
     '''
     metadata {
