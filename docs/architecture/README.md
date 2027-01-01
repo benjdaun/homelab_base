@@ -1,6 +1,6 @@
 # Homelab Architecture Portal (LikeC4)
 
-Interactive C4 architecture-as-code documentation for the **3-node HA K3s Private Development Platform** (`v1.37.4+k3s1`, 34 Argo CD apps), built with [LikeC4](https://likec4.dev/) and served at **https://docs.lab.beavertech.xyz/** (protected by Pocket ID SSO via `oauth2-proxy`).
+Interactive C4 architecture-as-code documentation for the **3-node HA K3s Private Development Platform** (`v1.37.4+k3s1`, 39 Argo CD apps), built with [LikeC4](https://likec4.dev/) and served at **https://docs.lab.beavertech.xyz/** (protected by Pocket ID SSO via `oauth2-proxy`). The companion standalone **Homelab Guided Tour** lives under `docs/tour/` and is served at **https://docs.lab.beavertech.xyz/tour/** (preserved via `--exclude "tour/*"` in `publish.sh`).
 
 ## Prerequisites
 
@@ -33,15 +33,16 @@ docs/architecture/
 ├── spec.c4                     # Element kinds, deployment kinds, relationship kinds, colors, tags
 ├── model/
 │   ├── landscape.c4            # Operator, Command Center Mac, external perimeter, homelab & clusterCore (incl. Strimzi)
-│   ├── platform-gitops.c4      # Argo CD (34 apps) & GitOps relationships (via extend homelab)
-│   ├── platform-edge.c4        # MetalLB, Traefik, cert-manager, trust-manager, Docs Portal
+│   ├── platform-gitops.c4      # Argo CD (39 apps) & GitOps relationships (via extend homelab)
+│   ├── platform-edge.c4        # MetalLB (.240 Traefik, .242 OT VIP), Traefik, cert-manager, trust-manager, Docs & Tour Portal
 │   ├── platform-identity.c4    # Pocket ID v3, Crunchy Postgres HA (pgBackRest repo2), oauth2-proxy
 │   ├── platform-secrets.c4     # HashiCorp Vault 2.2.3, nightly S3 backup CronJob, External Secrets Operator
 │   ├── platform-storage.c4     # Longhorn v1.7.1 (best-effort SC + S3 backups), Garage v2.6.0 (9 buckets), Zot OCI Registry
-│   ├── platform-telemetry.c4   # Production observability: OTel Agent -> telemetry-kafka -> OTel Ingestor -> LGTM + Grafana OIDC + view 06
+│   ├── platform-telemetry.c4   # Production observability: OTel Agent -> telemetry-kafka -> OTel Ingestor -> LGTM + Grafana OIDC/TimescaleDB + view 06
 │   ├── platform-ai.c4          # dri-render-device-plugin, llama-swap Vulkan, LiteLLM Proxy, Crunchy pgvector + views 07 & 07b
 │   └── platform-agent-ops.c4   # agent-observer, agent-gitops-operator, 3 native ValidatingAdmissionPolicies + view 08
 ├── workloads/
+│   ├── isa95-factory.c4        # Phase B ISA-95 Industrial Automation Lab (Purdue L0-L4, OT PKI, VIP .242, S&F) + views 09 & 09b
 │   └── kafka-lab.c4            # Parked Kafka 4.4.0 KRaft mTLS CA rotation lab + views 05 & 05b
 ├── deployment/
 │   └── physical-network.c4     # Dual-network split (Wi-Fi LAN vs Switch mesh), 3 Pop!_OS nodes, dynamic TTM GTT, registries.yaml
@@ -67,6 +68,8 @@ docs/architecture/
 | `ai-platform` | 07 — AI & Local SLM Platform (beelink-amd) | Element | `model/platform-ai.c4` |
 | `ai-inference-flow` | 07b — LiteLLM Routing, Vulkan SLM & GenAI Tracing Flow | Dynamic (Sequence) | `model/platform-ai.c4` |
 | `agent-ops-guardrails` | 08 — Agentic Operations & Admission Guardrails | Element | `model/platform-agent-ops.c4` |
+| `isa95-purdue-architecture` | 09 — ISA-95 Purdue Industrial Automation Lab | Element | `workloads/isa95-factory.c4` |
+| `isa95-store-forward-flow` | 09b — ISA-95 OT/IT Store-and-Forward & Chaos Sequence | Dynamic (Sequence) | `workloads/isa95-factory.c4` |
 
 ## Adding a New Service / Workload
 

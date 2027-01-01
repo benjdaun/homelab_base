@@ -135,7 +135,7 @@ digraph {
   "grafana" [
     likec4_id = "homelab.telemetry.grafana";
     likec4_level = 0;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Grafana</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">https://grafana.lab.beavertech.xyz •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Unified cross-linked<BR/>Prom/Loki/Tempo portal plus<BR/>4 migrated GPU/inference<BR/>dashboards.</FONT></TD></TR></TABLE>>;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Grafana</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">https://grafana.lab.beavertech.xyz •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Unified Prom/Loki/Tempo +<BR/>TimescaleDB (it-mes) portal<BR/>with 4 GPU/reliability + ISA-95<BR/>OEE dashboards.</FONT></TD></TR></TABLE>>;
     margin = "0.112,0.306";
     width = 4.445;
     height = 2.514;

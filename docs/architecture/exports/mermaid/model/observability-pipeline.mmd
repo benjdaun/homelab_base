@@ -16,6 +16,9 @@ graph LR
     HomelabTelemetry.OtelAgent@{ shape: rectangle, label: "OTel Agent (DaemonSet)" }
     HomelabTelemetry.TelemetryKafka@{ shape: horizontal-cylinder, label: "telemetry-kafka (KRaft)" }
   end
+  subgraph HomelabIsa95Factory["`ISA-95 Industrial Automation Lab`"]
+    HomelabIsa95Factory.ItMesTimescaledb@{ shape: disk, label: "TimescaleDB Historian (PG17)" }
+  end
   subgraph HomelabIdentity["`Identity & SSO`"]
     HomelabIdentity.PocketId@{ shape: rectangle, label: "Pocket ID v3" }
   end
@@ -69,6 +72,8 @@ layers in s3://oci-registry`" --> HomelabStorage.Garage
   HomelabTelemetry.Prometheus -. "`Scrapes Bearer-
 authenticated /metrics/`" .-> HomelabAiPlatform.Litellm
   HomelabAiPlatform.Litellm -. "`Emits OTel gen_ai.* traces & spans`" .-> HomelabTelemetry.OtelAgent
+  HomelabTelemetry.Grafana -. "`Queries station_oee_hourly & raw
+telemetry (grafana_reader, TLS)`" .-> HomelabIsa95Factory.ItMesTimescaledb
   HomelabTelemetry.Grafana -. "`Native OIDC login (admins group)`" .-> HomelabIdentity.PocketId
   classDef security_violet fill:#7C3AED,stroke:#4e0cc3,color:#ffffff
   class HomelabClusterCore.Strimzi security_violet
@@ -77,14 +82,14 @@ authenticated /metrics/`" .-> HomelabAiPlatform.Litellm
   classDef k3s_blue fill:#2563EB,stroke:#0042c2,color:#f1ffff
   class HomelabTelemetry.Grafana k3s_blue
   classDef storage_teal fill:#0D9488,stroke:#006f64,color:#ffffff
-  class HomelabTelemetry.Loki,HomelabTelemetry.Tempo,HomelabStorage.Longhorn,HomelabStorage.Garage storage_teal
+  class HomelabTelemetry.Loki,HomelabTelemetry.Tempo,HomelabIsa95Factory.ItMesTimescaledb,HomelabStorage.Longhorn,HomelabStorage.Garage storage_teal
   classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
   class HomelabAiPlatform.Litellm sky
   classDef amber fill:#A35829,stroke:#7E451D,color:#FFE0C2
   class HomelabTelemetry.TelemetryKafka amber
   linkStyle 0 stroke:#6366f1
-  linkStyle 1,3,9,11,12,13 stroke:#64748b,stroke-dasharray:8 4
+  linkStyle 1,3,9,11,12,13,25 stroke:#64748b,stroke-dasharray:8 4
   linkStyle 2,4,8,10,21,23,24 stroke:#64748b
   linkStyle 5,6,7,18,19,20,22 stroke:#3b82f6
   linkStyle 14,15,16,17 stroke:#0a6f66
-  linkStyle 25 stroke:#b45309,stroke-dasharray:8 4
+  linkStyle 26 stroke:#b45309,stroke-dasharray:8 4

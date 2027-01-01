@@ -49,7 +49,7 @@ model {
           `oauth2-proxy-auth-chain@kubernetescrd`:
           - Shared session cookie domain: `.lab.beavertech.xyz`
           - Group authorization: `allowed-group: admins`
-          - Protects [[homelab.storage.longhorn]] and [[homelab.ingress.docsPortal]]
+          - Protects [[homelab.storage.longhorn]], [[homelab.ingress.docsPortal]] (`/` & `/tour/`), [[homelab.isa95Factory.otCell.fuxa]] (`scada`), and [[homelab.isa95Factory.itMes.nodered]] (`nodered`)
         '''
         metadata {
           url 'https://auth.lab.beavertech.xyz'

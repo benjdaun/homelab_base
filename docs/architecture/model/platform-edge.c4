@@ -10,9 +10,9 @@ model {
       summary 'L2 virtual IPs, HTTPS ingress routing, ACME & Vault PKI certificates, and trust bundles.'
 
       metallb = gateway 'MetalLB L2' {
-        technology 'IPAddressPool 192.168.0.240–250'
+        technology 'IPAddressPool 192.168.0.240–250 (.240 Traefik, .242 OT VIP)'
         icon bootstrap:diagram-3
-        summary 'Announces L2 LoadBalancer IPs on Wi-Fi LAN; pins Traefik to 192.168.0.240.'
+        summary 'Announces L2 LoadBalancer IPs on Wi-Fi LAN; pins Traefik to 192.168.0.240 and OT Engineering VIP to 192.168.0.242.'
       }
 
       traefik = gateway 'Traefik Ingress' {
@@ -33,30 +33,32 @@ model {
 
       certManager = controller 'cert-manager' {
         #pki
-        technology 'ACME DNS-01 + Vault PKI Issuers'
+        technology 'ACME DNS-01 • Vault PKI • ISA-95 OT CA'
         icon bootstrap:patch-check
-        summary 'Automates Let\'s Encrypt public TLS certs and Vault-backed Kafka mTLS certificates.'
+        summary 'Automates Let\'s Encrypt public TLS certs, Vault PKI Kafka certs, and ClusterIssuer/isa95-ot-ca X.509 certs.'
         description '''
-          Reconciles `Certificate` resources from two trust hierarchies:
+          Reconciles `Certificate` resources from three trust hierarchies:
           1. Public ingress TLS via `ClusterIssuer/letsencrypt-prod` (Cloudflare DNS-01)
-          2. Private mTLS certs via Vault PKI issuers (`pki-cluster-v1`, `pki-cluster-v2`, `pki-clients`)
+          2. Private Kafka mTLS certs via Vault PKI issuers (`pki-cluster-v1`, `pki-cluster-v2`, `pki-clients`)
+          3. Internal ISA-95 OT PKI via `ClusterIssuer/isa95-ot-ca` (OPC UA, mTLS Mosquitto, EoN/Historian clients, Node-RED, TimescaleDB)
         '''
       }
 
       trustManager = controller 'trust-manager' {
         #pki
-        technology 'Bundle/orders-trust'
+        technology 'Bundle/orders-trust • Bundle/isa95-ot-ca-bundle'
         icon bootstrap:shield-check
-        summary 'Distributes synchronized CA trust bundles across namespaces for zero-downtime CA rotation.'
+        summary 'Distributes synchronized CA trust bundles across Kafka and ISA-95 Purdue zone namespaces.'
       }
 
-      docsPortal = ui 'Architecture Docs Portal' {
+      docsPortal = ui 'Architecture Docs & Guided Tour' {
         #sso-proxy
-        technology 'https://docs.lab.beavertech.xyz • Garage S3 Web (:3902)'
+        technology 'https://docs.lab.beavertech.xyz (/ & /tour/) • Garage S3 Web (:3902)'
         icon bootstrap:book
-        summary 'Serves interactive LikeC4 portal directly from Garage bucket `docs` behind oauth2-proxy.'
+        summary 'Serves LikeC4 diagrams at / and the standalone Homelab Guided Tour at /tour/ from Garage bucket `docs` behind oauth2-proxy.'
         metadata {
           url 'https://docs.lab.beavertech.xyz'
+          tour_url 'https://docs.lab.beavertech.xyz/tour/'
           backend 'Garage S3 static web endpoint (bucket: docs)'
           auth 'Traefik ForwardAuth (oauth2-proxy)'
         }

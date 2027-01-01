@@ -77,16 +77,17 @@ model {
         #sso-native
         technology 'https://grafana.lab.beavertech.xyz • Native Pocket ID OIDC'
         icon tech:grafana
-        summary 'Unified cross-linked Prom/Loki/Tempo portal plus 4 migrated GPU/inference dashboards.'
+        summary 'Unified Prom/Loki/Tempo + TimescaleDB (it-mes) portal with 4 GPU/reliability + ISA-95 OEE dashboards.'
         description '''
           Exposed at `https://grafana.lab.beavertech.xyz` with native Pocket ID OIDC (`admins` group -> Admin):
-          - Cross-linked datasources: Prometheus exemplars <-> Tempo traces <-> Loki logs (`trace_id`)
-          - Migrated dashboards (replacing retired `inference-telemetry`): `reliability-failover`, `user-experience`, `mac-gpu-engine`, `amd-gpu-engine`
+          - Cross-linked datasources: Prometheus exemplars <-> Tempo traces <-> Loki logs (`trace_id`), plus read-only **TimescaleDB (`it-mes`)** (`grafana_reader`, TLS `sslmode=require`)
+          - Dashboards: `reliability-failover`, `user-experience`, `mac-gpu-engine`, `amd-gpu-engine`, and `isa95-factory-oee` (`ISA-95 Factory OEE & Store-and-Forward`)
         '''
         metadata {
           url 'https://grafana.lab.beavertech.xyz'
           auth 'Native Pocket ID OIDC (admins group)'
-          dashboards ['reliability-failover', 'user-experience', 'mac-gpu-engine', 'amd-gpu-engine']
+          datasources ['Prometheus', 'Loki', 'Tempo', 'TimescaleDB (it-mes)']
+          dashboards ['reliability-failover', 'user-experience', 'mac-gpu-engine', 'amd-gpu-engine', 'isa95-factory-oee']
         }
       }
 
@@ -162,7 +163,7 @@ views {
       Self-managing `observability` plane (~15–30 GiB steady-state, replacing retired `inference-telemetry`):
       - **Push Pipeline**: **OTel Agent** DaemonSet -> Strimzi **telemetry-kafka** KRaft (`24h`/`4GB`, 3 `zstd` topics) -> **OTel Ingestor** -> **Loki** (`14d` S3), **Tempo** (`7d` S3), and **Prometheus** OTLP receiver.
       - **Direct Scrape Bypass**: **Prometheus** (`20Gi`, `30d`/`15GB`, 46/46 targets UP) directly scrapes `telemetry-kafka` JMX/`kafkaExporter`, OTel collectors, authenticated **Zot** `/metrics`, **amd-metrics**, and **LiteLLM** `/metrics/`.
-      - **Unified UI & Alerting**: Native Pocket ID OIDC **Grafana** (`grafana.lab.beavertech.xyz`) with cross-linked Prom/Loki/Tempo + 4 migrated GPU dashboards, and **Alertmanager** + `alert-triage-sink`.
+      - **Unified UI & Alerting**: Native Pocket ID OIDC **Grafana** (`grafana.lab.beavertech.xyz`) with cross-linked Prom/Loki/Tempo + `it-mes` **TimescaleDB** OEE datasource (`isa95-factory-oee` + 4 GPU dashboards), and **Alertmanager** + `alert-triage-sink`.
     '''
 
     include
@@ -172,6 +173,7 @@ views {
       homelab.storage.garage,
       homelab.storage.zot,
       homelab.aiPlatform.litellm,
+      homelab.isa95Factory.itMes.timescaledb,
       homelab.identity.pocketId
 
     include homelab.telemetry.grafana with {
@@ -180,6 +182,11 @@ views {
     include homelab.aiPlatform.litellm with {
       navigateTo ai-platform
     }
+    include homelab.isa95Factory.itMes.timescaledb with {
+      navigateTo isa95-purdue-architecture
+    }
+
+    exclude homelab.isa95Factory.itMes.timescaledb -> homelab.storage.longhorn
 
     style homelab.telemetry {
       color indigo

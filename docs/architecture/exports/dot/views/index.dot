@@ -46,7 +46,7 @@ digraph {
             fixedsize=true,
             fontcolor="#eef2ff",
             height=2.5,
-            label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">GitOps Control Plane</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#c7d2fe">Argo CD App-of-Apps (34 Apps)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#c7d2fe">Continuous reconciliation of<BR/>all 34 cluster platform apps<BR/>and workloads from GitHub.</FONT></TD></TR></TABLE>>,
+            label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">GitOps Control Plane</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#c7d2fe">Argo CD App-of-Apps (39 Apps)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#c7d2fe">Continuous reconciliation of<BR/>all 39 cluster platform apps<BR/>and ISA-95 workloads from<BR/>GitHub.</FONT></TD></TR></TABLE>>,
             likec4_id="homelab.gitops",
             likec4_level=1,
             margin="0.112,0.223",
@@ -128,6 +128,16 @@ digraph {
             height=2.723,
             label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">AI &amp; Local<BR/>SLM Platform</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#eeffff">llama-swap • llama.cpp Vulkan •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#eeffff">On-cluster Vulkan SLM serving<BR/>on beelink-amd, turnkey<BR/>LiteLLM AI gateway, and<BR/>Crunchy PG 16 pgvector RAG<BR/>store.</FONT></TD></TR></TABLE>>,
             likec4_id="homelab.aiPlatform",
+            likec4_level=1,
+            margin="0.112,0.223",
+            width=4.445];
+        isa95factory [color="#007046",
+            fillcolor="#059669",
+            fixedsize=true,
+            fontcolor="#ffffff",
+            height=2.723,
+            label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">ISA-95 Industrial<BR/>Automation Lab</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#eeffff">Purdue L0–L4 • ot-cell • ot-idmz •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#eeffff">Reproducible 3-station<BR/>manufacturing cell (CNC,<BR/>Assembly, Quality) with strict<BR/>Purdue segmentation, store-<BR/>and-forward resilience, and</FONT></TD></TR></TABLE>>,
+            likec4_id="homelab.isa95Factory",
             likec4_level=1,
             margin="0.112,0.223",
             width=4.445];
@@ -258,6 +268,10 @@ digraph {
         label=<<TABLE FIXEDSIZE="TRUE" WIDTH="228" HEIGHT="25" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">kubectl (VIP :6443) &amp; Ansible SSH</FONT></TD></TR></TABLE>>,
         likec4_id=z2g389,
         style=solid];
+    commandcenter -> isa95factory [arrowhead=normal,
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="146" HEIGHT="42" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">OpenPLC v4, Modbus<BR/>&amp; OPC UA (VIP .242)</FONT></TD></TR></TABLE>>,
+        likec4_id=bnqo7f,
+        style=dashed];
     commandcenter -> storage [arrowhead=normal,
         color="#3b82f6",
         fontcolor="#eff5fd",
@@ -316,6 +330,11 @@ digraph {
         label=<<TABLE FIXEDSIZE="TRUE" WIDTH="192" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Routes ai.lab.beavertech.xyz<BR/>(LiteLLM API &amp; UI)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTPS / TLS 1.3 ]</FONT></TD></TR></TABLE>>,
         likec4_id="19yt2fe",
         style=solid,
+        weight=2];
+    ingress -> isa95factory [arrowhead=normal,
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="204" HEIGHT="42" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Routes scada/nodered/odoo,<BR/>OT VIP .242 &amp; isa95-ot-ca PKI</FONT></TD></TR></TABLE>>,
+        likec4_id="1cfsjha",
+        style=dashed,
         weight=2];
     ingress -> storage [arrowhead=normal,
         color="#3b82f6",
@@ -376,6 +395,13 @@ digraph {
         likec4_id=ul30pk,
         style=dotted,
         weight=2];
+    secrets -> isa95factory [arrowhead=normal,
+        color="#6366f1",
+        fontcolor="#cbd0fd",
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="176" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Syncs TimescaleDB, Odoo<BR/>&amp; S3 backup Secrets</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ K8s API / Sync ]</FONT></TD></TR></TABLE>>,
+        likec4_id="34o3t8",
+        style=dotted,
+        weight=2];
     secrets -> storage [arrowhead=normal,
         label=<<TABLE FIXEDSIZE="TRUE" WIDTH="136" HEIGHT="42" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Vault S3 snapshots<BR/>&amp; ESO S3/Zot syncs</FONT></TD></TR></TABLE>>,
         likec4_id=m7vcra,
@@ -412,6 +438,11 @@ digraph {
         label=<<TABLE FIXEDSIZE="TRUE" WIDTH="167" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Scrapes LiteLLM &amp;<BR/>llama-swap metrics</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ Prometheus Scrape / Metrics ]</FONT></TD></TR></TABLE>>,
         likec4_id=zcyis2,
         style=dotted];
+    telemetry -> isa95factory [arrowhead=normal,
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="179" HEIGHT="42" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Scrapes OT/MES metrics &amp;<BR/>Grafana TimescaleDB OEE</FONT></TD></TR></TABLE>>,
+        likec4_id="12hd0g6",
+        style=dotted,
+        weight=2];
     kafkalab -> ingress [arrowhead=normal,
         color="#6366f1",
         fontcolor="#cbd0fd",

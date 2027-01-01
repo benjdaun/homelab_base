@@ -9,7 +9,7 @@ graph TB
       Homelab.Ingress.TrustManager@{ shape: rectangle, label: "trust-manager" }
       Homelab.Ingress.Metallb@{ shape: rectangle, label: "MetalLB L2" }
       Homelab.Ingress.Traefik@{ shape: rectangle, label: "Traefik Ingress" }
-      Homelab.Ingress.DocsPortal@{ shape: rounded, label: "Architecture Docs Portal" }
+      Homelab.Ingress.DocsPortal@{ shape: rounded, label: "Architecture Docs & Guided Tour" }
     end
     Homelab.AgentOps@{ shape: rectangle, label: "Agentic Ops & Guardrails" }
     Homelab.KafkaLab@{ shape: rectangle, label: "Kafka CA Rotation Lab (Parked)" }
@@ -23,6 +23,7 @@ graph TB
     end
     Homelab.Telemetry@{ shape: rectangle, label: "Observability & Telemetry" }
     Homelab.AiPlatform@{ shape: rectangle, label: "AI & Local SLM Platform" }
+    Homelab.Isa95Factory@{ shape: rectangle, label: "ISA-95 Industrial Automation Lab" }
     subgraph Homelab.Identity["`Identity & SSO`"]
       Homelab.Identity.Oauth2Proxy@{ shape: rectangle, label: "oauth2-proxy" }
       Homelab.Identity.PocketId@{ shape: rectangle, label: "Pocket ID v3" }
@@ -121,6 +122,22 @@ optional ai-models sync`" --> Homelab.Storage.Garage
   Homelab.AgentOps -. "`Triggers Argo CD refresh
 & observes sync health`" .-> Homelab.Gitops.Argocd
   Homelab.AgentOps -- "`Queries Alerts, PromQL & Grafana`" --> Homelab.Telemetry
+  Homelab.Ingress.Metallb -. "`Advertises OT Engineering
+VIP 192.168.0.242`" .-> Homelab.Isa95Factory
+  Homelab.Ingress.Traefik -- "`Routes scada, nodered
+(ForwardAuth) & odoo`" --> Homelab.Isa95Factory
+  Homelab.Ingress.CertManager -. "`Issues X.509 & mTLS certs
+(ClusterIssuer/isa95-ot-ca)`" .-> Homelab.Isa95Factory
+  Homelab.Ingress.TrustManager -. "`Distributes Bundle/isa95-ot-
+ca-bundle to Purdue zones`" .-> Homelab.Isa95Factory
+  Homelab.Secrets.Eso -. "`Syncs TimescaleDB, Odoo
+& S3 backup Secrets`" .-> Homelab.Isa95Factory
+  Homelab.Telemetry -. "`Scrapes OT/MES metrics &
+Grafana TimescaleDB OEE`" .-> Homelab.Isa95Factory
+  Homelab.Isa95Factory -- "`EoN WAL (1Gi), TimescaleDB
+(10Gi) & odoo-pg PVCs`" --> Homelab.Storage.Longhorn
+  Homelab.Isa95Factory -- "`s3://timescale-backups/
+& odoo-pg pgBackRest`" --> Homelab.Storage.Garage
   Homelab.Ingress.CertManager -. "`Rotates broker & client mTLS certs`" .-> Homelab.KafkaLab
   Homelab.Ingress.TrustManager -. "`Distributes orders-trust CA bundle`" .-> Homelab.KafkaLab
   Homelab.KafkaLab -. "`Updates dual-CA trust
@@ -139,12 +156,14 @@ bundle during rotation`" .-> Homelab.Ingress.TrustManager
   class Homelab.Secrets.VaultBackup,Homelab.AiPlatform gpu_emerald
   classDef blue fill:#3b82f6,stroke:#2563eb,color:#eff6ff
   class Homelab.Secrets.Vault,Homelab.Identity.PocketId,Homelab.Storage.Zot blue
+  classDef amber fill:#A35829,stroke:#7E451D,color:#FFE0C2
+  class Homelab.Isa95Factory amber
   classDef storage_teal fill:#0D9488,stroke:#006f64,color:#ffffff
   class Homelab.Identity.CrunchyPg,Homelab.Storage.Longhorn,Homelab.Storage.Garage storage_teal
   linkStyle 0 stroke:#0ea5e9,stroke-dasharray:8 4
-  linkStyle 1,3,4,5,7,10,11,14,15,21,22,23,24,25,27,28,31,32,33,37,39,43,46 stroke:#3b82f6
-  linkStyle 2,6,12,20 stroke:#64748b,stroke-dasharray:8 4
-  linkStyle 8,17,18,19,29,30,34,40,45,47,48,49 stroke:#6366f1
+  linkStyle 1,3,4,5,7,10,11,14,15,21,22,23,24,25,27,28,31,32,33,37,39,43,46,48,54 stroke:#3b82f6
+  linkStyle 2,6,12,20,47 stroke:#64748b,stroke-dasharray:8 4
+  linkStyle 8,17,18,19,29,30,34,40,45,49,50,51,55,56,57 stroke:#6366f1
   linkStyle 9,13,16,35 stroke:#b45309,stroke-dasharray:8 4
-  linkStyle 26,36,42,50 stroke:#0a6f66
-  linkStyle 38,41,44 stroke:#64748b
+  linkStyle 26,36,42,53,58 stroke:#0a6f66
+  linkStyle 38,41,44,52 stroke:#64748b

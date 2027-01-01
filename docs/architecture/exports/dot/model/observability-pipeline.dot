@@ -74,7 +74,7 @@ digraph {
             fixedsize=true,
             fontcolor="#f1ffff",
             height=2.514,
-            label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Grafana</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">https://grafana.lab.beavertech.xyz •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Unified cross-linked<BR/>Prom/Loki/Tempo portal plus<BR/>4 migrated GPU/inference<BR/>dashboards.</FONT></TD></TR></TABLE>>,
+            label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Grafana</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">https://grafana.lab.beavertech.xyz •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Unified Prom/Loki/Tempo +<BR/>TimescaleDB (it-mes) portal<BR/>with 4 GPU/reliability + ISA-95<BR/>OEE dashboards.</FONT></TD></TR></TABLE>>,
             likec4_id="homelab.telemetry.grafana",
             likec4_level=1,
             margin="0.112,0.306",
@@ -140,6 +140,29 @@ digraph {
             likec4_id="homelab.telemetry.telemetryKafka",
             likec4_level=1,
             margin="0.112,0.223",
+            width=4.445];
+    }
+    subgraph cluster_isa95factory {
+        graph [color="#2a2490",
+            fillcolor="#2225aa",
+            label=<<FONT POINT-SIZE="11" COLOR="#c7d2feb3"><B>ISA-95 INDUSTRIAL AUTOMATION LAB</B></FONT>>,
+            likec4_depth=1,
+            likec4_id="homelab.isa95Factory",
+            likec4_level=0,
+            margin=32,
+            style=filled
+        ];
+        timescaledb [color="#006f64",
+            fillcolor="#0D9488",
+            fixedsize=true,
+            fontcolor="#ffffff",
+            height=2.917,
+            label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">TimescaleDB<BR/>Historian (PG17)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f2ffff">timescaledb:2.20.1-pg17 • 10Gi</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f2ffff">PG17 time-series historian<BR/>with 24h compression, 30d<BR/>raw retention, and 365d<BR/>station_oee_hourly OEE<BR/>rollups.</FONT></TD></TR></TABLE>>,
+            likec4_id="homelab.isa95Factory.itMes.timescaledb",
+            likec4_level=1,
+            margin="0.112,0",
+            penwidth=2,
+            shape=cylinder,
             width=4.445];
     }
     subgraph cluster_identity {
@@ -262,24 +285,30 @@ digraph {
         label=<<TABLE FIXEDSIZE="TRUE" WIDTH="197" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Queries PromQL &amp; exemplars</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ PromQL / HTTP ]</FONT></TD></TR></TABLE>>,
         likec4_id="1k2t1vw",
         style=dashed,
-        weight=3];
+        weight=4];
     grafana -> loki [arrowhead=normal,
         label=<<TABLE FIXEDSIZE="TRUE" WIDTH="209" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Queries LogQL (trace_id linked)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ LogQL / HTTP ]</FONT></TD></TR></TABLE>>,
         likec4_id=agnjo7,
         style=dashed,
-        weight=3];
+        weight=4];
     grafana -> tempo [arrowhead=normal,
         label=<<TABLE FIXEDSIZE="TRUE" WIDTH="213" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Queries TraceQL &amp; GenAI spans</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ TraceQL / HTTP ]</FONT></TD></TR></TABLE>>,
         likec4_id="1oob9rp",
         style=dashed,
-        weight=3];
+        weight=4];
+    grafana -> timescaledb [arrowhead=normal,
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="224" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Queries station_oee_hourly &amp; raw<BR/>telemetry (grafana_reader, TLS)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ PostgreSQL 17 (TLS) ]</FONT></TD></TR></TABLE>>,
+        likec4_id="1pqgsjd",
+        minlen=1,
+        style=dashed];
     grafana -> pocketid [arrowhead=normal,
         color="#b45309",
         fontcolor="#FFE0C2",
         label=<<TABLE FIXEDSIZE="TRUE" WIDTH="222" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Native OIDC login (admins group)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ OIDC / OAuth 2.0 (PKCE) ]</FONT></TD></TR></TABLE>>,
         likec4_id="1vuaquc",
         minlen=1,
-        style=dashed];
+        style=dashed,
+        weight=2];
     prometheus -> otelingestor [arrowhead=normal,
         label=<<TABLE FIXEDSIZE="TRUE" WIDTH="167" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Scrapes OTel Ingestor<BR/>queue health</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ Prometheus Scrape / Metrics ]</FONT></TD></TR></TABLE>>,
         likec4_id=fjqdbx,

@@ -12,9 +12,10 @@ views {
       End-to-end HTTPS ingress and Pocket ID v3 SSO flow for `*.lab.beavertech.xyz`:
       Cloudflare DNS (`192.168.0.240`) -> MetalLB L2 -> Traefik TLS (Let's Encrypt DNS-01),
       followed by both **Native OIDC** (Argo CD / Vault / Grafana) and **ForwardAuth SSO**
-      (`oauth2-proxy-auth-chain@kubernetescrd` -> Longhorn / Docs Portal).
-      Machine APIs (`registry.lab.beavertech.xyz`, `ai.lab.beavertech.xyz`, `s3.lab.beavertech.xyz`)
-      bypass `oauth2-proxy` and enforce native `htpasswd`, Bearer virtual keys, or AWS SigV4.
+      (`oauth2-proxy-auth-chain@kubernetescrd` -> Longhorn / Docs & Guided Tour / FUXA SCADA / Node-RED).
+      Machine & JSON-RPC APIs (`registry.lab.beavertech.xyz`, `ai.lab.beavertech.xyz`, `s3.lab.beavertech.xyz`,
+      `odoo.lab.beavertech.xyz`) bypass `oauth2-proxy` and enforce native `htpasswd`, Bearer virtual keys,
+      AWS SigV4, or Odoo native auth.
     '''
 
     operator -> cloudflare '1. Resolve *.lab.beavertech.xyz' {
@@ -56,12 +57,13 @@ views {
         operator <- homelab.ingress.traefik '8a. Render Argo CD / Vault / Grafana UI'
       }
 
-      else 'ForwardAuth SSO (Longhorn / Docs Portal)' {
+      else 'ForwardAuth SSO (Longhorn / Docs & Tour / FUXA SCADA / Node-RED)' {
         homelab.ingress.traefik -> homelab.identity.oauth2Proxy '3b. ForwardAuth check (oauth2-proxy-auth-chain@kubernetescrd)' {
           technology 'HTTP ForwardAuth'
           notes '''
             Unauthenticated UIs opt in with Traefik annotation:
             `traefik.ingress.kubernetes.io/router.middlewares: oauth2-proxy-auth-chain@kubernetescrd`
+            Protects `longhorn`, `docs` (`/` & `/tour/`), `scada` (FUXA), and `nodered`.
           '''
         }
         opt 'No valid .lab.beavertech.xyz SSO cookie' {
@@ -73,7 +75,7 @@ views {
           homelab.identity.oauth2Proxy <- homelab.identity.pocketId '6b. Return OIDC tokens -> set .lab.beavertech.xyz cookie'
         }
         homelab.ingress.traefik <- homelab.identity.oauth2Proxy '7b. 202 Accepted (X-Auth-Request-User/Groups)'
-        homelab.ingress.traefik -> homelab.storage.longhorn '8b. Proxy request to Longhorn (or Docs Portal)' {
+        homelab.ingress.traefik -> homelab.storage.longhorn '8b. Proxy request to Longhorn / Docs / FUXA / Node-RED' {
           technology 'Internal HTTP'
         }
         homelab.ingress.traefik <- homelab.storage.longhorn '9b. UI response'

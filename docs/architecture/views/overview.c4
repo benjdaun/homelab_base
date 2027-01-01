@@ -8,8 +8,9 @@ views {
   view index {
     title '01 — Homelab Platform Landscape'
     description '''
-      High-level overview of the **3-node HA K3s Private Development Platform** (`v1.37.4+k3s1`, 34 Argo CD apps),
-      external perimeter (GitHub, Cloudflare DNS, Let's Encrypt), Command Center Mac, and core subsystems.
+      High-level overview of the **3-node HA K3s Private Development Platform** (`v1.37.4+k3s1`, 39 Argo CD apps),
+      external perimeter (GitHub, Cloudflare DNS, Let's Encrypt), Command Center Mac, core subsystems, and the
+      Phase B **ISA-95 Industrial Automation Lab**.
       Click any subsystem to drill down into detailed container, deployment, or sequence views.
     '''
 
@@ -54,6 +55,9 @@ views {
     include homelab.agentOps with {
       navigateTo agent-ops-guardrails
     }
+    include homelab.isa95Factory with {
+      navigateTo isa95-purdue-architecture
+    }
     include homelab.kafkaLab with {
       navigateTo secrets-kafka-pki
     }
@@ -61,11 +65,15 @@ views {
     // Keep landscape readable by trimming noisy cross-cutting storage/telemetry edges at L1
     exclude homelab.telemetry -> homelab.storage
     exclude homelab.aiPlatform -> homelab.storage
+    exclude homelab.isa95Factory -> homelab.storage
     exclude operator -> homelab.aiPlatform
 
     // Give clean human-readable labels to rolled-up multi-edge subsystem links
     include commandCenter -> homelab.clusterCore with {
       title 'kubectl (VIP :6443) & Ansible SSH'
+    }
+    include commandCenter -> homelab.isa95Factory with {
+      title 'OpenPLC v4, Modbus & OPC UA (VIP .242)'
     }
     include homelab.ingress -> homelab.identity with {
       title 'Routes id/auth & ForwardAuth SSO'
@@ -76,6 +84,9 @@ views {
     include homelab.ingress -> homelab.storage with {
       title 'Routes Longhorn, S3, Docs & Zot'
     }
+    include homelab.ingress -> homelab.isa95Factory with {
+      title 'Routes scada/nodered/odoo, OT VIP .242 & isa95-ot-ca PKI'
+    }
     include homelab.secrets -> homelab.storage with {
       title 'Vault S3 snapshots & ESO S3/Zot syncs'
     }
@@ -84,6 +95,9 @@ views {
     }
     include homelab.secrets -> homelab.telemetry with {
       title 'Syncs Grafana OIDC & Loki/Tempo S3 keys'
+    }
+    include homelab.secrets -> homelab.isa95Factory with {
+      title 'Syncs TimescaleDB, Odoo & S3 backup Secrets'
     }
     include homelab.identity -> homelab.storage with {
       title 'PG 16 Longhorn PV & S3 pgBackRest'
@@ -100,6 +114,9 @@ views {
     include homelab.telemetry -> homelab.aiPlatform with {
       title 'Scrapes LiteLLM & llama-swap metrics'
     }
+    include homelab.telemetry -> homelab.isa95Factory with {
+      title 'Scrapes OT/MES metrics & Grafana TimescaleDB OEE'
+    }
 
     style operator {
       color green
@@ -107,7 +124,7 @@ views {
     style github, cloudflare, letsencrypt {
       color sky
     }
-    style homelab.aiPlatform, homelab.kafkaLab {
+    style homelab.aiPlatform, homelab.isa95Factory, homelab.kafkaLab {
       color gpu-emerald
     }
     style homelab.agentOps {
@@ -123,11 +140,11 @@ views {
   view platform-containers {
     title '02 — Core Platform Services (C4 L2)'
     description '''
-      Core platform containers reconciled by **Argo CD** (`homelab-gitops/applications/`, 34/34 `Synced` + `Healthy`):
-      Ingress & TLS (MetalLB, Traefik, cert-manager, trust-manager, Docs Portal), Identity & SSO
+      Core platform containers reconciled by **Argo CD** (`homelab-gitops/applications/`, 39 apps):
+      Ingress & TLS (MetalLB, Traefik, cert-manager, trust-manager, Docs & Tour Portal), Identity & SSO
       (Pocket ID v3, Crunchy Postgres HA, oauth2-proxy), Secrets (Vault 2.2.3, Nightly S3 Backup, ESO),
       Distributed Storage & Registry (Longhorn v1.7.1, Garage S3, Zot OCI Registry), plus drillable
-      Observability, AI & Local SLM, Agentic Ops, and parked Kafka PKI subsystems.
+      Observability, AI & Local SLM, Agentic Ops, ISA-95 Industrial Automation Lab, and parked Kafka PKI subsystems.
     '''
 
     include
@@ -151,6 +168,9 @@ views {
     }
     include homelab.agentOps with {
       navigateTo agent-ops-guardrails
+    }
+    include homelab.isa95Factory with {
+      navigateTo isa95-purdue-architecture
     }
     include homelab.kafkaLab with {
       navigateTo secrets-kafka-pki
@@ -180,6 +200,24 @@ views {
     exclude operator -> homelab.aiPlatform
 
     // Clean labels for rolled-up multi-edge links into subsystem boxes
+    include homelab.ingress.traefik -> homelab.isa95Factory with {
+      title 'Routes scada, nodered (ForwardAuth) & odoo'
+    }
+    include homelab.ingress.certManager -> homelab.isa95Factory with {
+      title 'Issues X.509 & mTLS certs (ClusterIssuer/isa95-ot-ca)'
+    }
+    include homelab.secrets.eso -> homelab.isa95Factory with {
+      title 'Syncs TimescaleDB, Odoo & S3 backup Secrets'
+    }
+    include homelab.isa95Factory -> homelab.storage.longhorn with {
+      title 'EoN WAL (1Gi), TimescaleDB (10Gi) & odoo-pg PVCs'
+    }
+    include homelab.isa95Factory -> homelab.storage.garage with {
+      title 's3://timescale-backups/ & odoo-pg pgBackRest'
+    }
+    include homelab.telemetry -> homelab.isa95Factory with {
+      title 'Scrapes OT/MES metrics & Grafana TimescaleDB OEE'
+    }
     include homelab.ingress.certManager -> homelab.kafkaLab with {
       title 'Rotates broker & client mTLS certs'
     }
@@ -235,6 +273,10 @@ views {
     }
     style homelab.agentOps {
       color security-violet
+      opacity 14%
+    }
+    style homelab.isa95Factory {
+      color amber
       opacity 14%
     }
 

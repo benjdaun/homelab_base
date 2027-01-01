@@ -10,7 +10,7 @@ deployment {
       - Gateway: Fizz Router (`192.168.0.1`), DHCP pool `192.168.0.10–200` with static MAC reservations for all 3 nodes
       - Virtual IPs outside DHCP pool:
         - Keepalived K3s API VIP: `192.168.0.239:6443`
-        - MetalLB L2 Pool: `192.168.0.240–192.168.0.250` (Traefik pinned to `192.168.0.240`)
+        - MetalLB L2 Pool: `192.168.0.240–192.168.0.250` (`192.168.0.240` Traefik, `192.168.0.242` OT Engineering VIP)
       - UFW allows `192.168.0.0/24`, `10.10.0.0/24`, Pods `10.42.0.0/16`, Services `10.43.0.0/16`
     '''
 
@@ -27,6 +27,11 @@ deployment {
     metallbPool = vip 'MetalLB L2 VIP Pool' {
       technology '192.168.0.240–192.168.0.250'
       summary 'L2 ARP LoadBalancer pool; Traefik Ingress is pinned to 192.168.0.240 (*.lab.beavertech.xyz).'
+    }
+
+    otVip = vip 'MetalLB OT Engineering VIP' {
+      technology '192.168.0.242 • OpenPLC :8081–8083 • Modbus :5020–5022 • OPC UA :4840'
+      summary 'Dedicated shared MetalLB VIP exposing ot-cell PLCs, plant-sim, and OPC UA directly to macOS.'
     }
 
     macWorkstation = host 'Command Center (Mac)' {
@@ -86,7 +91,7 @@ deployment {
     beelinkIntel = host 'beelink-intel' {
       technology 'Pop!_OS 24.04 • Wi-Fi 192.168.0.129 (wlp3s0) • Switch 10.10.0.12 (enp1s0)'
       icon tech:intel
-      summary 'HA K3s control-plane/etcd node; hosts Traefik, Pocket ID, Zot, Prometheus & Grafana.'
+      summary 'HA K3s control-plane/etcd node; hosts Traefik, Pocket ID, Zot, Prometheus, Grafana & ISA-95 OT/MES.'
       description '''
         - **Network**: Wi-Fi `192.168.0.129` (`wlp3s0`), Switch `10.10.0.12` (`enp1s0`)
         - **OS & K3s**: Pop!_OS 24.04 LTS, key-only SSH, `ansible-ops` (`from="192.168.0.11"`, Vault-backed revocable `sudo` + `sudoreplay`, no `NOPASSWD`), `open-iscsi`, quiet-mode CPU turbo disabled, `/etc/rancher/k3s/registries.yaml` (`registry.lab.beavertech.xyz`)
@@ -107,13 +112,15 @@ deployment {
         zot = instanceOf homelab.storage.zot
         prometheus = instanceOf homelab.telemetry.prometheus
         grafana = instanceOf homelab.telemetry.grafana
+        isa95OtCell = instanceOf homelab.isa95Factory.otCell
+        isa95OtIdmz = instanceOf homelab.isa95Factory.otIdmz
       }
     }
 
     dell = host 'dell' {
       technology 'Pop!_OS 24.04 • Wi-Fi 192.168.0.144 (wlp2s0) • Switch 10.10.0.13 (enp0s31f6)'
       icon tech:linux-tux
-      summary 'HA K3s control-plane/etcd node; hosts Argo CD, Vault, LiteLLM, telemetry-kafka, Loki & Tempo.'
+      summary 'HA K3s control-plane/etcd node; hosts Argo CD, Vault, LiteLLM, telemetry-kafka, Loki, Tempo & ISA-95 MES/ERP.'
       description '''
         - **Network**: Wi-Fi `192.168.0.144` (`wlp2s0`), Switch `10.10.0.13` (`enp0s31f6`)
         - **OS & K3s**: Pop!_OS 24.04 LTS, key-only SSH, `ansible-ops` (`from="192.168.0.11"`, Vault-backed revocable `sudo` + `sudoreplay`, no `NOPASSWD`), `open-iscsi`, quiet-mode CPU turbo disabled, `/etc/rancher/k3s/registries.yaml` (`registry.lab.beavertech.xyz`)
@@ -135,6 +142,8 @@ deployment {
         telemetryKafka = instanceOf homelab.telemetry.telemetryKafka
         loki = instanceOf homelab.telemetry.loki
         tempo = instanceOf homelab.telemetry.tempo
+        isa95ItMes = instanceOf homelab.isa95Factory.itMes
+        isa95ItErp = instanceOf homelab.isa95Factory.itErp
       }
     }
 
@@ -154,10 +163,14 @@ deployment {
   lanWifi.macWorkstation -> lanWifi.metallbPool 'HTTPS *.lab.beavertech.xyz' {
     technology 'TLS 1.3'
   }
+  lanWifi.macWorkstation -> lanWifi.otVip 'OpenPLC v4 / Modbus / OPC UA (192.168.0.242)' {
+    technology 'HTTPS / Modbus TCP / OPC UA'
+  }
   lanWifi.k3sVip -> switchMesh.beelinkAmd.k3sAmd 'VRRP unicast'
   lanWifi.k3sVip -> switchMesh.beelinkIntel.k3sIntel 'VRRP unicast'
   lanWifi.k3sVip -> switchMesh.dell.k3sDell 'VRRP unicast'
   lanWifi.metallbPool -> switchMesh.beelinkIntel.k3sIntel.traefik 'L2 ARP 192.168.0.240'
+  lanWifi.otVip -> switchMesh.beelinkIntel.k3sIntel.isa95OtCell 'L2 ARP 192.168.0.242 (ot-engineering-vip)'
   switchMesh -> lanWifi.fizzRouter 'Default route & internet egress (Wi-Fi NICs)' {
     technology '192.168.0.1'
   }

@@ -4,12 +4,13 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
-BASE_DIR = Path("/Users/benjdaun/workspace/homelab_base")
-GITOPS_DIR = Path("/Users/benjdaun/workspace/homelab-gitops")
+BASE_DIR = Path(os.environ.get("HOMELAB_BASE_DIR", Path(__file__).resolve().parents[4]))
+GITOPS_DIR = Path(os.environ.get("HOMELAB_GITOPS_DIR", "/Users/benjdaun/workspace/homelab-gitops"))
 MODEL_JSON = BASE_DIR / "docs/architecture/exports/model.json"
 INVENTORY_INI = BASE_DIR / "ansible/inventory/prod-hosts.ini"
 APPS_DIR = GITOPS_DIR / "applications"
