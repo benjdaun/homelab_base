@@ -32,7 +32,7 @@ deployment {
     macWorkstation = host 'Command Center (Mac)' {
       technology 'macOS • 192.168.0.11:18081'
       icon tech:mac-os
-      summary 'Operator workstation (~/.kube/config, Ed25519 SSH, Ansible) and optional LLM inference upstream.'
+      summary 'Operator workstation (~/.kube/config, Ed25519 SSH, Vault-backed revocable ansible-ops) and optional LLM inference upstream.'
       workstation = instanceOf commandCenter
     }
   }
@@ -57,7 +57,7 @@ deployment {
         - **CPU / GPU**: AMD Ryzen 7 5800H / Radeon Vega 8 (`gfx90c`, `/dev/dri/renderD128`)
         - **GPU Memory Tuning**: Ansible `kernelstub` sets dynamic `ttm.pages_limit`/`ttm.page_pool_size` preserving an `18 GiB` OS floor (no deprecated `amdgpu.gttsize`; ready for optional BIOS UMA `16G -> 1G` flip)
         - **Network**: Wi-Fi `192.168.0.135` (`wlo1`), Switch `10.10.0.11` (`enp1s0`)
-        - **OS & K3s**: Pop!_OS 24.04 LTS, key-only SSH, `open-iscsi`, quiet-mode CPU turbo disabled, BIOS fan curve, `/etc/rancher/k3s/registries.yaml` (`registry.lab.beavertech.xyz`)
+        - **OS & K3s**: Pop!_OS 24.04 LTS, key-only SSH, `ansible-ops` (`from="192.168.0.11"`, Vault-backed revocable `sudo` + `sudoreplay`, no `NOPASSWD`), `open-iscsi`, quiet-mode CPU turbo disabled, BIOS fan curve, `/etc/rancher/k3s/registries.yaml` (`registry.lab.beavertech.xyz`)
         - **Workload Pinning**: Hosts `dri-render-device-plugin` (`count: 4`), `llama-swap + llama.cpp Vulkan` (`50Gi` `local-path` cache), and `amd-metrics`; Zot, LiteLLM, and LGTM stack are scheduled off `beelink-amd`
       '''
       metadata {
@@ -89,7 +89,7 @@ deployment {
       summary 'HA K3s control-plane/etcd node; hosts Traefik, Pocket ID, Zot, Prometheus & Grafana.'
       description '''
         - **Network**: Wi-Fi `192.168.0.129` (`wlp3s0`), Switch `10.10.0.12` (`enp1s0`)
-        - **OS & K3s**: Pop!_OS 24.04 LTS, key-only SSH, `open-iscsi`, quiet-mode CPU turbo disabled, `/etc/rancher/k3s/registries.yaml` (`registry.lab.beavertech.xyz`)
+        - **OS & K3s**: Pop!_OS 24.04 LTS, key-only SSH, `ansible-ops` (`from="192.168.0.11"`, Vault-backed revocable `sudo` + `sudoreplay`, no `NOPASSWD`), `open-iscsi`, quiet-mode CPU turbo disabled, `/etc/rancher/k3s/registries.yaml` (`registry.lab.beavertech.xyz`)
       '''
       metadata {
         wifi_ip '192.168.0.129 (wlp3s0)'
@@ -116,7 +116,7 @@ deployment {
       summary 'HA K3s control-plane/etcd node; hosts Argo CD, Vault, LiteLLM, telemetry-kafka, Loki & Tempo.'
       description '''
         - **Network**: Wi-Fi `192.168.0.144` (`wlp2s0`), Switch `10.10.0.13` (`enp0s31f6`)
-        - **OS & K3s**: Pop!_OS 24.04 LTS, key-only SSH, `open-iscsi`, quiet-mode CPU turbo disabled, `/etc/rancher/k3s/registries.yaml` (`registry.lab.beavertech.xyz`)
+        - **OS & K3s**: Pop!_OS 24.04 LTS, key-only SSH, `ansible-ops` (`from="192.168.0.11"`, Vault-backed revocable `sudo` + `sudoreplay`, no `NOPASSWD`), `open-iscsi`, quiet-mode CPU turbo disabled, `/etc/rancher/k3s/registries.yaml` (`registry.lab.beavertech.xyz`)
       '''
       metadata {
         wifi_ip '192.168.0.144 (wlp2s0)'

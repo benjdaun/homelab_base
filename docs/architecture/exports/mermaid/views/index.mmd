@@ -40,6 +40,8 @@ Kustomize manifests`" .-> Homelab.ClusterCore
   Homelab.Ingress -- "`Routes argocd.lab.beavertech.xyz`" --> Homelab.Gitops
   Homelab.Gitops -. "`Native OIDC login (admins group)`" .-> Homelab.Identity
   Homelab.Ingress -- "`Routes id/auth & ForwardAuth SSO`" --> Homelab.Identity
+  _gr1.CommandCenter -- "`Mints/revokes short-lived ansible-
+ops become tokens (kill switch)`" --> Homelab.Secrets
   Homelab.Ingress -- "`Routes Vault UI & signs PKI certs`" --> Homelab.Secrets
   Homelab.Secrets -. "`Syncs OIDC client Secret`" .-> Homelab.Gitops
   Homelab.Secrets -. "`Syncs cloudflare-api-token Secret`" .-> Homelab.Ingress
@@ -92,10 +94,10 @@ bundle during rotation`" .-> Homelab.Ingress
   class Homelab.AgentOps security_violet
   classDef gpu_emerald fill:#059669,stroke:#007046,color:#ffffff
   class Homelab.KafkaLab,Homelab.AiPlatform gpu_emerald
-  linkStyle 0,1,6,15,20,28 stroke:#64748b,stroke-dasharray:8 4
-  linkStyle 2,5,7,8,9,11,12,16,17,18,22,25,32 stroke:#3b82f6
+  linkStyle 0,1,6,16,21,29 stroke:#64748b,stroke-dasharray:8 4
+  linkStyle 2,5,7,8,9,11,12,13,17,18,19,23,26,33 stroke:#3b82f6
   linkStyle 3 stroke:#0ea5e9,stroke-dasharray:8 4
-  linkStyle 4,13,14,21,23,26,30,31,33,34,35 stroke:#6366f1
-  linkStyle 10,24 stroke:#b45309,stroke-dasharray:8 4
-  linkStyle 19,27,29 stroke:#64748b
-  linkStyle 36 stroke:#0a6f66
+  linkStyle 4,14,15,22,24,27,31,32,34,35,36 stroke:#6366f1
+  linkStyle 10,25 stroke:#b45309,stroke-dasharray:8 4
+  linkStyle 20,28,30 stroke:#64748b
+  linkStyle 37 stroke:#0a6f66

@@ -262,10 +262,10 @@ digraph {
   "macworkstation" [
     likec4_id = "lanWifi.macWorkstation";
     likec4_level = 1;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Command<BR/>Center (Mac)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">macOS • 192.168.0.11:18081</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Operator workstation<BR/>(~/.kube/config, Ed25519<BR/>SSH, Ansible) and optional<BR/>LLM inference upstream.</FONT></TD></TR></TABLE>>;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Command<BR/>Center (Mac)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">macOS • 192.168.0.11:18081</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Operator workstation<BR/>(~/.kube/config, Ed25519<BR/>SSH, Vault-backed revocable<BR/>ansible-ops) and optional LLM<BR/>inference upstream.</FONT></TD></TR></TABLE>>;
     margin = "0.112,0.306";
     width = 4.445;
-    height = 2.875;
+    height = 3.112;
     fixedsize = true;
     fillcolor = "#2563EB";
     fontcolor = "#f1ffff";
