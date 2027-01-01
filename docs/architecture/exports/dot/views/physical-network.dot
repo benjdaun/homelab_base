@@ -122,7 +122,7 @@ digraph {
   "grafana" [
     likec4_id = "switchMesh.beelinkIntel.k3sIntel.grafana";
     likec4_level = 3;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Grafana</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">https://grafana.lab.beavertech.xyz •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Unified cross-linked<BR/>Prom/Loki/Tempo portal plus<BR/>4 migrated GPU/inference<BR/>dashboards.</FONT></TD></TR></TABLE>>;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Grafana</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">https://grafana.lab.beavertech.xyz •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Unified Prom/Loki/Tempo +<BR/>TimescaleDB (it-mes) portal<BR/>with 4 GPU/reliability + ISA-95<BR/>OEE dashboards.</FONT></TD></TR></TABLE>>;
     margin = "0.112,0.306";
     width = 4.445;
     height = 2.514;
@@ -130,6 +130,18 @@ digraph {
     fillcolor = "#2563EB";
     fontcolor = "#f1ffff";
     color = "#0042c2";
+  ];
+  "isa95otidmz" [
+    likec4_id = "switchMesh.beelinkIntel.k3sIntel.isa95OtIdmz";
+    likec4_level = 3;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">OT iDMZ (L3.5<BR/>Conduit • ot-idmz)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#c7d2fe">Toxiproxy :18883/:8474 • mTLS</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#c7d2fe">Sole permitted L3.5 conduit<BR/>between ot-cell and it-mes<BR/>with mTLS Sparkplug B and<BR/>chaos fault injection.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#6366f1";
+    fontcolor = "#eef2ff";
+    color = "#4f46e5";
   ];
   "flannel_1" [
     likec4_id = "switchMesh.beelinkIntel.k3sIntel.flannel";
@@ -146,7 +158,7 @@ digraph {
   "argocd" [
     likec4_id = "switchMesh.dell.k3sDell.argocd";
     likec4_level = 3;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Argo CD</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">https://argocd.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Root app homelab watches<BR/>homelab-gitops/applications/<BR/>(34/34 Synced + Healthy);<BR/>native OIDC via Pocket ID.</FONT></TD></TR></TABLE>>;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Argo CD</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">https://argocd.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Root app homelab watches<BR/>homelab-gitops/applications/<BR/>(39 apps incl. 5 ISA-95 apps);<BR/>native OIDC via Pocket ID.</FONT></TD></TR></TABLE>>;
     margin = "0.112,0.306";
     width = 4.445;
     height = 2.514;
@@ -220,6 +232,30 @@ digraph {
     color = "#006f64";
     penwidth = 2;
     shape = "cylinder";
+  ];
+  "isa95itmes" [
+    likec4_id = "switchMesh.dell.k3sDell.isa95ItMes";
+    likec4_level = 3;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">IT MES &amp; Historian<BR/>(L3 • it-mes)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#c7d2fe">Go Historian Ingestor •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#c7d2fe">Idempotent Sparkplug<BR/>historian, TimescaleDB OEE<BR/>continuous aggregates,<BR/>Garage S3 backups, and<BR/>MES&lt;-&gt;ERP workflows.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.723;
+    fixedsize = true;
+    fillcolor = "#6366f1";
+    fontcolor = "#eef2ff";
+    color = "#4f46e5";
+  ];
+  "isa95iterp" [
+    likec4_id = "switchMesh.dell.k3sDell.isa95ItErp";
+    likec4_level = 3;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">IT ERP (L4 • it-erp)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#c7d2fe">Odoo 18 Community (mrp) •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#c7d2fe">Level 4 manufacturing ERP<BR/>(work orders &amp; BOMs) backed<BR/>by HA Crunchy Postgres with<BR/>Garage S3 pgBackRest.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#6366f1";
+    fontcolor = "#eef2ff";
+    color = "#4f46e5";
   ];
   "vault" [
     likec4_id = "switchMesh.dell.k3sDell.vault";
@@ -295,6 +331,18 @@ digraph {
     fontcolor = "#FFE0C2";
     color = "#7E451D";
   ];
+  "otvip" [
+    likec4_id = "lanWifi.otVip";
+    likec4_level = 1;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">MetalLB OT<BR/>Engineering VIP</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f9b27c">192.168.0.242 • OpenPLC :8081–</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f9b27c">Dedicated shared MetalLB VIP<BR/>exposing ot-cell PLCs, plant-<BR/>sim, and OPC UA directly to<BR/>macOS.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#A35829";
+    fontcolor = "#FFE0C2";
+    color = "#7E451D";
+  ];
   "storage_1" [
     likec4_id = "switchMesh.beelinkAmd.k3sAmd.storage";
     likec4_level = 3;
@@ -356,6 +404,18 @@ digraph {
     fillcolor = "#0284c7";
     fontcolor = "#f0f9ff";
     color = "#0369a1";
+  ];
+  "isa95otcell" [
+    likec4_id = "switchMesh.beelinkIntel.k3sIntel.isa95OtCell";
+    likec4_level = 3;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">OT Cell (L0–<BR/>L2 • ot-cell)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#c7d2fe">plant-sim • 3× OpenPLC v4 • OPC</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#c7d2fe">Air-gapped shop-floor control<BR/>cell (zero internet egress, zero<BR/>IT runtime dependency).</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#6366f1";
+    fontcolor = "#eef2ff";
+    color = "#4f46e5";
   ];
   "storage_2" [
     likec4_id = "switchMesh.beelinkIntel.k3sIntel.storage";
@@ -483,8 +543,10 @@ digraph {
         "prometheus";
         "pocketid";
         "grafana";
+        "isa95otidmz";
         "flannel_1";
         "traefik";
+        "isa95otcell";
         "storage_2";
         "garage_2";
       }
@@ -513,6 +575,8 @@ digraph {
         "telemetrykafka";
         "loki";
         "tempo";
+        "isa95itmes";
+        "isa95iterp";
         "vault";
         "litellm";
         "garage";
@@ -532,6 +596,7 @@ digraph {
     "macworkstation";
     "k3svip";
     "metallbpool";
+    "otvip";
     "fizzrouter";
   }
   subgraph {
@@ -572,6 +637,13 @@ digraph {
     label = <<TABLE FIXEDSIZE="TRUE" WIDTH="185" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">HTTPS *.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ TLS 1.3 ]</FONT></TD></TR></TABLE>>;
     arrowhead = "normal";
   ];
+  "macworkstation" -> "otvip" [
+    likec4_id = "1cu2vlo";
+    style = "dashed";
+    weight = 5;
+    label = <<TABLE FIXEDSIZE="TRUE" WIDTH="177" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">OpenPLC v4 / Modbus /<BR/>OPC UA (192.168.0.242)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTPS / Modbus TCP / OPC UA ]</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
   "storage_1" -> "garage_1" [
     likec4_id = "1472sgi";
     style = "solid";
@@ -608,6 +680,12 @@ digraph {
     likec4_id = "1afdgar";
     style = "dashed";
     label = <<TABLE FIXEDSIZE="TRUE" WIDTH="156" HEIGHT="25" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">L2 ARP 192.168.0.240</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "otvip" -> "isa95otcell" [
+    likec4_id = "vd5p4o";
+    style = "dashed";
+    label = <<TABLE FIXEDSIZE="TRUE" WIDTH="156" HEIGHT="42" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">L2 ARP 192.168.0.242<BR/>(ot-engineering-vip)</FONT></TD></TR></TABLE>>;
     arrowhead = "normal";
   ];
   "storage_2" -> "garage_2" [

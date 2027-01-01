@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Homelab Guided Tour — lab.beavertech.xyz</title>
+  <meta name="description" content="Hands-on operator guide and service directory for the 3-node HA K3s Homelab Platform and Phase B ISA-95 Industrial Automation Lab." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="mobile-menu-btn" class="btn btn-icon mobile-menu-btn" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <a class="brand" href="#directory">
+        <span class="brand-mark" aria-hidden="true">HL</span>
+        <span>
+          Homelab Guided Tour
+          <span class="brand-sub">lab.beavertech.xyz • 3-Node HA K3s + ISA-95 Lab</span>
+        </span>
+      </a>
+    </div>
+
+    <div class="topbar-search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input id="tour-search" type="search" placeholder="Filter services, ports, VIPs, or commands..." autocomplete="off" aria-label="Search guided tour" />
+      <span id="search-kbd" class="search-kbd">/</span>
+      <button id="search-clear" class="search-clear" type="button" aria-label="Clear search">Clear</button>
+    </div>
+
+    <div class="topbar-actions">
+      <a class="btn btn-primary" href="/" title="Open interactive LikeC4 Architecture Diagrams">
+        <span aria-hidden="true">◈</span>
+        <span>LikeC4 Diagrams</span>
+      </a>
+      <button id="theme-toggle" class="btn btn-icon" type="button" aria-label="Switch theme">☀</button>
+    </div>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-label">Guided Tour Sections</div>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#directory"><span class="toc-num">01</span>Service Directory &amp; VIPs</a></li>
+        <li><a class="toc-link" href="#hardware"><span class="toc-num">02</span>Hardware &amp; Dual-Network</a></li>
+        <li><a class="toc-link" href="#gitops-security"><span class="toc-num">03</span>GitOps, SSO, Vault &amp; sudo</a></li>
+        <li><a class="toc-link" href="#storage-backups"><span class="toc-num">04</span>Storage, Zot &amp; Backups</a></li>
+        <li><a class="toc-link" href="#observability"><span class="toc-num">05</span>Observability &amp; OTel-Kafka</a></li>
+        <li><a class="toc-link" href="#ai-platform"><span class="toc-num">06</span>Local AI, Vulkan SLMs &amp; RAG</a></li>
+        <li><a class="toc-link" href="#agent-ops"><span class="toc-num">07</span>Agentic Ops &amp; Guardrails</a></li>
+        <li><a class="toc-link" href="#isa95-lab"><span class="toc-num">08</span>ISA-95 Factory Walkthrough</a></li>
+      </ul>
+
+      <div class="sidebar-label">Companion Portal</div>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="/"><span class="toc-num">↗</span>Interactive LikeC4 Diagrams (/)</a></li>
+        <li><a class="toc-link" href="/#/view/isa95-purdue-architecture/"><span class="toc-num">09</span>ISA-95 Purdue View</a></li>
+        <li><a class="toc-link" href="/#/view/isa95-store-forward-flow/"><span class="toc-num">9b</span>S&amp;F Chaos Sequence</a></li>
+      </ul>
+
+      <div class="sidebar-box">
+        <strong>Cluster Virtual IPs</strong>
+        Outside Fizz DHCP pool <code>.10–.200</code>
+        <ul class="sidebar-vips">
+          <li><span>K3s API</span><code>192.168.0.239:6443</code></li>
+          <li><span>Traefik</span><code>192.168.0.240</code></li>
+          <li><span>OT Eng.</span><code>192.168.0.242</code></li>
+          <li><span>MetalLB</span><code>.240 – .250</code></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div id="search-status" class="search-status" role="status" aria-live="polite">
+        <span id="search-status-text"></span>
+        <button id="search-reset-btn" class="btn" type="button">Reset Filter</button>
+      </div>
+
+      <section class="hero">
+        <div class="hero-eyebrow">3-Node HA K3s v1.37.4+k3s1 • 39 Argo CD Apps • 100% LAN Offline-Ready</div>
+        <h1>Homelab Private Platform &amp; ISA-95 Guided Tour</h1>
+        <p>
+          Your hands-on operator handbook for navigating every service on <code>*.lab.beavertech.xyz</code>,
+          running autonomous Ansible sprints safely, querying local Vulkan SLMs on <code>beelink-amd</code>,
+          and exercising the Phase B Purdue-segmented <strong>ISA-95 Industrial Automation Lab</strong>.
+          Jump to <a href="/"><code>https://docs.lab.beavertech.xyz/</code></a> anytime for interactive LikeC4 C4 &amp; sequence diagrams.
+        </p>
+        <div class="hero-metrics">
+          <div class="metric-chip"><div class="k">Compute Nodes</div><div class="v">3× Pop!_OS 24.04</div></div>
+          <div class="metric-chip"><div class="k">GitOps State</div><div class="v">39 Argo CD Apps</div></div>
+          <div class="metric-chip"><div class="k">Local Vulkan Pool</div><div class="v">~45 GiB (Vega 8)</div></div>
+          <div class="metric-chip"><div class="k">Object Storage</div><div class="v">Garage RF=3 (9 Buckets)</div></div>
+          <div class="metric-chip"><div class="k">ISA-95 Purdue</div><div class="v">L0–L4 + Compose</div></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 1: Welcome & Service Directory                            -->
+      <!-- ================================================================= -->
+      <section id="directory" class="tour-section" data-keywords="urls endpoints ingress sso vip metallb keepalived argocd vault pocket-id longhorn zot registry grafana litellm ai fuxa scada nodered odoo docs tour s3">
+        <div class="section-header">
+          <h2><span class="section-num">01</span> Welcome &amp; Service Directory</h2>
+          <a class="btn" href="/#/view/ingress-sso-flow/">View Ingress &amp; SSO Sequence ↗</a>
+        </div>
+        <p class="section-lead">
+          Every internal UI resolves via Cloudflare DNS <code>*.lab.beavertech.xyz → 192.168.0.240</code> (MetalLB L2 Traefik VIP)
+          with Let's Encrypt DNS-01 TLS certificates (zero open internet ports). Filter by domain or click any card to launch.
+        </p>
+
+        <div class="filter-pills" role="group" aria-label="Filter service directory by category">
+          <button class="pill active" type="button" data-filter="all">All Services (13)</button>
+          <button class="pill" type="button" data-filter="platform">Core Platform</button>
+          <button class="pill" type="button" data-filter="storage">Storage &amp; Registry</button>
+          <button class="pill" type="button" data-filter="observability">Observability &amp; AI</button>
+          <button class="pill" type="button" data-filter="isa95">ISA-95 Factory</button>
+          <button class="pill" type="button" data-filter="docs">Docs</button>
+        </div>
+
+        <div class="card-grid" id="service-directory">
+          <a class="service-card" href="https://argocd.lab.beavertech.xyz" target="_blank" rel="noopener noreferrer" data-category="platform" data-keywords="gitops homelab apps">
+            <div class="service-card-top"><h3>Argo CD</h3><span class="badge badge-green">Native OIDC</span></div>
+            <div class="service-url">argocd.lab.beavertech.xyz</div>
+            <p class="service-desc">App-of-Apps GitOps control plane reconciling 39 applications from <code>homelab-gitops</code>. Local admin disabled.</p>
+            <div class="service-meta"><span class="badge badge-blue">argocd</span><span class="badge badge-violet">admins group</span></div>
+          </a>
+
+          <a class="service-card" href="https://vault.lab.beavertech.xyz" target="_blank" rel="noopener noreferrer" data-category="platform" data-keywords="secrets pki kv ansible-ops kill switch">
+            <div class="service-card-top"><h3>HashiCorp Vault</h3><span class="badge badge-green">Native OIDC</span></div>
+            <div class="service-url">vault.lab.beavertech.xyz</div>
+            <p class="service-desc">Vault 2.2.3 KV v2 (<code>secret/homelab/*</code>), <code>ansible-ops</code> sudo kill switch, K8s Auth, and Kafka PKI mounts.</p>
+            <div class="service-meta"><span class="badge badge-blue">vault</span><span class="badge badge-violet">storage "file"</span></div>
+          </a>
+
+          <a class="service-card" href="https://id.lab.beavertech.xyz" target="_blank" rel="noopener noreferrer" data-category="platform" data-keywords="pocket id passkeys sso idp oidc">
+            <div class="service-card-top"><h3>Pocket ID v3</h3><span class="badge badge-green">Passkey IdP</span></div>
+            <div class="service-url">id.lab.beavertech.xyz</div>
+            <p class="service-desc">Central OIDC Identity Provider (passkeys + PKCE, <code>admins</code> group) backed by 2-replica HA Crunchy Postgres.</p>
+            <div class="service-meta"><span class="badge badge-blue">pocket-id</span><span class="badge badge-violet">PG 16 HA</span></div>
+          </a>
+
+          <a class="service-card" href="https://longhorn.lab.beavertech.xyz" target="_blank" rel="noopener noreferrer" data-category="storage" data-keywords="volumes block storage pvc backups">
+            <div class="service-card-top"><h3>Longhorn UI</h3><span class="badge badge-amber">ForwardAuth SSO</span></div>
+            <div class="service-url">longhorn.lab.beavertech.xyz</div>
+            <p class="service-desc">2-replica distributed block storage (<code>longhorn</code> &amp; <code>longhorn-local-best-effort</code>) + Garage S3 BackupTarget.</p>
+            <div class="service-meta"><span class="badge badge-blue">longhorn-system</span><span class="badge badge-green">v1.7.1</span></div>
+          </a>
+
+          <a class="service-card" href="https://registry.lab.beavertech.xyz" target="_blank" rel="noopener noreferrer" data-category="storage" data-keywords="zot oci docker container images">
+            <div class="service-card-top"><h3>Zot OCI Registry</h3><span class="badge badge-violet">htpasswd</span></div>
+            <div class="service-url">registry.lab.beavertech.xyz</div>
+            <p class="service-desc">CNCF OCI registry backed by Garage <code>s3://oci-registry</code>; no ForwardAuth on <code>/v2/</code> so K3s containerd pulls cleanly.</p>
+            <div class="service-meta"><span class="badge badge-blue">zot</span><span class="badge badge-green">registries.yaml</span></div>
+          </a>
+
+          <a class="service-card" href="https://s3.lab.beavertech.xyz" target="_blank" rel="noopener noreferrer" data-category="storage" data-keywords="garage s3 object storage buckets">
+            <div class="service-card-top"><h3>Garage S3 API</h3><span class="badge badge-violet">AWS SigV4</span></div>
+            <div class="service-url">s3.lab.beavertech.xyz</div>
+            <p class="service-desc">3-node RF=3 S3 object store (<code>region: garage</code>) hosting 9 platform/backup buckets + static web docs on <code>:3902</code>.</p>
+            <div class="service-meta"><span class="badge badge-blue">garage</span><span class="badge badge-green">v2.6.0 RF=3</span></div>
+          </a>
+
+          <a class="service-card" href="https://grafana.lab.beavertech.xyz" target="_blank" rel="noopener noreferrer" data-category="observability" data-keywords="prometheus loki tempo oee dashboards metrics traces logs">
+            <div class="service-card-top"><h3>Grafana</h3><span class="badge badge-green">Native OIDC</span></div>
+            <div class="service-url">grafana.lab.beavertech.xyz</div>
+            <p class="service-desc">Cross-linked Prometheus, Loki, Tempo &amp; <code>it-mes</code> TimescaleDB OEE dashboards (4 GPU/reliability + ISA-95 OEE).</p>
+            <div class="service-meta"><span class="badge badge-blue">observability</span><span class="badge badge-green">5 dashboards</span></div>
+          </a>
+
+          <a class="service-card" href="https://ai.lab.beavertech.xyz" target="_blank" rel="noopener noreferrer" data-category="observability" data-keywords="litellm llm slm vulkan qwen3 gemma embeddings openai">
+            <div class="service-card-top"><h3>LiteLLM AI Gateway</h3><span class="badge badge-violet">Bearer Key</span></div>
+            <div class="service-url">ai.lab.beavertech.xyz</div>
+            <p class="service-desc">OpenAI-compatible proxy routing Mac Primary &amp; <code>beelink-amd</code> Vulkan SLMs with OTel <code>gen_ai.*</code> traces + pgvector.</p>
+            <div class="service-meta"><span class="badge badge-blue">ai-platform</span><span class="badge badge-green">OpenAI API</span></div>
+          </a>
+
+          <a class="service-card" href="https://scada.lab.beavertech.xyz" target="_blank" rel="noopener noreferrer" data-category="isa95" data-keywords="fuxa hmi opcua ot-cell l2">
+            <div class="service-card-top"><h3>FUXA SCADA / HMI</h3><span class="badge badge-amber">ForwardAuth SSO</span></div>
+            <div class="service-url">scada.lab.beavertech.xyz</div>
+            <p class="service-desc">Always-on MIT Level 2 SCADA pre-seeded with Line 1 CNC/Assembly/Quality SVG HMI over OPC UA. 100% air-gapped.</p>
+            <div class="service-meta"><span class="badge badge-green">ot-cell • L2</span><span class="badge badge-blue">MIT FOSS</span></div>
+          </a>
+
+          <a class="service-card" href="https://nodered.lab.beavertech.xyz" target="_blank" rel="noopener noreferrer" data-category="isa95" data-keywords="mes sparkplug dcmd ddata odoo workflow it-mes l3">
+            <div class="service-card-top"><h3>Node-RED MES</h3><span class="badge badge-amber">ForwardAuth SSO</span></div>
+            <div class="service-url">nodered.lab.beavertech.xyz</div>
+            <p class="service-desc">Level 3 MES orchestrator bridging mTLS Sparkplug B (<code>DDATA</code>/<code>DCMD</code>) with Odoo 18 MRP JSON-RPC orders.</p>
+            <div class="service-meta"><span class="badge badge-violet">it-mes • L3</span><span class="badge badge-blue">v4.0.9</span></div>
+          </a>
+
+          <a class="service-card" href="https://odoo.lab.beavertech.xyz" target="_blank" rel="noopener noreferrer" data-category="isa95" data-keywords="erp mrp manufacturing orders jsonrpc it-erp l4">
+            <div class="service-card-top"><h3>Odoo 18 Community (MRP)</h3><span class="badge badge-violet">Native Auth</span></div>
+            <div class="service-url">odoo.lab.beavertech.xyz</div>
+            <p class="service-desc">Level 4 Manufacturing ERP (<code>base,mrp</code>) on HA Crunchy <code>odoo-pg</code>. Native auth preserves Node-RED JSON-RPC.</p>
+            <div class="service-meta"><span class="badge badge-blue">it-erp • L4</span><span class="badge badge-green">odoo:18.0</span></div>
+          </a>
+
+          <a class="service-card" href="/" data-category="docs" data-keywords="likec4 c4 diagrams architecture portal">
+            <div class="service-card-top"><h3>LikeC4 Architecture</h3><span class="badge badge-amber">ForwardAuth SSO</span></div>
+            <div class="service-url">docs.lab.beavertech.xyz/</div>
+            <p class="service-desc">Interactive 12-view C4 architecture &amp; sequence diagram portal hosted directly from Garage S3 bucket <code>docs</code>.</p>
+            <div class="service-meta"><span class="badge badge-blue">garage :3902</span><span class="badge badge-green">12 views</span></div>
+          </a>
+
+          <a class="service-card" href="/tour/" data-category="docs" data-keywords="guided tour handbook runbooks walkthrough">
+            <div class="service-card-top"><h3>Homelab Guided Tour</h3><span class="badge badge-amber">ForwardAuth SSO</span></div>
+            <div class="service-url">docs.lab.beavertech.xyz/tour/</div>
+            <p class="service-desc">This standalone offline-ready operator guide, command library, and hands-on ISA-95 walkthrough (<code>s3://docs/tour/</code>).</p>
+            <div class="service-meta"><span class="badge badge-blue">docs/tour/</span><span class="badge badge-green">Zero CDN</span></div>
+          </a>
+        </div>
+
+        <p id="directory-empty" style="display:none;color:var(--text-muted);">No service cards match the current filter.</p>
+
+        <h3>Cluster Virtual IPs &amp; Auth Model Summary</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>VIP / Address</th><th>Provider</th><th>Scope &amp; Ports</th><th>Auth / Security</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>192.168.0.239:6443</code></td>
+                <td>Keepalived Unicast VRRP</td>
+                <td>HA K3s API Server VIP across all 3 control-plane nodes (<code>~/.kube/config</code>)</td>
+                <td>TLS client cert / K8s RBAC</td>
+              </tr>
+              <tr>
+                <td><code>192.168.0.240</code></td>
+                <td>MetalLB L2 (pinned)</td>
+                <td>Traefik Ingress (<code>:80 → :443</code>) for all <code>*.lab.beavertech.xyz</code> hostnames</td>
+                <td>Let's Encrypt DNS-01 + Native OIDC / <code>oauth2-proxy</code></td>
+              </tr>
+              <tr>
+                <td><code>192.168.0.242</code></td>
+                <td>MetalLB L2 (<code>ot-engineering-vip</code>)</td>
+                <td>Direct LAN access to <code>ot-cell</code>: OpenPLC <code>:8081–8083</code>/<code>:15020–15022</code>, Modbus <code>:5020–5022</code>, Fault API <code>:8080</code>, OPC UA <code>:4840</code></td>
+                <td>LAN-scoped <code>NetworkPolicy</code> + <code>isa95-ot-ca</code> X.509</td>
+              </tr>
+              <tr>
+                <td><code>https://auth.lab.beavertech.xyz</code></td>
+                <td><code>oauth2-proxy</code></td>
+                <td>Shared OIDC ForwardAuth callback (<code>.lab.beavertech.xyz</code> cookie, <code>allowed-group: admins</code>)</td>
+                <td>Pocket ID v3 PKCE</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 2: Hardware, Dual-Network & Node Architecture             -->
+      <!-- ================================================================= -->
+      <section id="hardware" class="tour-section" data-keywords="beelink-amd beelink-intel dell popos wifi switch 10.10.0.0 192.168.0.0 never-default ttm gtt vega8 keepalived metallb">
+        <div class="section-header">
+          <h2><span class="section-num">02</span> Hardware, Dual-Network &amp; Node Architecture</h2>
+          <a class="btn" href="/#/view/physical-network/">View Physical Topology ↗</a>
+        </div>
+        <p class="section-lead">
+          All three Pop!_OS 24.04 LTS nodes run embedded-etcd K3s <code>v1.37.4+k3s1</code> (<code>containerd 2.3.8</code>)
+          across a strict <strong>dual-network split</strong> codified in <code>homelab_base/ansible/</code>.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Node</th><th>Hardware &amp; Memory</th><th>Wi-Fi LAN (<code>192.168.0.0/24</code>)</th><th>Switch Mesh (<code>10.10.0.0/24</code>)</th><th>Primary Workload Placement</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong><code>beelink-amd</code></strong></td>
+                <td>AMD Ryzen 7 5800H (16 vCPU) • 64 GiB DDR4 • Radeon Vega 8 (<code>gfx90c</code>, 1G BIOS UMA + dynamic 44G GTT, 18 GiB OS floor) • BIOS fan curve</td>
+                <td><code>192.168.0.135</code> (<code>wlo1</code>)</td>
+                <td><code>10.10.0.11</code> (<code>enp1s0</code>)</td>
+                <td>K3s CP+etcd, Longhorn, Garage, <code>dri-render-device-plugin</code> (<code>count: 4</code>), <code>llama-swap</code> + Vulkan SLMs, <code>amd-metrics</code></td>
+              </tr>
+              <tr>
+                <td><strong><code>beelink-intel</code></strong></td>
+                <td>8 vCPU • ~32 GiB RAM • ~493 GB SSD • Quiet mode (turbo disabled)</td>
+                <td><code>192.168.0.129</code> (<code>wlp3s0</code>)</td>
+                <td><code>10.10.0.12</code> (<code>enp1s0</code>)</td>
+                <td>K3s CP+etcd, Longhorn, Garage, Traefik (<code>.240</code>), Pocket ID, Zot, Prometheus, Grafana, ISA-95 OT/MES</td>
+              </tr>
+              <tr>
+                <td><strong><code>dell</code></strong></td>
+                <td>4 vCPU • ~32 GiB RAM • ~241 GB SSD • Quiet mode (turbo disabled)</td>
+                <td><code>192.168.0.144</code> (<code>wlp2s0</code>)</td>
+                <td><code>10.10.0.13</code> (<code>enp0s31f6</code>)</td>
+                <td>K3s CP+etcd, Longhorn, Garage, Argo CD, Vault, LiteLLM, <code>telemetry-kafka</code>, Loki, Tempo, ISA-95 MES/ERP</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="two-col">
+          <div class="info-card">
+            <h3>Wi-Fi LAN (<code>192.168.0.0/24</code>)</h3>
+            <ul>
+              <li>Carries the <strong>default route</strong> via Fizz router (<code>192.168.0.1</code>) and internet egress.</li>
+              <li>Static DHCP MAC reservations (pool <code>.10–.200</code>) keep node IPs deterministic.</li>
+              <li>Hosts Keepalived VRRP (<code>.239</code>) and MetalLB L2 ARP pool (<code>.240–.250</code>).</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h3>Ethernet Switch Fabric (<code>10.10.0.0/24</code>)</h3>
+            <ul>
+              <li>Managed by NetworkManager profile <code>homelab-switch</code> with <strong><code>ipv4.never-default yes</code></strong> so wired links never hijack the default route.</li>
+              <li>Carries east-west embedded etcd Raft, Flannel VXLAN (<code>10.42.0.0/16</code>), Services (<code>10.43.0.0/16</code>), Longhorn block replication, and Garage S3 RPC (<code>:3901</code>).</li>
+              <li><code>/etc/hosts</code> <code>.switch</code> mesh entries keep inter-node traffic on copper.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout callout-info">
+          <div class="callout-title">Dynamic TTM GTT Memory Safety on <code>beelink-amd</code></div>
+          Ansible <code>node-base</code> computes <code>ttm.pages_limit</code> and <code>ttm.page_pool_size</code> dynamically from
+          <code>ansible_memtotal_mb</code> (never deprecated <code>amdgpu.gttsize</code>) to reserve an <strong>18 GiB OS floor</strong>:
+          after flipping BIOS UMA <code>16 GiB → 1 GiB</code>, Linux sees ~62 GiB RAM and allocates a single <strong>44 GiB GTT</strong>
+          heap (~45 GiB total Vulkan pool) while keeping K3s/etcd OOM-safe. All non-AI workloads (Zot, LGTM, LiteLLM, ISA-95) schedule
+          strictly off <code>beelink-amd</code>.
+        </div>
+
+        <div class="code-block">
+          <div class="code-header"><span>Inspect cluster nodes, VIPs &amp; dual-network health</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>kubectl get nodes -o wide
+kubectl -n metallb-system get ipaddresspools,l2advertisements
+kubectl get svc -A --field-selector spec.type=LoadBalancer</code></pre>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 3: GitOps, Identity, Vault & ansible-ops                  -->
+      <!-- ================================================================= -->
+      <section id="gitops-security" class="tour-section" data-keywords="argocd pocket-id oauth2-proxy vault externalsecret ansible-ops sudo sudoreplay kill switch rotate">
+        <div class="section-header">
+          <h2><span class="section-num">03</span> GitOps, Identity, Vault &amp; <code>ansible-ops</code></h2>
+          <a class="btn" href="/#/view/platform-containers/">View Core Platform L2 ↗</a>
+        </div>
+        <p class="section-lead">
+          Zero unmanaged drift: cluster state reconciles from <code>benjdaun/homelab-gitops</code> via PR merges to <code>main</code>,
+          while host OS state is managed by <code>benjdaun/homelab_base</code> using revocable Vault-backed sudo.
+        </p>
+
+        <div class="two-col">
+          <div class="info-card">
+            <h3>Argo CD App-of-Apps &amp; SSO</h3>
+            <ul>
+              <li>Root app <code>homelab</code> watches <code>applications/</code> (38 child apps + root = <strong>39 apps</strong>) with <code>prune: true</code> and <code>selfHeal: true</code>.</li>
+              <li><strong>Pocket ID v3</strong> (<code>id.lab.beavertech.xyz</code>, Crunchy PG 16 HA) issues OIDC tokens with the <code>admins</code> group.</li>
+              <li>Argo CD (local <code>admin</code> disabled), Vault, and Grafana use <strong>native OIDC</strong>.</li>
+              <li>Unauthenticated UIs opt in via Traefik annotation <code>oauth2-proxy-auth-chain@kubernetescrd</code>.</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h3>Vault 2.2.3 &amp; External Secrets</h3>
+            <ul>
+              <li>Runs standalone TLS with <code>storage "file"</code> on <code>local-path</code> PVC <code>data-vault-0</code> (<code>2Gi</code>) + nightly S3 backup.</li>
+              <li><code>ClusterSecretStore/vault-backend</code> pulls <code>secret/homelab/*</code> into Kubernetes Secrets via ESO.</li>
+              <li>Autonomous operator auth uses <code>ServiceAccount/vault-operator</code> (<code>role: homelab-operator</code>) — no root token needed.</li>
+              <li>Zero secrets committed to git; <code>secret/ansible-ops/become</code> is strictly isolated from <code>secret/homelab/*</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>Autonomous Ansible Sudo (<code>ansible-ops</code> + Vault Kill Switch)</h3>
+        <p>
+          All three Pop!_OS nodes enforce password-authenticated <code>sudo</code> (<strong>zero <code>NOPASSWD</code></strong>) and
+          Ed25519 key-only SSH. For autonomous sprints without interactive <code>-K</code>, <code>scripts/ansible-ops-ctl.sh</code>
+          mints an orphan, non-renewable Vault sprint token (max TTL <code>8h</code>, policy <code>ansible-become-reader</code>) cached at
+          <code>~/.config/homelab/ansible-ops-token</code> (<code>0600</code>). Every node restricts <code>ansible-ops</code> SSH to
+          <code>from="192.168.0.11"</code> and logs full terminal output via <code>Defaults:ansible-ops log_output</code>.
+        </p>
+
+        <div class="code-block">
+          <div class="code-header"><span>Step-by-step ansible-ops sprint workflow (always --check --diff first!)</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code># 1. Enable a time-bounded autonomous sprint window (default 2h, hard cap 8h)
+./scripts/ansible-ops-ctl.sh enable --ttl 2h
+
+# 2. Check status, remaining TTL &amp; token accessor
+./scripts/ansible-ops-ctl.sh status
+
+# 3. Mandatory dry-run diff before applying host changes
+./ansible/run-ansible-ops.sh ansible/base.yml --check --diff
+
+# 4. Apply after reviewing the diff
+./ansible/run-ansible-ops.sh ansible/base.yml
+
+# 5. Revoke sprint token immediately in Vault (zero SSH calls, instant HTTP 403)
+./scripts/ansible-ops-ctl.sh disable</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header"><span>On-demand password rotation &amp; sudoreplay audit log inspection</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code># Rotate ansible-ops sudo password (updates all 3 nodes first, commits to Vault only if all 3 exit 0)
+./scripts/ansible-ops-ctl.sh enable --ttl 15m
+./scripts/ansible-ops-ctl.sh rotate
+./ansible/run-ansible-ops.sh ansible/base.yml --tags ansible-ops --check
+./scripts/ansible-ops-ctl.sh disable
+
+# On any node (beelink-amd / beelink-intel / dell): list &amp; replay audited sudo sessions
+sudo sudoreplay -l user ansible-ops
+sudo sudoreplay &lt;TSID&gt;</code></pre>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 4: Storage, Zot OCI Registry & Automated Backups          -->
+      <!-- ================================================================= -->
+      <section id="storage-backups" class="tour-section" data-keywords="longhorn local-best-effort garage s3 buckets zot registry registries.yaml backups pgbackrest vault-snapshots timescale-backups">
+        <div class="section-header">
+          <h2><span class="section-num">04</span> Storage, Zot OCI Registry &amp; Automated Backups</h2>
+          <a class="btn" href="/#/view/platform-containers/">View Storage Layer ↗</a>
+        </div>
+        <p class="section-lead">
+          Block storage runs on Longhorn over the <code>10.10.0.0/24</code> switch fabric, while object storage, OCI images,
+          and all 4 automated backup pipelines target the independent 3-node RF=3 Garage S3 cluster on node-local SSDs.
+        </p>
+
+        <div class="two-col">
+          <div class="info-card">
+            <h3>Longhorn Block Storage Tiers (<code>v1.7.1</code>)</h3>
+            <ul>
+              <li><strong><code>longhorn</code></strong>: Default 2-replica distributed block StorageClass (used by Crunchy Postgres data/repo1 &amp; TimescaleDB <code>10Gi</code>).</li>
+              <li><strong><code>longhorn-local-best-effort</code></strong>: 2 replicas with <code>dataLocality: best-effort</code> — collocates one replica on the pod's node to cut east-west reads while retaining node-failure survivability (Prometheus <code>20Gi</code>, <code>telemetry-kafka</code> <code>10Gi</code>, Loki/Tempo WALs, EoN spool, FUXA, Node-RED, Odoo filestore).</li>
+              <li><strong><code>local-path</code></strong>: Node-local SSDs for Garage S3 (<code>50Gi</code> data + <code>2Gi</code> meta/node), Vault <code>data-vault-0</code> (<code>2Gi</code>), and <code>beelink-amd</code> GGUF cache (<code>50Gi</code>).</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h3>Zot OCI Registry (<code>registry.lab.beavertech.xyz</code>)</h3>
+            <ul>
+              <li>CNCF Zot in namespace <code>zot</code> (scheduled off <code>beelink-amd</code>) backed by Garage <code>s3://oci-registry</code> with periodic GC and Prometheus <code>/metrics</code>.</li>
+              <li>Non-anonymous <code>htpasswd</code> auth synced from Vault via ESO (no <code>oauth2-proxy</code> on <code>/v2/</code>).</li>
+              <li>Ansible manages <code>/etc/rancher/k3s/registries.yaml</code> across all 3 nodes using pull-only Vault credentials so K3s pulls <code>registry.lab.beavertech.xyz/isa95/*</code> seamlessly.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>Garage S3 Cluster (<code>v2.6.0</code>, RF=3) — All 9 Platform Buckets</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Bucket</th><th>Consumer</th><th>Purpose &amp; Retention</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>docs</code></td><td>Traefik → Garage Web (<code>:3902</code>)</td><td>LikeC4 SPA (<code>/</code>) and standalone Guided Tour (<code>/tour/</code>)</td></tr>
+              <tr><td><code>oci-registry</code></td><td>Zot OCI Registry</td><td>Container image layers &amp; manifests (<code>registry.lab.beavertech.xyz</code>)</td></tr>
+              <tr><td><code>loki-chunks</code></td><td>Loki Single-Binary</td><td>Compacted cluster &amp; app logs (auto-pruned at <strong>14d</strong>)</td></tr>
+              <tr><td><code>tempo-traces</code></td><td>Tempo Single-Binary</td><td>Compacted OTLP &amp; <code>gen_ai.*</code> traces (auto-pruned at <strong>7d</strong>)</td></tr>
+              <tr><td><code>longhorn-backups</code></td><td>Longhorn <code>BackupTarget</code></td><td>Incremental PVC backups (weekly retain 3)</td></tr>
+              <tr><td><code>pg-backups</code></td><td>Crunchy <code>pgBackRest</code> <code>repo2</code></td><td>HA Postgres WAL + backups for <code>pocket-id-pg</code>, <code>litellm-pg</code>, <code>odoo-pg</code></td></tr>
+              <tr><td><code>timescale-backups</code></td><td><code>CronJob/timescale-backup</code></td><td>Nightly compressed PG17 <code>pg_dump</code> + SHA-256 (<strong>14d</strong> retention)</td></tr>
+              <tr><td><code>vault-snapshots</code></td><td><code>CronJob/vault-file-backup</code></td><td>Nightly encrypted <code>/vault/data</code> archive + SHA-256 (<strong>14d</strong> retention)</td></tr>
+              <tr><td><code>ai-models</code></td><td><code>ai-platform</code></td><td>Optional GGUF model mirror for <code>model-sync-v1</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>All 4 Automated Garage S3 Backup Pipelines</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Pipeline</th><th>Mechanism &amp; Namespace</th><th>Schedule (UTC)</th><th>Destination &amp; Retention</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Longhorn PVCs</strong></td>
+                <td><code>RecurringJob</code> (<code>longhorn-system</code>)</td>
+                <td>Daily snapshot <code>02:00</code>; weekly backup Sun <code>04:00</code></td>
+                <td><code>s3://longhorn-backups/</code> (retain 3)</td>
+              </tr>
+              <tr>
+                <td><strong>2. Crunchy Postgres (3 clusters)</strong></td>
+                <td><code>pgBackRest</code> <code>repo2</code> over HTTPS <code>s3.lab.beavertech.xyz</code></td>
+                <td>Full Sun + diff Mon–Sat (<code>pocket-id-pg</code>, <code>litellm-pg</code>, <code>odoo-pg</code>)</td>
+                <td><code>s3://pg-backups/</code> (4 full / 6 diff)</td>
+              </tr>
+              <tr>
+                <td><strong>3. Vault <code>storage "file"</code></strong></td>
+                <td><code>CronJob/vault-file-backup</code> (<code>vault</code>, podAffinity to <code>vault-0</code>)</td>
+                <td>Nightly <code>02:15</code></td>
+                <td><code>s3://vault-snapshots/</code> (14d rolling + SHA-256)</td>
+              </tr>
+              <tr>
+                <td><strong>4. TimescaleDB Historian</strong></td>
+                <td><code>CronJob/timescale-backup</code> (<code>it-mes</code>, TLS <code>pg_dump</code>)</td>
+                <td>Nightly <code>02:30</code></td>
+                <td><code>s3://timescale-backups/</code> (14d rolling + SHA-256)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header"><span>Build &amp; push an image to Zot + inspect Garage buckets</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code># Login to Zot (push credentials from Vault secret/homelab/zot)
+docker login registry.lab.beavertech.xyz
+docker buildx build --platform linux/amd64 -t registry.lab.beavertech.xyz/apps/demo:v1 --push .
+
+# Inspect Garage cluster layout &amp; buckets
+kubectl -n garage exec garage-0 -- /garage status
+kubectl -n garage exec garage-0 -- /garage bucket list</code></pre>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 5: Observability & Telemetry Pipeline                     -->
+      <!-- ================================================================= -->
+      <section id="observability" class="tour-section" data-keywords="otel agent kafka telemetry-kafka ingestor loki tempo prometheus grafana alertmanager alert-triage-sink promql logql traceql">
+        <div class="section-header">
+          <h2><span class="section-num">05</span> Observability &amp; Telemetry Pipeline</h2>
+          <a class="btn" href="/#/view/observability-pipeline/">View Telemetry Pipeline ↗</a>
+        </div>
+        <p class="section-lead">
+          Self-managing LGTM plane (~15–30 GiB steady-state, zero manual pruning) combining a Kafka-buffered OTel push pipeline
+          with a direct Prometheus scrape bypass so critical infra metrics are never gated on Kafka.
+        </p>
+
+        <div class="flow-strip" aria-label="Telemetry pipeline data flow">
+          <span class="flow-node">OTel Agent (DaemonSet)</span>
+          <span class="flow-arrow">→ zstd OTLP →</span>
+          <span class="flow-node">telemetry-kafka (KRaft 24h/4GB)</span>
+          <span class="flow-arrow">→ consume →</span>
+          <span class="flow-node">OTel Ingestor</span>
+          <span class="flow-arrow">→ fan-out →</span>
+          <span class="flow-node">Loki (14d) • Tempo (7d) • Prom OTLP</span>
+        </div>
+
+        <div class="two-col">
+          <div class="info-card">
+            <h3>Bounded Retention (~15–30 GiB Total)</h3>
+            <ul>
+              <li><strong>Prometheus:</strong> <code>20Gi</code> <code>longhorn-local-best-effort</code>, dual cap <code>30d</code> or <code>15GB</code>. Directly scrapes K8s/etcd, Strimzi JMX &amp; <code>kafkaExporter</code>, OTel queues, Zot <code>/metrics</code>, <code>amd-metrics</code>, LiteLLM, and ISA-95 services.</li>
+              <li><strong><code>telemetry-kafka</code>:</strong> 1-node Strimzi KRaft broker (<code>10Gi</code> PVC, <code>24h</code>/<code>4GB</code> auto-prune) buffering <code>telemetry.{logs,traces,metrics}.otlp</code> (<code>zstd</code>).</li>
+              <li><strong>Loki &amp; Tempo:</strong> Single-binary with <code>2Gi</code> WAL PVCs + Garage S3 compaction (Loki <code>14d</code> / <code>4 MB/s</code> cap; Tempo <code>7d</code>).</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h3>Grafana Correlation &amp; 5 Dashboards</h3>
+            <ul>
+              <li>Native Pocket ID OIDC at <a href="https://grafana.lab.beavertech.xyz" target="_blank" rel="noopener noreferrer"><code>grafana.lab.beavertech.xyz</code></a>.</li>
+              <li>Cross-signal drill-downs: <strong>Prometheus exemplars ↔ Tempo traces ↔ Loki logs</strong> (<code>trace_id</code>) + read-only <strong>TimescaleDB (<code>it-mes</code>)</strong> datasource (<code>grafana_reader</code>, TLS).</li>
+              <li>Dashboards: <code>reliability-failover</code>, <code>user-experience</code>, <code>mac-gpu-engine</code>, <code>amd-gpu-engine</code>, and <code>isa95-factory-oee</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>Alertmanager &amp; <code>alert-triage-sink</code> Queries</h3>
+        <p>
+          Firing <code>PrometheusRule</code> alerts route to <code>alert-triage-sink.observability.svc.cluster.local:8080</code>
+          (which also probes Vault <code>/v1/sys/health</code> and exposes <code>homelab_vault_unsealed</code> on <code>/metrics</code>).
+        </p>
+
+        <div class="code-block">
+          <div class="code-header"><span>Query firing alerts from Alertmanager &amp; alert-triage-sink</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code># Inspect currently firing alerts in Alertmanager API v2
+kubectl -n observability exec deploy/alert-triage-sink -- \
+  python3 -c "import urllib.request; print(urllib.request.urlopen('http://kube-prometheus-stack-alertmanager.observability.svc.cluster.local:9093/api/v2/alerts?active=true').read().decode())"
+
+# Inspect buffered webhook records in alert-triage-sink (filter status=firing)
+kubectl -n observability exec deploy/alert-triage-sink -- \
+  python3 -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8080/alerts?status=firing').read().decode())"
+
+# Check Vault unseal &amp; alert sink metrics directly
+kubectl -n observability exec deploy/alert-triage-sink -- \
+  python3 -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8080/metrics').read().decode())"</code></pre>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 6: Local AI, Vulkan SLMs & RAG (beelink-amd)              -->
+      <!-- ================================================================= -->
+      <section id="ai-platform" class="tour-section" data-keywords="ai-platform litellm llama-swap vulkan dri-render-device-plugin qwen3-30b-a3b qwen3-embedding-0.6b qwen3-4b gemma-3-4b-it pgvector tempo gen_ai curl embeddings chat">
+        <div class="section-header">
+          <h2><span class="section-num">06</span> Local AI, Vulkan SLMs &amp; RAG (<code>beelink-amd</code>)</h2>
+          <a class="btn" href="/#/view/ai-platform/">View AI Platform &amp; Trace Flow ↗</a>
+        </div>
+        <p class="section-lead">
+          On-cluster Vulkan SLM serving on <code>beelink-amd</code> (Radeon Vega 8 <code>gfx90c</code>) fronted by turnkey
+          <strong>LiteLLM Proxy</strong> at <code>https://ai.lab.beavertech.xyz</code> with Crunchy <code>pgvector</code> RAG and Tempo <code>gen_ai.*</code> tracing.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Model Route (LiteLLM)</th><th>Group / Lifecycle</th><th>Backing Engine &amp; Behavior</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>qwen3-embedding-0.6b</code></td>
+                <td><span class="badge badge-green">Resident (ttl: 0)</span></td>
+                <td>Permanently warm on <code>beelink-amd</code> Vulkan (<code>32K</code> ctx, <code>Q8_0</code>) for <code>&lt;30 ms</code> RAG embeddings</td>
+              </tr>
+              <tr>
+                <td><code>qwen3-30b-a3b</code></td>
+                <td><span class="badge badge-amber">Hot-Swap (ttl: 900s)</span></td>
+                <td>Flagship Sparse MoE (<code>Q4_K_M</code>, 16K ctx, <code>-ngl 99 -fa on -ctk q8_0 -ctv q8_0</code>); unloads GTT after 15m idle</td>
+              </tr>
+              <tr>
+                <td><code>qwen3-4b</code> / <code>gemma-3-4b-it</code></td>
+                <td><span class="badge badge-amber">Hot-Swap (ttl: 900s)</span></td>
+                <td>Compact fast dense / instruct models loaded on demand via <code>llama-swap</code> from <code>50Gi</code> <code>local-path</code> PVC cache</td>
+              </tr>
+              <tr>
+                <td><code>default-chat</code> / <code>mac-primary</code></td>
+                <td><span class="badge badge-blue">Auto Failover</span></td>
+                <td>Routes to Apple Silicon Mac (<code>192.168.0.11:18081/v1</code>) first, automatically failing over to <code>qwen3-30b-a3b</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ul>
+          <li><strong>GPU Device Plugin:</strong> <code>dri-render-device-plugin</code> pinned to <code>beelink-amd</code> exposes <strong><code>count: 4</code></strong> shared slots of <code>devic.es/dri-render</code> (<code>/dev/dri/renderD128</code>).</li>
+          <li><strong>RAG &amp; Observability:</strong> <code>PostgresCluster/litellm-pg</code> (Crunchy PG 16 + <code>pgvector 0.7.3</code>) stores virtual keys, spend logs, and vector embeddings; LiteLLM emits OTel <code>gen_ai.*</code> spans through <code>otel-agent → telemetry-kafka → Tempo</code>.</li>
+        </ul>
+
+        <div class="code-block">
+          <div class="code-header"><span>Test /v1/embeddings (resident Qwen3-Embedding-0.6B)</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>export LITELLM_API_KEY="&lt;your-litellm-virtual-or-master-key&gt;"
+
+curl -fsSL https://ai.lab.beavertech.xyz/v1/embeddings \
+  -H "Authorization: Bearer ${LITELLM_API_KEY}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "qwen3-embedding-0.6b",
+    "input": "CNC spindle overheat fault 101 recovery procedure"
+  }' | jq '{model, dims: (.data[0].embedding | length), usage}'</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header"><span>Test /v1/chat/completions (hot-swapped Qwen3-30B-A3B or default-chat)</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>curl -fsSL https://ai.lab.beavertech.xyz/v1/chat/completions \
+  -H "Authorization: Bearer ${LITELLM_API_KEY}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "qwen3-30b-a3b",
+    "messages": [
+      {"role": "system", "content": "You are a concise Kubernetes &amp; ISA-95 reliability engineer."},
+      {"role": "user", "content": "Explain why Purdue Level 3.5 iDMZ forbids direct ot-cell to it-mes traffic in 2 sentences."}
+    ],
+    "max_tokens": 180
+  }' | jq -r '.choices[0].message.content'</code></pre>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 7: Agentic Ops & Kubernetes Guardrails                    -->
+      <!-- ================================================================= -->
+      <section id="agent-ops" class="tour-section" data-keywords="agent-ops agent-observer agent-gitops-operator rbac validatingadmissionpolicy cel require-memory-limits pvc-max-size-60gi large-pvc deny-untrusted-hostpath">
+        <div class="section-header">
+          <h2><span class="section-num">07</span> Agentic Ops &amp; Kubernetes Guardrails</h2>
+          <a class="btn" href="/#/view/agent-ops-guardrails/">View Agentic Ops &amp; Policies ↗</a>
+        </div>
+        <p class="section-lead">
+          Scoped RBAC separates read-only triage from bounded cluster actions (while persistent changes always flow via GitOps PRs),
+          paired with 3 native K3s <code>v1.37.4</code> CEL <code>ValidatingAdmissionPolicy</code> rules consuming <strong>0 MiB extra RAM</strong>.
+        </p>
+
+        <div class="two-col">
+          <div class="info-card">
+            <h3><code>agent-observer</code> (Read-Only)</h3>
+            <ul>
+              <li>Namespace: <code>agent-ops</code>.</li>
+              <li><code>get/list/watch</code> workloads, logs, events, Argo CD <code>Application</code> status, metrics, Strimzi, Crunchy, and observability APIs.</li>
+              <li><strong>Explicitly denied:</strong> Zero write verbs and <strong>zero <code>Secret</code> reads</strong>.</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h3><code>agent-gitops-operator</code> (Scoped Ops)</h3>
+            <ul>
+              <li>Inherits <code>agent-observer</code> baseline + <code>patch</code> on Argo CD apps (refresh), <code>patch</code> on deployments/statefulsets/daemonsets (rollout restarts), and bounded <code>batch/jobs</code>.</li>
+              <li><strong>Explicitly denied:</strong> Zero <code>Secret</code> reads; Vault writes stay isolated on <code>vault/vault-operator</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>3 Native K3s CEL <code>ValidatingAdmissionPolicy</code> Rules</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Policy Name</th><th>Enforcement Scope</th><th>Rule &amp; Opt-In / Exemptions</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>require-memory-limits</code></td>
+                <td>Workload namespaces (<code>default</code>, <code>ai-platform</code>, <code>ot-*</code>, <code>it-*</code>, new namespaces)</td>
+                <td>Requires <code>resources.limits.memory</code> on all containers &amp; initContainers (exempts enumerated core platform namespaces &amp; Crunchy-synthesized internal objects).</td>
+              </tr>
+              <tr>
+                <td><code>pvc-max-size-60gi</code></td>
+                <td><strong>All</strong> namespaces (<code>PersistentVolumeClaim</code>)</td>
+                <td>Caps PVC requests at <code>&lt;= 60Gi</code> unless explicitly annotated <code>platform.homelab.local/large-pvc: "true"</code>.</td>
+              </tr>
+              <tr>
+                <td><code>deny-untrusted-hostpath</code></td>
+                <td>Workload namespaces</td>
+                <td>Blocks <code>hostPath</code> volumes outside system/device-plugin namespaces (<code>kube-system</code>, <code>longhorn-system</code>, <code>observability</code>, <code>dri-render-device-plugin</code>, etc.).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header"><span>Opt-in annotation for PVCs larger than 60Gi (pvc-max-size-60gi)</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: large-dataset
+  namespace: ai-platform
+  annotations:
+    platform.homelab.local/large-pvc: "true"
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: longhorn-local-best-effort
+  resources:
+    requests:
+      storage: 100Gi</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header"><span>Verify agent RBAC &amp; active CEL admission policies</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>kubectl get validatingadmissionpolicies,validatingadmissionpolicybindings
+kubectl auth can-i get secrets --as=system:serviceaccount:agent-ops:agent-observer
+kubectl auth can-i patch applications.argoproj.io -n argocd --as=system:serviceaccount:agent-ops:agent-gitops-operator</code></pre>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 8: ISA-95 Industrial Automation Lab Walkthrough           -->
+      <!-- ================================================================= -->
+      <section id="isa95-lab" class="tour-section" data-keywords="isa95 purdue ot-cell ot-idmz it-mes it-erp 192.168.0.242 openplc modbus opcua fuxa scada nodered odoo timescaledb oee toxiproxy mqtt_idmz sqlite spool chaos drill docker-compose ignition maker zombie lease">
+        <div class="section-header">
+          <h2><span class="section-num">08</span> ISA-95 Industrial Automation Lab (Hands-On)</h2>
+          <a class="btn" href="/#/view/isa95-purdue-architecture/">View ISA-95 Purdue Diagram ↗</a>
+        </div>
+        <p class="section-lead">
+          Simulated 3-station manufacturing cell (<strong>CNC Machining → Assembly → Quality Inspection</strong>) enforcing
+          ISA-95 / Purdue Model segmentation across 4 default-deny Kubernetes namespaces (5 Argo CD apps, scheduled off <code>beelink-amd</code>)
+          plus a portable single-box <code>docker-compose.yml</code>.
+        </p>
+
+        <h3>Purdue Zones &amp; Strict Network Segmentation</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Zone / Namespace</th><th>Purdue Level</th><th>Workloads &amp; Ports</th><th>Segmentation Invariant</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong><code>ot-cell</code></strong></td>
+                <td><span class="badge badge-green">L0 – L2</span></td>
+                <td><code>plant-sim</code> (<code>:5020–5022</code> Modbus, <code>:8080</code> HTTP), 3× OpenPLC v4 (<code>plc-cnc</code>, <code>plc-assembly</code>, <code>plc-quality</code>), <code>opcua-server</code> (<code>:4840</code>), FUXA (<code>scada</code>), Go <code>eon-gateway</code> (<code>1Gi</code> SQLite WAL)</td>
+                <td><strong>0% internet egress</strong>, zero direct <code>ot-cell ↔ it-mes/it-erp</code> traffic; egress to <code>ot-idmz</code> ONLY.</td>
+              </tr>
+              <tr>
+                <td><strong><code>ot-idmz</code></strong></td>
+                <td><span class="badge badge-amber">L3.5 Conduit</span></td>
+                <td>Toxiproxy (<code>mqtt_idmz</code> <code>:18883 → :8883</code>, API <code>:8474</code>) + mTLS Mosquitto <code>2.0.21</code> (<code>:8883</code>, <code>isa95-ot-ca</code>)</td>
+                <td>Sole permitted conduit between OT and IT; enforces client+server X.509 mTLS (<code>Bundle/isa95-ot-ca-bundle</code>).</td>
+              </tr>
+              <tr>
+                <td><strong><code>it-mes</code></strong></td>
+                <td><span class="badge badge-violet">L3 MES</span></td>
+                <td>Go <code>historian-ingestor</code>, <code>toxiproxy-db</code> (<code>:15432</code>), TimescaleDB PG17 (<code>10Gi</code>, <code>station_oee_hourly</code>), <code>timescale-backup</code>, Node-RED (<code>nodered</code>)</td>
+                <td>Talks down to <code>ot-idmz</code>, up to <code>it-erp</code>, and exports OEE to Grafana (<code>grafana_reader</code>, TLS).</td>
+              </tr>
+              <tr>
+                <td><strong><code>it-erp</code></strong></td>
+                <td><span class="badge badge-blue">L4 ERP</span></td>
+                <td>Odoo 18 Community <code>mrp</code> (<code>odoo.lab.beavertech.xyz</code>, native auth) + HA Crunchy <code>odoo-pg</code> (<code>pgBackRest</code> <code>repo2</code>)</td>
+                <td>Isolated from OT cell; integrates with MES via Node-RED JSON-RPC (<code>:8069</code>).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Connecting macOS OpenPLC Editor v4, Modbus &amp; OPC UA (VIP <code>192.168.0.242</code>)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>VIP Endpoint (<code>192.168.0.242</code>)</th><th>Target Pod</th><th>Protocol &amp; Starter Program (<code>workloads/isa95/plc-programs/</code>)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>https://192.168.0.242:8081</code> / <code>:15020</code></td><td><code>plc-cnc</code></td><td>OpenPLC Editor v4 HTTPS / Modbus — <strong>Structured Text</strong> (<code>cnc-station.st</code>)</td></tr>
+              <tr><td><code>https://192.168.0.242:8082</code> / <code>:15021</code></td><td><code>plc-assembly</code></td><td>OpenPLC Editor v4 HTTPS / Modbus — <strong>Ladder Diagram</strong> (<code>assembly-station.ld.xml</code>)</td></tr>
+              <tr><td><code>https://192.168.0.242:8083</code> / <code>:15022</code></td><td><code>plc-quality</code></td><td>OpenPLC Editor v4 HTTPS / Modbus — <strong>Function Block Diagram</strong> (<code>quality-station.fbd.xml</code>)</td></tr>
+              <tr><td><code>192.168.0.242:5020</code> / <code>:5021</code> / <code>:5022</code></td><td><code>plant-sim</code></td><td>Level 0 Modbus TCP slaves (CNC, Assembly, Quality; Unit ID 1, 100 ms tick)</td></tr>
+              <tr><td><code>http://192.168.0.242:8080</code></td><td><code>plant-sim</code></td><td>Level 0 JSON <code>/status</code>, <code>POST|DELETE /fault</code>, <code>POST /workorder</code>, <code>/metrics</code></td></tr>
+              <tr><td><code>opc.tcp://192.168.0.242:4840/freeopcua/server/</code></td><td><code>opcua-server</code></td><td>OPC UA Information Model (<code>Factory.Line1.{CNC,Assembly,Quality}</code>, X.509 <code>isa95-ot-ca</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header"><span>Inspect live factory telemetry &amp; inject a physical CNC overheat fault from macOS</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code># Live 3-station physics status via MetalLB OT Engineering VIP 192.168.0.242
+curl -fsSL http://192.168.0.242:8080/status | jq '{ticks, conveyors, stations: (.stations | map_values({state, good_count, reject_count, temp_c, fault_code}))}'
+
+# Inject a 30-second CNC overheat fault (101=OVERHEAT, 102=JAM, 103=DRIVE_TRIP, 104=QUALITY_DRIFT, 105=ESTOP)
+curl -fsSL -X POST http://192.168.0.242:8080/fault \
+  -H "Content-Type: application/json" \
+  -d '{"station":"cnc","fault_code":101,"duration_s":30}' | jq
+
+# Clear all active faults immediately
+curl -fsSL -X DELETE "http://192.168.0.242:8080/fault?station=all" | jq</code></pre>
+        </div>
+
+        <h3>Using FUXA, Node-RED, Odoo 18 MRP &amp; Grafana OEE Together</h3>
+        <ul>
+          <li><strong>FUXA (<a href="https://scada.lab.beavertech.xyz" target="_blank" rel="noopener noreferrer"><code>scada.lab.beavertech.xyz</code></a>):</strong> Watch real-time Line 1 station states, conveyor buffers, spindle/press temps, power (kW), and faults updated every 1s via OPC UA.</li>
+          <li><strong>Odoo 18 (<a href="https://odoo.lab.beavertech.xyz" target="_blank" rel="noopener noreferrer"><code>odoo.lab.beavertech.xyz</code></a>):</strong> Create &amp; confirm a Manufacturing Order in the <strong>Manufacturing (<code>mrp</code>)</strong> app.</li>
+          <li><strong>Node-RED (<a href="https://nodered.lab.beavertech.xyz" target="_blank" rel="noopener noreferrer"><code>nodered.lab.beavertech.xyz</code></a>):</strong> Click <em>Sync Odoo MRP Work Orders</em> on the <code>ISA-95 MES ↔ ERP</code> tab (or <code>POST /api/dcmd/cnc</code>) to dispatch a Sparkplug B <code>DCMD</code> over mTLS into <code>ot-cell</code>.</li>
+          <li><strong>Grafana (<a href="https://grafana.lab.beavertech.xyz" target="_blank" rel="noopener noreferrer"><code>grafana.lab.beavertech.xyz</code></a>):</strong> Open <strong>ISA-95 Factory OEE &amp; Store-and-Forward</strong> to track hourly Availability, Quality, Good/Reject deltas (<code>station_oee_hourly</code>), and live EoN SQLite spool depth.</li>
+        </ul>
+
+        <h3>Live Toxiproxy Store-and-Forward Chaos Drill</h3>
+        <p>
+          Prove zero-loss OT autonomy during an IT/OT conduit outage (see <a href="/#/view/isa95-store-forward-flow/">Sequence Diagram 09b</a>).
+          Open a port-forward to <code>ot-idmz</code> Toxiproxy API (<code>:8474</code>) in one terminal, or run the <code>kubectl</code> commands below directly:
+        </p>
+
+        <div class="code-block">
+          <div class="code-header"><span>Step 1 — Cut the L3.5 MQTT conduit (mqtt_idmz) via Toxiproxy API</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code># Port-forward Toxiproxy API locally in the background (or run in a separate tab)
+kubectl -n ot-idmz port-forward svc/toxiproxy 18474:8474 &amp;
+PF_PID=$!
+sleep 2
+
+# Cut the ot-cell -&gt; mosquitto conduit
+curl -fsSL -X POST http://127.0.0.1:18474/proxies/mqtt_idmz \
+  -H "Content-Type: application/json" \
+  -d '{"enabled": false}' | jq '{name, enabled}'</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header"><span>Step 2 — Verify L0–L2 stays live while EoN SQLite WAL spool climbs</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code># Confirm plant-sim production continues unaffected (part counts still rising)
+curl -fsSL http://192.168.0.242:8080/status | jq '.stations | map_values({state, good_count})'
+
+# Inspect eon-gateway Prometheus metrics: expect ot_eon_mqtt_connected == 0 and ot_eon_sqlite_spool_rows &gt; 0
+kubectl -n ot-cell port-forward svc/eon-gateway 19090:9090 &amp;
+EON_PF=$!
+sleep 2
+curl -fsSL http://127.0.0.1:19090/metrics | grep -E '^ot_eon_(mqtt_connected|sqlite_spool_rows|sqlite_spool_bytes|messages_published_total)'
+kill "${EON_PF}" 2&gt;/dev/null || true</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header"><span>Step 3 — Restore mqtt_idmz &amp; verify zero-loss historical replay in TimescaleDB</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code># Re-enable the L3.5 conduit
+curl -fsSL -X POST http://127.0.0.1:18474/proxies/mqtt_idmz \
+  -H "Content-Type: application/json" \
+  -d '{"enabled": true}' | jq '{name, enabled}'
+kill "${PF_PID}" 2&gt;/dev/null || true
+
+# Wait ~10s for FIFO replay, then verify historical rows &amp; refreshed OEE aggregate in TimescaleDB
+sleep 10
+kubectl -n it-mes exec statefulset/timescaledb -- \
+  psql -U postgres -d historian -c "
+    SELECT station_id,
+           COUNT(*) FILTER (WHERE is_historical) AS replayed_rows,
+           COUNT(*) AS total_rows,
+           MAX(source_ts) AS latest_ts
+    FROM station_telemetry
+    WHERE source_ts &gt; NOW() - INTERVAL '15 minutes'
+    GROUP BY station_id
+    ORDER BY station_id;
+  "
+
+kubectl -n it-mes exec statefulset/timescaledb -- \
+  psql -U postgres -d historian -c "
+    SELECT bucket, station_id, ROUND(availability::numeric, 3) AS avail,
+           good_parts_delta, historical_points
+    FROM station_oee_hourly
+    ORDER BY bucket DESC, station_id
+    LIMIT 6;
+  "</code></pre>
+        </div>
+
+        <div class="callout callout-tip">
+          <div class="callout-title">Bonus L3 Database Chaos Drill (<code>toxiproxy-db</code>)</div>
+          Repeat the same pattern against <code>svc/toxiproxy-db</code> in <code>it-mes</code> (<code>:8474</code> → proxy <code>timescaledb_mes</code> on <code>:15432 → :5432</code>) to test <code>historian-ingestor</code> in-memory buffering (<code>isa95_historian_buffer_depth</code>) and idempotent retry recovery when TimescaleDB is briefly unreachable.
+        </div>
+
+        <h3>Portable Companion Stack (<code>docker-compose.yml</code>)</h3>
+        <p>
+          For single-box Quebec SME Linux IPC demos or CI software-in-the-loop (SIL) runs without Kubernetes, use the companion
+          Compose stack in <code>homelab-gitops/workloads/isa95/compose/</code>:
+        </p>
+
+        <div class="code-block">
+          <div class="code-header"><span>Run K8s-agnostic ISA-95 factory via Docker Compose</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>cd /Users/benjdaun/workspace/homelab-gitops/workloads/isa95/compose
+
+# Core L0–L3.5–L3 factory stack (plant-sim, 3x OpenPLC, OPC UA, FUXA, EoN, Mosquitto, Toxiproxy, TimescaleDB, Node-RED)
+docker compose up -d
+
+# Include optional Level 4 ERP profile (Odoo 18 Community MRP + PostgreSQL 16)
+docker compose --profile erp up -d
+
+# Optional Ignition Maker profile (PERSONAL NON-COMMERCIAL STUDY ONLY)
+cp .env.example .env &amp;&amp; docker compose --profile ignition up -d</code></pre>
+        </div>
+
+        <h3>Optional Ignition Maker Overlay &amp; Operational Caveats</h3>
+        <div class="callout callout-danger">
+          <div class="callout-title">⚠ Strict Non-Commercial Guardrail &amp; Zombie-Lease Caveats</div>
+          <ul>
+            <li><strong>Non-Commercial Only:</strong> Per the Inductive Automation Master SLA, <strong>Ignition Maker Edition</strong> (<code>IGNITION_EDITION=maker</code>) is strictly for personal educational study. It is <strong>intentionally disabled by default</strong> in Argo CD — keep it disabled during any commercial Quebec SME consulting demos (use always-on MIT <strong>FUXA</strong> + <strong>Grafana</strong> instead).</li>
+            <li><strong>Scoped <code>:443</code> Lease Egress Exception:</strong> Applying the overlay installs <code>NetworkPolicy/ignition-maker-lease-egress</code> scoped solely to <code>ignition</code> for hourly renewals against <code>licensing.inductiveautomation.com</code> (blocking RFC1918 so Purdue segmentation stays intact). All other <code>ot-cell</code> pods retain 0% internet egress. Full WAN loss &gt; 72h drops Ignition to Trial Mode while FUXA, OpenPLC, OPC UA, and EoN keep running unaffected.</li>
+            <li><strong>Unclean Crash / Zombie Lease Lockout:</strong> If <code>ignition-0</code> suffers hard power loss or <code>SIGKILL</code> before <code>-Dignition.license.leased-activation-terminate-sessions-on-shutdown=true</code> runs, IA's cloud service may keep the 8-char key locked as "in use" for up to 72h. Recovery: sign in to <code>https://account.inductiveautomation.com</code> → Leased Licenses → terminate the stale <code>isa95-ot-cell-maker</code> session → roll <code>statefulset/ignition</code>.</li>
+          </ul>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header"><span>Enable / cleanly disable the optional Ignition Maker overlay (personal study only)</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>cd /Users/benjdaun/workspace/homelab-gitops
+
+# Enable (requires Vault secret/homelab/ignition keys: license-key, activation-token, admin-password)
+kubectl apply -k workloads/isa95/overlays/ignition-maker/
+
+# Clean graceful disable (SIGTERM releases the leased license session back to Inductive Automation)
+kubectl delete -k workloads/isa95/overlays/ignition-maker/
+
+# Post-zombie-lease recovery rollout after terminating stale session in IA portal
+kubectl -n ot-cell rollout restart statefulset/ignition
+kubectl -n ot-cell rollout status statefulset/ignition --timeout=180s</code></pre>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div>Homelab Private Development Platform • <code>benjdaun/homelab_base</code> &amp; <code>benjdaun/homelab-gitops</code></div>
+        <div><a href="/">Interactive LikeC4 Architecture Diagrams (/)</a> • Zero external CDN assets</div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

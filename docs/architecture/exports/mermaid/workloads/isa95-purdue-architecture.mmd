@@ -1,0 +1,143 @@
+---
+title: "09 — ISA-95 Purdue Industrial Automation Lab"
+---
+graph LR
+  CommandCenter@{ shape: rounded, label: "Command Center (Mac)" }
+  subgraph Homelab["`Homelab Private Dev Platform`"]
+    subgraph Homelab.Ingress["`Ingress & TLS`"]
+      Homelab.Ingress.Traefik@{ shape: rectangle, label: "Traefik Ingress" }
+      Homelab.Ingress.CertManager@{ shape: rectangle, label: "cert-manager" }
+    end
+    subgraph Homelab.Telemetry["`Observability & Telemetry`"]
+      Homelab.Telemetry.Grafana@{ shape: rounded, label: "Grafana" }
+      Homelab.Telemetry.Prometheus@{ shape: rectangle, label: "Prometheus (kube-prometheus-stack)" }
+    end
+    subgraph Homelab.Isa95Factory["`ISA-95 Industrial Automation Lab`"]
+      subgraph Homelab.Isa95Factory.OtCell["`OT Cell (L0–L2 • ot-cell)`"]
+        Homelab.Isa95Factory.OtCell.PlcStations@{ shape: rectangle, label: "3× OpenPLC Runtime v4 (L1)" }
+        Homelab.Isa95Factory.OtCell.Fuxa@{ shape: rounded, label: "FUXA SCADA / HMI (L2)" }
+        Homelab.Isa95Factory.OtCell.EonGateway@{ shape: rectangle, label: "Go EoN Gateway (L2 S&F)" }
+        Homelab.Isa95Factory.OtCell.OpcuaServer@{ shape: rectangle, label: "OPC UA Cell Server (L1->L2)" }
+        Homelab.Isa95Factory.OtCell.PlantSim@{ shape: rectangle, label: "plant-sim (L0 Physics Twin)" }
+      end
+      subgraph Homelab.Isa95Factory.ItMes["`IT MES & Historian (L3 • it-mes)`"]
+        Homelab.Isa95Factory.ItMes.Nodered@{ shape: rounded, label: "Node-RED MES Orchestrator" }
+        Homelab.Isa95Factory.ItMes.HistorianIngestor@{ shape: rectangle, label: "Go Historian Ingestor" }
+        Homelab.Isa95Factory.ItMes.TimescaleBackup@{ shape: rectangle, label: "TimescaleDB Nightly Backup" }
+        Homelab.Isa95Factory.ItMes.ToxiproxyDb@{ shape: rectangle, label: "Toxiproxy DB Conduit" }
+        Homelab.Isa95Factory.ItMes.Timescaledb@{ shape: disk, label: "TimescaleDB Historian (PG17)" }
+      end
+      subgraph Homelab.Isa95Factory.ItErp["`IT ERP (L4 • it-erp)`"]
+        Homelab.Isa95Factory.ItErp.Odoo@{ shape: rounded, label: "Odoo 18 Community (mrp)" }
+        Homelab.Isa95Factory.ItErp.OdooPg@{ shape: disk, label: "Crunchy Postgres HA (odoo-pg)" }
+      end
+      subgraph Homelab.Isa95Factory.OtIdmz["`OT iDMZ (L3.5 Conduit • ot-idmz)`"]
+        Homelab.Isa95Factory.OtIdmz.ToxiproxyMqtt@{ shape: rectangle, label: "Toxiproxy MQTT Conduit" }
+        Homelab.Isa95Factory.OtIdmz.Mosquitto@{ shape: horizontal-cylinder, label: "Mosquitto mTLS Broker" }
+      end
+    end
+    subgraph Homelab.Storage["`Distributed Storage & Registry`"]
+      Homelab.Storage.Garage@{ shape: disk, label: "Garage S3" }
+      Homelab.Storage.Longhorn@{ shape: disk, label: "Longhorn" }
+    end
+  end
+  CommandCenter -. "`Inspects Modbus (:5020–5022) &
+injects faults (:8080) via VIP .242`" .-> Homelab.Isa95Factory.OtCell.PlantSim
+  CommandCenter -. "`Uploads ST/LD/FBD via OpenPLC
+Editor v4 (VIP .242:8081–8083)`" .-> Homelab.Isa95Factory.OtCell.PlcStations
+  CommandCenter -. "`Browses OPC UA tree
+(opc.tcp://192.168.0.242:4840)`" .-> Homelab.Isa95Factory.OtCell.OpcuaServer
+  Homelab.Ingress.Traefik -- "`Routes scada.lab.beavertech.xyz
+(ForwardAuth)`" --> Homelab.Isa95Factory.OtCell.Fuxa
+  Homelab.Ingress.CertManager -. "`Issues OPC UA X.509
+cert (isa95-ot-ca)`" .-> Homelab.Isa95Factory.OtCell.OpcuaServer
+  Homelab.Ingress.CertManager -. "`Issues mTLS client
+cert (isa95-ot-ca)`" .-> Homelab.Isa95Factory.OtCell.EonGateway
+  Homelab.Isa95Factory.OtCell.PlcStations -. "`Reads/writes L0 I/O registers
+(Modbus TCP :5020–5022)`" .-> Homelab.Isa95Factory.OtCell.PlantSim
+  Homelab.Isa95Factory.OtCell.OpcuaServer -. "`Polls L0 station
+registers (:5020–5022)`" .-> Homelab.Isa95Factory.OtCell.PlantSim
+  Homelab.Isa95Factory.OtCell.EonGateway -. "`Polls /status (:8080) &
+applies DCMD work orders`" .-> Homelab.Isa95Factory.OtCell.PlantSim
+  Homelab.Isa95Factory.OtCell.Fuxa -. "`Subscribes live Line 1
+OPC UA tags (:4840)`" .-> Homelab.Isa95Factory.OtCell.OpcuaServer
+  Homelab.Ingress.CertManager -. "`Issues mTLS broker
+cert (isa95-ot-ca)`" .-> Homelab.Isa95Factory.OtIdmz.Mosquitto
+  Homelab.Isa95Factory.OtCell.EonGateway -- "`Publishes Sparkplug B &
+receives DCMD (:18883)`" --> Homelab.Isa95Factory.OtIdmz.ToxiproxyMqtt
+  Homelab.Isa95Factory.OtIdmz.ToxiproxyMqtt -- "`Forwards mqtt_idmz
+conduit (:18883 -> :8883)`" --> Homelab.Isa95Factory.OtIdmz.Mosquitto
+  Homelab.Ingress.Traefik -- "`Routes
+nodered.lab.beavertech.xyz
+(ForwardAuth)`" --> Homelab.Isa95Factory.ItMes.Nodered
+  Homelab.Ingress.CertManager -. "`Issues mTLS client
+cert (isa95-ot-ca)`" .-> Homelab.Isa95Factory.ItMes.HistorianIngestor
+  Homelab.Ingress.CertManager -. "`Issues PG17 TLS server
+cert (isa95-ot-ca)`" .-> Homelab.Isa95Factory.ItMes.Timescaledb
+  Homelab.Ingress.CertManager -. "`Issues mTLS client
+cert (isa95-ot-ca)`" .-> Homelab.Isa95Factory.ItMes.Nodered
+  Homelab.Isa95Factory.ItMes.HistorianIngestor -- "`Subscribes
+spBv1.0/beavertech/# (:8883)`" --> Homelab.Isa95Factory.OtIdmz.Mosquitto
+  Homelab.Isa95Factory.ItMes.Nodered -- "`Subscribes DDATA & dispatches
+Sparkplug DCMD (:8883)`" --> Homelab.Isa95Factory.OtIdmz.Mosquitto
+  Homelab.Isa95Factory.ItMes.HistorianIngestor -. "`Idempotent batch
+INSERT (:15432, ON
+CONFLICT DO NOTHING)`" .-> Homelab.Isa95Factory.ItMes.ToxiproxyDb
+  Homelab.Isa95Factory.ItMes.ToxiproxyDb -. "`Forwards timescaledb_mes
+conduit (:15432 -> :5432)`" .-> Homelab.Isa95Factory.ItMes.Timescaledb
+  Homelab.Isa95Factory.ItMes.TimescaleBackup -. "`Nightly pg_dump (02:30 UTC, TLS)`" .-> Homelab.Isa95Factory.ItMes.Timescaledb
+  Homelab.Ingress.Traefik -- "`Routes odoo.lab.beavertech.xyz
+(native Odoo auth)`" --> Homelab.Isa95Factory.ItErp.Odoo
+  Homelab.Isa95Factory.ItMes.Nodered -. "`Queries confirmed mrp.production
+orders (JSON-RPC :8069)`" .-> Homelab.Isa95Factory.ItErp.Odoo
+  Homelab.Isa95Factory.ItErp.Odoo -. "`Persists manufacturing
+orders & BOMs (PG 16)`" .-> Homelab.Isa95Factory.ItErp.OdooPg
+  Homelab.Ingress.Traefik -- "`Routes grafana.lab.beavertech.xyz
+(native OIDC)`" --> Homelab.Telemetry.Grafana
+  Homelab.Telemetry.Grafana -. "`Queries station_oee_hourly & raw
+telemetry (grafana_reader, TLS)`" .-> Homelab.Isa95Factory.ItMes.Timescaledb
+  Homelab.Telemetry.Prometheus -. "`Scrapes L0 station & conveyor
+metrics (:8080/metrics)`" .-> Homelab.Isa95Factory.OtCell.PlantSim
+  Homelab.Telemetry.Prometheus -. "`Scrapes SQLite spool depth &
+MQTT health (:9090/metrics)`" .-> Homelab.Isa95Factory.OtCell.EonGateway
+  Homelab.Telemetry.Prometheus -. "`Scrapes L3.5 conduit
+metrics (:8474/metrics)`" .-> Homelab.Isa95Factory.OtIdmz.ToxiproxyMqtt
+  Homelab.Telemetry.Prometheus -. "`Scrapes ingestor batch/dedup
+metrics (:9090/metrics)`" .-> Homelab.Isa95Factory.ItMes.HistorianIngestor
+  Homelab.Ingress.Traefik -- "`Routes s3.lab.beavertech.xyz
+(:3900) & docs (:3902)`" --> Homelab.Storage.Garage
+  Homelab.Isa95Factory.ItMes.TimescaleBackup -- "`Uploads compressed
+pg_dump + SHA256 to
+s3://timescale-backups/ (14d)`" --> Homelab.Storage.Garage
+  Homelab.Isa95Factory.ItErp.OdooPg -- "`Ships pgBackRest repo2 backups
+to s3://pg-backups/odoo-pg`" --> Homelab.Storage.Garage
+  Homelab.Ingress.Traefik -- "`Routes
+longhorn.lab.beavertech.xyz
+(ForwardAuth)`" --> Homelab.Storage.Longhorn
+  Homelab.Isa95Factory.OtCell.EonGateway -- "`1Gi SQLite WAL spool PVC
+(longhorn-local-best-effort)`" --> Homelab.Storage.Longhorn
+  Homelab.Isa95Factory.ItMes.Timescaledb -- "`10Gi Longhorn historian PVC`" --> Homelab.Storage.Longhorn
+  Homelab.Isa95Factory.ItErp.OdooPg -- "`5Gi PG 16 + 5Gi
+repo1 Longhorn PVCs`" --> Homelab.Storage.Longhorn
+  classDef slate fill:#64748b,stroke:#475569,color:#f8fafc
+  class CommandCenter slate
+  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class Homelab.Ingress.Traefik,Homelab.Isa95Factory.ItMes.ToxiproxyDb,Homelab.Isa95Factory.OtIdmz.ToxiproxyMqtt sky
+  classDef security_violet fill:#7C3AED,stroke:#4e0cc3,color:#ffffff
+  class Homelab.Ingress.CertManager security_violet
+  classDef k3s_blue fill:#2563EB,stroke:#0042c2,color:#f1ffff
+  class Homelab.Telemetry.Grafana,Homelab.Isa95Factory.OtCell.Fuxa,Homelab.Isa95Factory.ItMes.Nodered,Homelab.Isa95Factory.ItErp.Odoo k3s_blue
+  classDef blue fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class Homelab.Telemetry.Prometheus,Homelab.Isa95Factory.OtCell.EonGateway,Homelab.Isa95Factory.ItMes.HistorianIngestor,Homelab.Isa95Factory.OtCell.OpcuaServer blue
+  classDef gpu_emerald fill:#059669,stroke:#007046,color:#ffffff
+  class Homelab.Isa95Factory.OtCell.PlcStations,Homelab.Isa95Factory.ItMes.TimescaleBackup,Homelab.Isa95Factory.OtCell.PlantSim gpu_emerald
+  classDef storage_teal fill:#0D9488,stroke:#006f64,color:#ffffff
+  class Homelab.Isa95Factory.ItMes.Timescaledb,Homelab.Isa95Factory.ItErp.OdooPg,Homelab.Storage.Garage,Homelab.Storage.Longhorn storage_teal
+  classDef amber fill:#A35829,stroke:#7E451D,color:#FFE0C2
+  class Homelab.Isa95Factory.OtIdmz.Mosquitto amber
+  linkStyle 0,1,2,6,7,8,9,19,20,21,23,24,26 stroke:#64748b,stroke-dasharray:8 4
+  linkStyle 3,13,22,25,31,32,33,34 stroke:#3b82f6
+  linkStyle 4,5,10,14,15,16 stroke:#6366f1
+  linkStyle 11,12,17,18 stroke:#15803d
+  linkStyle 27,28,29,30 stroke:#64748b
+  linkStyle 35,36,37 stroke:#0a6f66

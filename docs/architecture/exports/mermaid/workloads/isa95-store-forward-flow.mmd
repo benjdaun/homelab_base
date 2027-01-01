@@ -1,0 +1,68 @@
+---
+title: "IT Store-and-Forward & Chaos Sequence"
+---
+graph LR
+  HomelabIsa95FactoryOtCellPlcStations@{ shape: rectangle, label: "3× OpenPLC Runtime v4 (L1)" }
+  HomelabIsa95FactoryOtCellEonGateway@{ shape: rectangle, label: "Go EoN Gateway (L2 S&F)" }
+  HomelabIsa95FactoryOtCellPlantSim@{ shape: rectangle, label: "plant-sim (L0 Physics Twin)" }
+  HomelabIsa95FactoryOtCellFuxa@{ shape: rounded, label: "FUXA SCADA / HMI (L2)" }
+  HomelabIsa95FactoryOtCellOpcuaServer@{ shape: rectangle, label: "OPC UA Cell Server (L1->L2)" }
+  Operator@{ icon: "fa:user", shape: rounded, label: "Platform Engineer" }
+  HomelabIsa95FactoryOtIdmzToxiproxyMqtt@{ shape: rectangle, label: "Toxiproxy MQTT Conduit" }
+  HomelabIsa95FactoryItMesHistorianIngestor@{ shape: rectangle, label: "Go Historian Ingestor" }
+  HomelabIsa95FactoryOtIdmzMosquitto@{ shape: horizontal-cylinder, label: "Mosquitto mTLS Broker" }
+  HomelabIsa95FactoryItMesToxiproxyDb@{ shape: rectangle, label: "Toxiproxy DB Conduit" }
+  HomelabTelemetryGrafana@{ shape: rounded, label: "Grafana" }
+  HomelabIsa95FactoryItMesTimescaledb@{ shape: disk, label: "TimescaleDB Historian (PG17)" }
+  HomelabStorageLonghorn@{ shape: disk, label: "Longhorn" }
+  HomelabIsa95FactoryItMesNodered@{ shape: rounded, label: "Node-RED MES Orchestrator" }
+  HomelabIsa95FactoryItErpOdoo@{ shape: rounded, label: "Odoo 18 Community (mrp)" }
+  HomelabIsa95FactoryOtCellPlcStations -. "`1. 100ms Modbus TCP scan loop 
+(:5020–5022)`" .-> HomelabIsa95FactoryOtCellPlantSim
+  HomelabIsa95FactoryOtCellFuxa -. "`Subscribe live Line 1 OPC UA tags 
+(:4840)`" .-> HomelabIsa95FactoryOtCellOpcuaServer
+  HomelabIsa95FactoryOtCellEonGateway -. "`Poll /status (:8080), stamp source_ts + 
+(boot_id, seq)`" .-> HomelabIsa95FactoryOtCellPlantSim
+  HomelabIsa95FactoryOtCellEonGateway -- "`3. Publish Sparkplug B DDATA (QoS 1, 
+mTLS :18883)`" --> HomelabIsa95FactoryOtIdmzToxiproxyMqtt
+  HomelabIsa95FactoryOtIdmzToxiproxyMqtt -- "`Forward mTLS conduit (:18883 -> :8883)`" --> HomelabIsa95FactoryOtIdmzMosquitto
+  HomelabIsa95FactoryItMesHistorianIngestor -- "`4. Consume spBv1.0/beavertech/# (mTLS 
+:8883)`" --> HomelabIsa95FactoryOtIdmzMosquitto
+  HomelabIsa95FactoryItMesHistorianIngestor -. "`5. Batch INSERT (ON CONFLICT DO NOTHING, 
+:15432)`" .-> HomelabIsa95FactoryItMesToxiproxyDb
+  HomelabIsa95FactoryItMesToxiproxyDb -. "`Commit to station_telemetry hypertable 
+(:5432)`" .-> HomelabIsa95FactoryItMesTimescaledb
+  Operator -. "`6. Chaos Drill: POST /proxies/mqtt_idmz 
+{'enabled': false}`" .-> HomelabIsa95FactoryOtIdmzToxiproxyMqtt
+  HomelabIsa95FactoryOtCellEonGateway -- "`7. Spool unsent DDATA to 1Gi SQLite WAL 
+ring-buffer`" --> HomelabStorageLonghorn
+  Operator -. "`8. Restore Conduit: POST 
+/proxies/mqtt_idmz {'enabled': true}`" .-> HomelabIsa95FactoryOtIdmzToxiproxyMqtt
+  HomelabIsa95FactoryOtCellEonGateway -- "`9. Drain SQLite FIFO (QoS 1 PUBACK, 
+is_historical=true)`" --> HomelabIsa95FactoryOtIdmzToxiproxyMqtt
+  HomelabIsa95FactoryOtIdmzToxiproxyMqtt -- "`Deliver replayed backlog (:8883)`" --> HomelabIsa95FactoryOtIdmzMosquitto
+  HomelabIsa95FactoryItMesHistorianIngestor -. "`10. Idempotent INSERT + CALL 
+refresh_continuous_aggregate(station_oee_hourly)`" .-> HomelabIsa95FactoryItMesTimescaledb
+  HomelabTelemetryGrafana -. "`11. Query reconciled station_oee_hourly 
+(grafana_reader, TLS)`" .-> HomelabIsa95FactoryItMesTimescaledb
+  HomelabIsa95FactoryItMesNodered -. "`12. Poll confirmed mrp.production orders 
+(JSON-RPC :8069)`" .-> HomelabIsa95FactoryItErpOdoo
+  HomelabIsa95FactoryItMesNodered -- "`13. Publish Sparkplug DCMD work order 
+(mTLS :8883)`" --> HomelabIsa95FactoryOtIdmzMosquitto
+  HomelabIsa95FactoryOtCellEonGateway -. "`14. Apply new work_order_id & target_qty 
+via /workorder`" .-> HomelabIsa95FactoryOtCellPlantSim
+  classDef gpu_emerald fill:#059669,stroke:#007046,color:#ffffff
+  class HomelabIsa95FactoryOtCellPlcStations,HomelabIsa95FactoryOtCellPlantSim gpu_emerald
+  classDef blue fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class HomelabIsa95FactoryOtCellEonGateway,HomelabIsa95FactoryOtCellOpcuaServer,HomelabIsa95FactoryItMesHistorianIngestor blue
+  classDef k3s_blue fill:#2563EB,stroke:#0042c2,color:#f1ffff
+  class HomelabIsa95FactoryOtCellFuxa,HomelabTelemetryGrafana,HomelabIsa95FactoryItMesNodered,HomelabIsa95FactoryItErpOdoo k3s_blue
+  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class HomelabIsa95FactoryOtIdmzToxiproxyMqtt,HomelabIsa95FactoryItMesToxiproxyDb sky
+  classDef amber fill:#A35829,stroke:#7E451D,color:#FFE0C2
+  class HomelabIsa95FactoryOtIdmzMosquitto amber
+  classDef storage_teal fill:#0D9488,stroke:#006f64,color:#ffffff
+  class HomelabIsa95FactoryItMesTimescaledb,HomelabStorageLonghorn storage_teal
+  linkStyle 0,1,2,6,7,8,10,13,14,15,17 stroke:#64748b,stroke-dasharray:8 4
+  linkStyle 3,4,5,11,12,16 stroke:#15803d
+  linkStyle 9 stroke:#0a6f66

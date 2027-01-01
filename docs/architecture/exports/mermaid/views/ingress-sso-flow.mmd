@@ -32,8 +32,8 @@ admins)`" .-> HomelabIdentityPocketId
 .lab.beavertech.xyz cookie`" .-> HomelabIdentityOauth2Proxy
   HomelabIdentityOauth2Proxy -. "`7b. 202 Accepted 
 (X-Auth-Request-User/Groups)`" .-> HomelabIngressTraefik
-  HomelabIngressTraefik -- "`8b. Proxy request to Longhorn (or Docs 
-Portal)`" --> HomelabStorageLonghorn
+  HomelabIngressTraefik -- "`8b. Proxy request to Longhorn / Docs / 
+FUXA / Node-RED`" --> HomelabStorageLonghorn
   HomelabStorageLonghorn -. "`9b. UI response`" .-> HomelabIngressTraefik
   HomelabIngressTraefik -. "`10b. Render protected UI`" .-> Operator
   classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff

@@ -73,7 +73,7 @@ digraph {
   "argocd" [
     likec4_id = "homelab.gitops.argocd";
     likec4_level = 0;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Argo CD</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">https://argocd.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Root app homelab watches<BR/>homelab-gitops/applications/<BR/>(34/34 Synced + Healthy);<BR/>native OIDC via Pocket ID.</FONT></TD></TR></TABLE>>;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Argo CD</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">https://argocd.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Root app homelab watches<BR/>homelab-gitops/applications/<BR/>(39 apps incl. 5 ISA-95 apps);<BR/>native OIDC via Pocket ID.</FONT></TD></TR></TABLE>>;
     margin = "0.112,0.306";
     width = 4.445;
     height = 2.514;
@@ -240,7 +240,7 @@ digraph {
     style = "solid";
     color = "#3b82f6";
     fontcolor = "#eff5fd";
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>16</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">8b. Proxy request to Longhorn (or Docs<BR/>Portal)<BR/>Internal HTTP</FONT></TD></TR></TABLE>>;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>16</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">8b. Proxy request to Longhorn / Docs /<BR/>FUXA / Node-RED<BR/>Internal HTTP</FONT></TD></TR></TABLE>>;
     arrowhead = "normal";
   ];
   "traefik" -> "longhorn" [

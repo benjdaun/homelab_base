@@ -45,11 +45,12 @@ if [[ -d "${DIST_DIR}/assets" ]]; then
     --no-progress
 fi
 
-# Pass 2: upload index.html and root files with no-cache
+# Pass 2: upload index.html and root files with no-cache (preserve standalone /tour/ site)
 aws s3 sync "${DIST_DIR}/" "s3://${S3_BUCKET}/" \
   --endpoint-url "${S3_ENDPOINT}" \
   --region "${S3_REGION}" \
   --exclude "assets/*" \
+  --exclude "tour/*" \
   --exclude "likec4-views.js" \
   --cache-control "no-cache" \
   --delete \

@@ -22,9 +22,11 @@ model {
       - **SSH**: Dedicated per-node Ed25519 keys (`~/.ssh/<node>_ed25519`, `IdentitiesOnly yes`) plus `ansible-ops` key (`~/.ssh/ansible-ops_ed25519`, restricted to `from="192.168.0.11"`)
       - **IaC & Autonomous Sudo**: Runs Ansible via `ansible/run-ansible-ops.sh` backed by [[homelab.secrets.vault]] short-lived revocable sprint tokens (`scripts/ansible-ops-ctl.sh enable|disable|status|rotate`) and `sudoreplay` audit logging (zero `NOPASSWD`)
       - **GitOps**: Opens PRs against `benjdaun/homelab-gitops` and `benjdaun/homelab_base`
+      - **OT Engineering**: Connects OpenPLC Editor v4, Modbus TCP tools, and OPC UA browsers directly to MetalLB OT Engineering VIP `192.168.0.242`
     '''
     metadata {
       kube_vip '192.168.0.239:6443'
+      ot_engineering_vip '192.168.0.242'
       ssh_auth 'Ed25519 key-only (IdentitiesOnly yes)'
       inference_host '192.168.0.11:18081'
     }
@@ -86,12 +88,12 @@ model {
     #ha
     technology '3-Node HA K3s v1.37.4+k3s1 (Pop!_OS 24.04 LTS)'
     icon tech:k3s
-    summary 'Self-hosted 3-node HA Kubernetes platform with GitOps, SSO, Vault PKI, S3/Block storage, LGTM observability, local Vulkan AI, and agentic ops guardrails.'
+    summary 'Self-hosted 3-node HA Kubernetes platform with GitOps, SSO, Vault PKI, S3/Block storage, LGTM observability, local Vulkan AI, agentic ops guardrails, and ISA-95 factory lab.'
     description '''
       3-node embedded-etcd HA K3s cluster (`beelink-amd`, `beelink-intel`, `dell`) running over a
       dual-network split: Wi-Fi LAN (`192.168.0.0/24`) for default route & VIPs, and an unmanaged
       Ethernet switch (`10.10.0.0/24`) for Flannel VXLAN, Longhorn replication, and Garage S3 RPC.
-      Reconciles 34 Argo CD applications (`Synced` + `Healthy`).
+      Reconciles 39 Argo CD applications (`homelab` root + 38 child apps including Phase B ISA-95 factory).
     '''
     metadata {
       k3s_version 'v1.37.4+k3s1'
@@ -99,8 +101,8 @@ model {
       pod_cidr '10.42.0.0/16'
       service_cidr '10.43.0.0/16'
       api_vip '192.168.0.239:6443'
-      metallb_pool '192.168.0.240-192.168.0.250'
-      argocd_apps '34 Synced / Healthy'
+      metallb_pool '192.168.0.240-192.168.0.250 (.240 Traefik, .242 OT VIP)'
+      argocd_apps '39 (root + 38 child apps)'
     }
 
     // -------------------------------------------------------------------------

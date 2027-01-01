@@ -1,0 +1,545 @@
+// Homelab Private Development Platform — ISA-95 Industrial Automation Lab (Phase B)
+// Simulated 3-station manufacturing cell (CNC Machining -> Assembly -> Quality Inspection)
+// across Purdue-segmented Kubernetes namespaces (ot-cell, ot-idmz, it-mes, it-erp),
+// internal OT PKI (ClusterIssuer/isa95-ot-ca), MetalLB OT Engineering VIP (192.168.0.242),
+// SQLite WAL Store-and-Forward, TimescaleDB OEE historian, Node-RED, Odoo 18 MRP, and
+// companion K8s-agnostic docker-compose.yml (workloads/isa95/compose/docker-compose.yml).
+
+model {
+  extend homelab {
+    isa95Factory = subsystem 'ISA-95 Industrial Automation Lab' {
+      #pki #sso-proxy
+      technology 'Purdue L0–L4 • ot-cell • ot-idmz • it-mes • it-erp • Docker Compose'
+      icon bootstrap:gear-wide-connected
+      summary 'Reproducible 3-station manufacturing cell (CNC, Assembly, Quality) with strict Purdue segmentation, store-and-forward resilience, and TimescaleDB OEE.'
+      description '''
+        Managed by 5 Argo CD applications (`isa95-network-and-pki`, `isa95-ot-cell`, `isa95-ot-idmz`, `isa95-it-mes`, `isa95-it-erp`)
+        and scheduled exclusively off `beelink-amd` (`beelink-intel` / `dell`):
+        - **Purdue Network Segmentation**: Every zone deploys `NetworkPolicy/default-deny-all`; `ot-idmz` is the sole permitted L3.5 conduit between `ot-cell` and `it-mes` (zero direct `ot-cell <-> it-mes`/`it-erp` traffic, zero outbound internet egress in `ot-cell`)
+        - **Internal OT PKI**: `ClusterIssuer/isa95-ot-ca` + `trust-manager` `Bundle/isa95-ot-ca-bundle` issues X.509 certs for OPC UA, mTLS Mosquitto, Go EoN/Historian clients, Node-RED, and TimescaleDB PG17
+        - **Companion Portable Stack**: K8s-agnostic `workloads/isa95/compose/docker-compose.yml` (`--profile erp`, `--profile ignition`) for single-box Quebec SME IPC demos and CI SIL tests
+        - **Optional Ignition Maker Overlay**: Opt-in non-commercial overlay (`workloads/isa95/overlays/ignition-maker/`) with scoped `:443` `ignition-maker-lease-egress` policy and zombie-lease recovery runbook (disabled by default)
+      '''
+      metadata {
+        argocd_apps ['isa95-network-and-pki', 'isa95-ot-cell', 'isa95-ot-idmz', 'isa95-it-mes', 'isa95-it-erp']
+        purdue_zones ['ot-cell (L0-L2)', 'ot-idmz (L3.5)', 'it-mes (L3)', 'it-erp (L4)']
+        ot_pki 'ClusterIssuer/isa95-ot-ca + Bundle/isa95-ot-ca-bundle'
+        engineering_vip '192.168.0.242'
+        companion_compose 'workloads/isa95/compose/docker-compose.yml'
+      }
+
+      // -----------------------------------------------------------------------
+      // Zone 1: OT Cell (Purdue Levels 0–2 • namespace: ot-cell)
+      // -----------------------------------------------------------------------
+      otCell = subsystem 'OT Cell (L0–L2 • ot-cell)' {
+        #pki #sso-proxy
+        technology 'plant-sim • 3× OpenPLC v4 • OPC UA • FUXA • Go EoN Gateway'
+        icon bootstrap:cpu
+        summary 'Air-gapped shop-floor control cell (zero internet egress, zero IT runtime dependency).'
+
+        plantSim = workload 'plant-sim (L0 Physics Twin)' {
+          technology 'Python asyncio • Modbus TCP :5020–5022 • HTTP :8080'
+          icon tech:python
+          summary '3-station factory physics twin (CNC, Assembly, Quality) with conveyors, fault API, and Prometheus /metrics.'
+          description '''
+            `registry.lab.beavertech.xyz/isa95/plant-sim:v1` (`100ms` physics tick):
+            - 3 Modbus TCP slaves: `:5020` (CNC), `:5021` (Assembly), `:5022` (Quality)
+            - HTTP `:8080` exposes `/status`, `/fault` (POST/DELETE fault injection), `/workorder`, and `/metrics`
+            - Exposed to macOS via MetalLB OT Engineering VIP `192.168.0.242` (`:5020–5022`, `:8080`)
+          '''
+          metadata {
+            image 'registry.lab.beavertech.xyz/isa95/plant-sim:v1'
+            modbus_ports ':5020 (CNC), :5021 (Assembly), :5022 (Quality)'
+            http_api ':8080 (/status, /fault, /workorder, /metrics)'
+            vip '192.168.0.242'
+          }
+        }
+
+        plcStations = workload '3× OpenPLC Runtime v4 (L1)' {
+          technology 'openplc-runtime:v4.4.1 • ST / LD / FBD • VIP :8081–8083'
+          icon bootstrap:motherboard
+          summary 'Three independent station PLCs: plc-cnc (ST), plc-assembly (LD), plc-quality (FBD).'
+          description '''
+            `ghcr.io/autonomy-logic/openplc-runtime:v4.4.1` pods for side-by-side IEC 61131-3 engineering from macOS OpenPLC Editor v4 via MetalLB VIP `192.168.0.242`:
+            - **`plc-cnc`** (Structured Text): VIP `:8081` (HTTPS Editor) / `:15020` (Modbus) -> `plant-sim:5020`
+            - **`plc-assembly`** (Ladder Diagram): VIP `:8082` / `:15021` -> `plant-sim:5021`
+            - **`plc-quality`** (Function Block Diagram): VIP `:8083` / `:15022` -> `plant-sim:5022`
+          '''
+          metadata {
+            image 'ghcr.io/autonomy-logic/openplc-runtime:v4.4.1'
+            stations ['plc-cnc (ST :8081)', 'plc-assembly (LD :8082)', 'plc-quality (FBD :8083)']
+            vip '192.168.0.242'
+          }
+        }
+
+        opcuaServer = service 'OPC UA Cell Server (L1->L2)' {
+          #pki
+          technology 'asyncua • opc.tcp://:4840 • X.509 (isa95-ot-ca)'
+          icon bootstrap:diagram-3
+          summary 'Exposes Factory.Line1.{CNC,Assembly,Quality} OPC UA tree with X.509 cert from ClusterIssuer/isa95-ot-ca.'
+          description '''
+            `registry.lab.beavertech.xyz/isa95/opcua-server:v1`:
+            - Polls L0 Modbus TCP registers (`:5020–5022`) and publishes typed OPC UA nodes on `:4840`
+            - Uses `Certificate/opcua-server-tls` signed by `ClusterIssuer/isa95-ot-ca` (SAN includes `192.168.0.242`)
+            - Exposed on MetalLB OT Engineering VIP `opc.tcp://192.168.0.242:4840/freeopcua/server/`
+          '''
+          metadata {
+            image 'registry.lab.beavertech.xyz/isa95/opcua-server:v1'
+            endpoint 'opc.tcp://192.168.0.242:4840/freeopcua/server/'
+            pki 'Certificate/opcua-server-tls (ClusterIssuer/isa95-ot-ca)'
+          }
+        }
+
+        fuxa = ui 'FUXA SCADA / HMI (L2)' {
+          #sso-proxy
+          technology 'https://scada.lab.beavertech.xyz • MIT • Air-Gapped'
+          icon bootstrap:display
+          summary 'Always-on MIT web SCADA (pre-seeded 3-station HMI, oauth2-proxy); optional Ignition Maker overlay caveat documented.'
+          description '''
+            Always-on open-source Level 2 SCADA (`frangoteam/fuxa:latest` + `fuxa-plugins:v1` OPC UA runtime):
+            - Pre-seeded with Line 1 3-station SVG HMI connected to `opcua-server:4840`
+            - Protected by [[homelab.identity.oauth2Proxy]] (`oauth2-proxy-auth-chain@kubernetescrd`); 100% air-gapped (0% internet egress)
+            - **Optional Opt-In Ignition Maker Overlay (`workloads/isa95/overlays/ignition-maker/`)**: Disabled by default; strictly non-commercial personal study (`IGNITION_EDITION=maker`); adds scoped `:443` `ignition-maker-lease-egress` policy for hourly Inductive Automation check-ins (72h offline timeout + zombie-lease recovery runbook)
+          '''
+          metadata {
+            url 'https://scada.lab.beavertech.xyz'
+            auth 'Traefik ForwardAuth (oauth2-proxy)'
+            storage '1Gi longhorn-local-best-effort'
+            optional_overlay 'Ignition Maker (non-commercial opt-in, scoped :443 lease egress)'
+          }
+        }
+
+        eonGateway = service 'Go EoN Gateway (L2 S&F)' {
+          #pki
+          technology 'eon-gateway:v1 • Sparkplug B • 1Gi SQLite WAL Spool'
+          icon tech:go
+          summary 'Sparkplug B Edge-of-Network publisher with bounded 1Gi SQLite WAL ring-buffer (100k rows) & DCMD subscriber.'
+          description '''
+            `registry.lab.beavertech.xyz/isa95/eon-gateway:v1` in `ot-cell`:
+            - Polls `plant-sim:8080/status`, stamps true `source_ts` + monotonic `(boot_id, seq)`, and publishes Sparkplug B (`NBIRTH`, `DBIRTH`, `DDATA`) over mTLS via `toxiproxy.ot-idmz:18883`
+            - Spools locally to `1Gi` SQLite WAL PVC (`longhorn-local-best-effort`, `MAX_SPOOL_ROWS=100000`) when `ot-idmz` is cut, draining FIFO with QoS 1 PUBACK & `is_historical=true` upon reconnect
+            - Exports `ot_eon_mqtt_connected`, `ot_eon_sqlite_spool_rows`, `ot_eon_sqlite_spool_fill_ratio` on `:9090/metrics`
+          '''
+          metadata {
+            image 'registry.lab.beavertech.xyz/isa95/eon-gateway:v1'
+            spool '1Gi SQLite WAL (longhorn-local-best-effort, 100k max rows)'
+            metrics ':9090/metrics (ServiceMonitor)'
+            pki 'Certificate/eon-gateway-tls (ClusterIssuer/isa95-ot-ca)'
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Zone 2: OT Industrial DMZ (Purdue Level 3.5 • namespace: ot-idmz)
+      // -----------------------------------------------------------------------
+      otIdmz = subsystem 'OT iDMZ (L3.5 Conduit • ot-idmz)' {
+        #pki
+        technology 'Toxiproxy :18883/:8474 • mTLS Mosquitto :8883'
+        icon bootstrap:shield-shaded
+        summary 'Sole permitted L3.5 conduit between ot-cell and it-mes with mTLS Sparkplug B and chaos fault injection.'
+
+        toxiproxyMqtt = gateway 'Toxiproxy MQTT Conduit' {
+          technology 'toxiproxy:2.12.0 • mqtt_idmz :18883 -> :8883 • API :8474'
+          icon bootstrap:shuffle
+          summary 'Programmable L3.5 chaos proxy for ot-cell -> mosquitto outage and latency drills.'
+          description '''
+            `ghcr.io/shopify/toxiproxy:2.12.0` (`proxies.json` defines `mqtt_idmz` listening on `:18883` -> `mosquitto:8883`):
+            - HTTP control API on `:8474` allows instant conduit cut (`{"enabled": false}`) or latency/bandwidth toxics
+            - Exposes `/metrics` scraped by Prometheus (`ServiceMonitor/toxiproxy`)
+          '''
+          metadata {
+            proxy 'mqtt_idmz (:18883 -> mosquitto:8883)'
+            control_api 'http://toxiproxy.ot-idmz.svc.cluster.local:8474'
+          }
+        }
+
+        mosquitto = broker 'Mosquitto mTLS Broker' {
+          #pki
+          technology 'eclipse-mosquitto:2.0.21 • mTLS :8883 • Sparkplug B'
+          icon bootstrap:broadcast
+          summary 'Enforces client+server X.509 mTLS (isa95-ot-ca) for all Sparkplug B topics across L2 and L3.'
+          description '''
+            `eclipse-mosquitto:2.0.21` in `ot-idmz`:
+            - `require_certificate true` and `use_identity_as_username true` using `Bundle/isa95-ot-ca-bundle`
+            - Server cert (`Certificate/mosquitto-server-tls`) includes both `mosquitto` and `toxiproxy` SANs for strict TLS verification through the proxy
+          '''
+          metadata {
+            listener 'mTLS :8883 (TLS 1.2+, require_certificate)'
+            pki 'Certificate/mosquitto-server-tls (isa95-ot-ca)'
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Zone 3: IT MES & Historian (Purdue Level 3 • namespace: it-mes)
+      // -----------------------------------------------------------------------
+      itMes = subsystem 'IT MES & Historian (L3 • it-mes)' {
+        #pki #sso-proxy
+        technology 'Go Historian Ingestor • TimescaleDB PG17 • Toxiproxy DB • Node-RED'
+        icon bootstrap:graph-up-arrow
+        summary 'Idempotent Sparkplug historian, TimescaleDB OEE continuous aggregates, Garage S3 backups, and MES<->ERP workflows.'
+
+        historianIngestor = service 'Go Historian Ingestor' {
+          #pki
+          technology 'historian-ingestor:v1 • Idempotent Batch • CAGG Refresh'
+          icon tech:go
+          summary 'Consumes mTLS Sparkplug B, writes ON CONFLICT DO NOTHING batches to TimescaleDB, and refreshes OEE aggregates.'
+          description '''
+            `registry.lab.beavertech.xyz/isa95/historian-ingestor:v1`:
+            - Subscribes to `spBv1.0/beavertech/#` over mTLS (`Certificate/historian-ingestor-tls`)
+            - Writes idempotent batches through `toxiproxy-db:15432` using `ON CONFLICT (station_id, metric, source_ts, seq) DO NOTHING`
+            - Automatically triggers `CALL refresh_continuous_aggregate('station_oee_hourly', ...)` when historical replay rows arrive
+          '''
+          metadata {
+            image 'registry.lab.beavertech.xyz/isa95/historian-ingestor:v1'
+            dedup 'ON CONFLICT (station_id, metric, source_ts, seq) DO NOTHING'
+            metrics ':9090/metrics (ServiceMonitor)'
+          }
+        }
+
+        toxiproxyDb = gateway 'Toxiproxy DB Conduit' {
+          technology 'toxiproxy:2.12.0 • timescaledb_mes :15432 -> :5432'
+          icon bootstrap:shuffle
+          summary 'L3 database chaos proxy allowing clean it-mes -> TimescaleDB outage drills via API :8474.'
+          metadata {
+            proxy 'timescaledb_mes (:15432 -> timescaledb:5432)'
+            control_api 'http://toxiproxy-db.it-mes.svc.cluster.local:8474'
+          }
+        }
+
+        timescaledb = database 'TimescaleDB Historian (PG17)' {
+          #pki
+          technology 'timescaledb:2.20.1-pg17 • 10Gi Longhorn • station_oee_hourly'
+          icon tech:postgresql
+          summary 'PG17 time-series historian with 24h compression, 30d raw retention, and 365d station_oee_hourly OEE rollups.'
+          description '''
+            Dedicated `StatefulSet/timescaledb` (`timescale/timescaledb:2.20.1-pg17`, `10Gi` Longhorn PVC, TLS via `isa95-ot-ca`):
+            - Hypertable `station_telemetry` with 24h compression and 30-day raw chunk drop policy
+            - Continuous aggregate `station_oee_hourly` retained for 365 days (availability, good/reject deltas, quality, cycle time, temp, kW, historical replay count)
+            - Dedicated read-only `grafana_reader` role queried by [[homelab.telemetry.grafana]] over TLS (`sslmode=require`)
+          '''
+          metadata {
+            image 'timescale/timescaledb:2.20.1-pg17'
+            storage '10Gi Longhorn'
+            retention '24h compress • 30d raw • 365d station_oee_hourly'
+          }
+        }
+
+        timescaleBackup = workload 'TimescaleDB Nightly Backup' {
+          technology 'CronJob/timescale-backup • 02:30 UTC • s3://timescale-backups/'
+          icon bootstrap:archive
+          summary 'Nightly compressed pg_dump + SHA-256 checksum to Garage S3 with 14-day rolling retention.'
+          metadata {
+            schedule '30 2 * * * (02:30 UTC)'
+            bucket 's3://timescale-backups/'
+            retention '14d'
+          }
+        }
+
+        nodered = ui 'Node-RED MES Orchestrator' {
+          #sso-proxy #pki
+          technology 'https://nodered.lab.beavertech.xyz • nodered:4.0.9-22'
+          icon bootstrap:diagram-2
+          summary 'Bridges ot-idmz mTLS Sparkplug B (DDATA/DCMD) with Odoo 18 MRP JSON-RPC behind oauth2-proxy.'
+          description '''
+            Exposed at `https://nodered.lab.beavertech.xyz` behind [[homelab.identity.oauth2Proxy]] (`1Gi` `longhorn-local-best-effort` PVC):
+            - Subscribes to `spBv1.0/beavertech/DDATA/line1/+` over mTLS (`Certificate/nodered-mqtt-tls`)
+            - Queries confirmed `mrp.production` manufacturing orders from [[homelab.isa95Factory.itErp.odoo]] via JSON-RPC and dispatches Sparkplug `DCMD` work orders to `ot-cell`
+          '''
+          metadata {
+            url 'https://nodered.lab.beavertech.xyz'
+            auth 'Traefik ForwardAuth (oauth2-proxy)'
+            storage '1Gi longhorn-local-best-effort'
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Zone 4: IT ERP (Purdue Level 4 • namespace: it-erp)
+      // -----------------------------------------------------------------------
+      itErp = subsystem 'IT ERP (L4 • it-erp)' {
+        #ha
+        technology 'Odoo 18 Community (mrp) • Crunchy odoo-pg (PG 16 HA)'
+        icon bootstrap:building
+        summary 'Level 4 manufacturing ERP (work orders & BOMs) backed by HA Crunchy Postgres with Garage S3 pgBackRest.'
+
+        odoo = ui 'Odoo 18 Community (mrp)' {
+          technology 'https://odoo.lab.beavertech.xyz • odoo:18.0 • Native Auth'
+          icon bootstrap:boxes
+          summary 'Manufacturing ERP (base, mrp modules) with native auth for Node-RED JSON-RPC work-order integration.'
+          description '''
+            `odoo:18.0` in `it-erp` (`5Gi` `longhorn-local-best-effort` filestore):
+            - Auto-bootstraps `base,mrp` modules using credentials synced from Vault (`secret/homelab/odoo`) via ESO
+            - Exposed at `https://odoo.lab.beavertech.xyz` with native Odoo auth (deliberately no `oauth2-proxy` so JSON-RPC clients authenticate cleanly)
+          '''
+          metadata {
+            url 'https://odoo.lab.beavertech.xyz'
+            auth 'Native Odoo Auth (JSON-RPC compatible)'
+            modules 'base, mrp'
+          }
+        }
+
+        odooPg = database 'Crunchy Postgres HA (odoo-pg)' {
+          #ha
+          technology 'PostgresCluster/odoo-pg • PG 16 (2 replicas) • pgBackRest'
+          icon tech:postgresql
+          summary '2-replica HA Crunchy PostgreSQL 16 backing Odoo 18 with pgBackRest repo2 backups to Garage S3.'
+          metadata {
+            cluster 'PostgresCluster/odoo-pg (2 replicas)'
+            storage '5Gi Longhorn + 5Gi repo1'
+            backups 'pgBackRest repo2 -> s3://pg-backups/odoo-pg'
+          }
+        }
+      }
+    }
+  }
+
+  // ===========================================================================
+  // ISA-95 Relationships (Single-Owner Edge Rule)
+  // ===========================================================================
+
+  // --- Engineering Workstation (macOS -> MetalLB OT VIP 192.168.0.242) ---
+  commandCenter -> homelab.isa95Factory.otCell.plcStations 'Uploads ST/LD/FBD via OpenPLC Editor v4 (VIP .242:8081–8083)' {
+    technology 'HTTPS / Modbus TCP'
+  }
+  commandCenter -> homelab.isa95Factory.otCell.opcuaServer 'Browses OPC UA tree (opc.tcp://192.168.0.242:4840)' {
+    technology 'OPC UA / X.509'
+  }
+  commandCenter -> homelab.isa95Factory.otCell.plantSim 'Inspects Modbus (:5020–5022) & injects faults (:8080) via VIP .242' {
+    technology 'Modbus TCP / HTTP'
+  }
+  homelab.ingress.metallb -> homelab.isa95Factory.otCell.plcStations 'Advertises OT Engineering VIP 192.168.0.242' {
+    technology 'ARP / L2 (shared IP)'
+  }
+
+  // --- Traefik Ingress Routes ---
+  homelab.ingress.traefik -[https]-> homelab.isa95Factory.otCell.fuxa 'Routes scada.lab.beavertech.xyz (ForwardAuth)'
+  homelab.ingress.traefik -[https]-> homelab.isa95Factory.itMes.nodered 'Routes nodered.lab.beavertech.xyz (ForwardAuth)'
+  homelab.ingress.traefik -[https]-> homelab.isa95Factory.itErp.odoo 'Routes odoo.lab.beavertech.xyz (native Odoo auth)'
+
+  // --- Internal OT PKI (cert-manager ClusterIssuer/isa95-ot-ca & trust-manager) & ESO ---
+  homelab.ingress.certManager -[sync]-> homelab.isa95Factory.otCell.opcuaServer 'Issues OPC UA X.509 cert (isa95-ot-ca)'
+  homelab.ingress.certManager -[sync]-> homelab.isa95Factory.otCell.eonGateway 'Issues mTLS client cert (isa95-ot-ca)'
+  homelab.ingress.certManager -[sync]-> homelab.isa95Factory.otIdmz.mosquitto 'Issues mTLS broker cert (isa95-ot-ca)'
+  homelab.ingress.certManager -[sync]-> homelab.isa95Factory.itMes.historianIngestor 'Issues mTLS client cert (isa95-ot-ca)'
+  homelab.ingress.certManager -[sync]-> homelab.isa95Factory.itMes.timescaledb 'Issues PG17 TLS server cert (isa95-ot-ca)'
+  homelab.ingress.certManager -[sync]-> homelab.isa95Factory.itMes.nodered 'Issues mTLS client cert (isa95-ot-ca)'
+  homelab.ingress.trustManager -[sync]-> homelab.isa95Factory.otIdmz.mosquitto 'Distributes Bundle/isa95-ot-ca-bundle to Purdue zones'
+  homelab.secrets.eso -[sync]-> homelab.isa95Factory.itMes.timescaledb 'Syncs TimescaleDB & S3 backup credentials'
+  homelab.secrets.eso -[sync]-> homelab.isa95Factory.itErp.odoo 'Syncs Odoo admin & pgBackRest S3 credentials'
+
+  // --- Strictly Segmented Purdue Data & Control Flows (L0 -> L1 -> L2 -> L3.5 -> L3 <-> L4) ---
+  homelab.isa95Factory.otCell.plcStations -> homelab.isa95Factory.otCell.plantSim 'Reads/writes L0 I/O registers (Modbus TCP :5020–5022)' {
+    technology 'Modbus TCP'
+  }
+  homelab.isa95Factory.otCell.opcuaServer -> homelab.isa95Factory.otCell.plantSim 'Polls L0 station registers (:5020–5022)' {
+    technology 'Modbus TCP'
+  }
+  homelab.isa95Factory.otCell.fuxa -> homelab.isa95Factory.otCell.opcuaServer 'Subscribes live Line 1 OPC UA tags (:4840)' {
+    technology 'OPC UA'
+  }
+  homelab.isa95Factory.otCell.eonGateway -> homelab.isa95Factory.otCell.plantSim 'Polls /status (:8080) & applies DCMD work orders' {
+    technology 'HTTP / JSON'
+  }
+  homelab.isa95Factory.otCell.eonGateway -[mtls]-> homelab.isa95Factory.otIdmz.toxiproxyMqtt 'Publishes Sparkplug B & receives DCMD (:18883)' {
+    technology 'MQTT Sparkplug B (mTLS)'
+  }
+  homelab.isa95Factory.otIdmz.toxiproxyMqtt -[mtls]-> homelab.isa95Factory.otIdmz.mosquitto 'Forwards mqtt_idmz conduit (:18883 -> :8883)' {
+    technology 'TCP / mTLS Proxy'
+  }
+  homelab.isa95Factory.itMes.historianIngestor -[mtls]-> homelab.isa95Factory.otIdmz.mosquitto 'Subscribes spBv1.0/beavertech/# (:8883)' {
+    technology 'MQTT Sparkplug B (mTLS)'
+  }
+  homelab.isa95Factory.itMes.historianIngestor -> homelab.isa95Factory.itMes.toxiproxyDb 'Idempotent batch INSERT (:15432, ON CONFLICT DO NOTHING)' {
+    technology 'PostgreSQL 17 (TLS)'
+  }
+  homelab.isa95Factory.itMes.toxiproxyDb -> homelab.isa95Factory.itMes.timescaledb 'Forwards timescaledb_mes conduit (:15432 -> :5432)' {
+    technology 'TCP / TLS Proxy'
+  }
+  homelab.isa95Factory.itMes.timescaleBackup -> homelab.isa95Factory.itMes.timescaledb 'Nightly pg_dump (02:30 UTC, TLS)' {
+    technology 'PostgreSQL 17 (TLS)'
+  }
+  homelab.isa95Factory.itMes.nodered -[mtls]-> homelab.isa95Factory.otIdmz.mosquitto 'Subscribes DDATA & dispatches Sparkplug DCMD (:8883)' {
+    technology 'MQTT Sparkplug B (mTLS)'
+  }
+  homelab.isa95Factory.itMes.nodered -> homelab.isa95Factory.itErp.odoo 'Queries confirmed mrp.production orders (JSON-RPC :8069)' {
+    technology 'HTTP / JSON-RPC'
+  }
+  homelab.isa95Factory.itErp.odoo -> homelab.isa95Factory.itErp.odooPg 'Persists manufacturing orders & BOMs (PG 16)' {
+    technology 'PostgreSQL 16 (TLS)'
+  }
+
+  // --- Storage & Garage S3 Backups ---
+  homelab.isa95Factory.otCell.eonGateway -[replication]-> homelab.storage.longhorn '1Gi SQLite WAL spool PVC (longhorn-local-best-effort)'
+  homelab.isa95Factory.itMes.timescaledb -[replication]-> homelab.storage.longhorn '10Gi Longhorn historian PVC'
+  homelab.isa95Factory.itMes.timescaleBackup -[https]-> homelab.storage.garage 'Uploads compressed pg_dump + SHA256 to s3://timescale-backups/ (14d)' {
+    technology 'HTTPS / S3 SigV4'
+  }
+  homelab.isa95Factory.itErp.odooPg -[replication]-> homelab.storage.longhorn '5Gi PG 16 + 5Gi repo1 Longhorn PVCs'
+  homelab.isa95Factory.itErp.odooPg -[https]-> homelab.storage.garage 'Ships pgBackRest repo2 backups to s3://pg-backups/odoo-pg' {
+    technology 'HTTPS / S3 SigV4'
+  }
+
+  // --- Observability Integration (Prometheus ServiceMonitors + Grafana TimescaleDB OEE) ---
+  homelab.telemetry.prometheus -[telemetry]-> homelab.isa95Factory.otCell.plantSim 'Scrapes L0 station & conveyor metrics (:8080/metrics)'
+  homelab.telemetry.prometheus -[telemetry]-> homelab.isa95Factory.otCell.eonGateway 'Scrapes SQLite spool depth & MQTT health (:9090/metrics)'
+  homelab.telemetry.prometheus -[telemetry]-> homelab.isa95Factory.otIdmz.toxiproxyMqtt 'Scrapes L3.5 conduit metrics (:8474/metrics)'
+  homelab.telemetry.prometheus -[telemetry]-> homelab.isa95Factory.itMes.historianIngestor 'Scrapes ingestor batch/dedup metrics (:9090/metrics)'
+  homelab.telemetry.grafana -> homelab.isa95Factory.itMes.timescaledb 'Queries station_oee_hourly & raw telemetry (grafana_reader, TLS)' {
+    technology 'PostgreSQL 17 (TLS)'
+  }
+}
+
+views {
+  // ===========================================================================
+  // 9. ISA-95 Purdue Industrial Automation Lab (Architecture View)
+  // ===========================================================================
+  view isa95-purdue-architecture {
+    title '09 — ISA-95 Purdue Industrial Automation Lab'
+    description '''
+      Phase B simulated 3-station discrete manufacturing factory (**CNC Machining -> Assembly -> Quality Inspection**)
+      enforcing **ISA-95 / Purdue Model** & **NIST SP 800-82** network segmentation across 4 Kubernetes namespaces
+      (`ot-cell`, `ot-idmz`, `it-mes`, `it-erp`; 5 Argo CD apps, scheduled off `beelink-amd`) alongside a portable
+      K8s-agnostic `workloads/isa95/compose/docker-compose.yml`:
+      - **OT Cell (`ot-cell`, L0–L2)**: Air-gapped `plant-sim` (`:5020–5022`/`:8080`), 3× `OpenPLC v4` (`:8081–8083`),
+        `opcua-server` (`:4840`, X.509 via `isa95-ot-ca`), MIT **FUXA** SCADA (`scada.lab.beavertech.xyz`), and Go
+        **EoN Gateway** (`1Gi` SQLite WAL ring-buffer). Optional opt-in Ignition Maker overlay stays disabled by default.
+      - **OT iDMZ (`ot-idmz`, L3.5)**: Sole permitted conduit between OT and IT — **Toxiproxy** (`:18883`/`:8474`) + mTLS **Mosquitto** (`:8883`).
+      - **IT MES (`it-mes`, L3)**: Go **Historian Ingestor** -> **Toxiproxy DB** (`:15432`) -> **TimescaleDB PG17** (`station_oee_hourly`,
+        nightly `s3://timescale-backups/`) + **Node-RED** (`nodered.lab.beavertech.xyz`).
+      - **IT ERP (`it-erp`, L4)**: **Odoo 18 Community (`mrp`)** (`odoo.lab.beavertech.xyz`) + HA Crunchy **odoo-pg** (`pgBackRest` `repo2`).
+      Click **Go EoN Gateway** or **Toxiproxy MQTT Conduit** to open the dynamic Store-and-Forward & Chaos sequence diagram.
+    '''
+
+    include
+      commandCenter,
+      homelab.ingress.traefik,
+      homelab.ingress.certManager,
+      homelab.isa95Factory.otCell,
+      homelab.isa95Factory.otCell.*,
+      homelab.isa95Factory.otIdmz,
+      homelab.isa95Factory.otIdmz.*,
+      homelab.isa95Factory.itMes,
+      homelab.isa95Factory.itMes.*,
+      homelab.isa95Factory.itErp,
+      homelab.isa95Factory.itErp.*,
+      homelab.telemetry.grafana,
+      homelab.telemetry.prometheus,
+      homelab.storage.garage,
+      homelab.storage.longhorn
+
+    // Drill-downs (must precede any exclude rules)
+    include homelab.isa95Factory.otCell.eonGateway with {
+      navigateTo isa95-store-forward-flow
+    }
+    include homelab.isa95Factory.otIdmz.toxiproxyMqtt with {
+      navigateTo isa95-store-forward-flow
+    }
+    include homelab.telemetry.grafana with {
+      navigateTo observability-pipeline
+    }
+    include homelab.ingress.traefik with {
+      navigateTo ingress-sso-flow
+    }
+
+    // Keep Purdue data flow crisp by excluding noisy cross-cutting cert/scrape edges inside this view
+    exclude homelab.ingress.certManager -> homelab.ingress.traefik
+    exclude homelab.telemetry.grafana -> homelab.telemetry.prometheus
+    exclude homelab.telemetry.prometheus -> homelab.storage.longhorn
+    exclude homelab.storage.longhorn -> homelab.storage.garage
+    exclude commandCenter -> homelab.storage.garage
+
+    style homelab.isa95Factory.otCell {
+      color gpu-emerald
+      opacity 14%
+    }
+    style homelab.isa95Factory.otIdmz {
+      color amber
+      opacity 16%
+    }
+    style homelab.isa95Factory.itMes {
+      color indigo
+      opacity 14%
+    }
+    style homelab.isa95Factory.itErp {
+      color k3s-blue
+      opacity 14%
+    }
+    style homelab.telemetry {
+      color slate
+      opacity 10%
+    }
+    style homelab.storage {
+      color storage-teal
+      opacity 10%
+    }
+
+    autoLayout LeftRight 110 75
+  }
+
+  // ===========================================================================
+  // 9b. ISA-95 OT/IT Store-and-Forward & Chaos Sequence (Dynamic View)
+  // ===========================================================================
+  dynamic view isa95-store-forward-flow {
+    variant sequence
+
+    title '09b — ISA-95 OT/IT Store-and-Forward & Chaos Sequence'
+    description '''
+      End-to-end ISA-95 telemetry, Toxiproxy L3.5 conduit outage drill, bounded SQLite WAL
+      store-and-forward replay, idempotent TimescaleDB OEE reconciliation, and ERP-to-OT
+      work-order dispatch (`DCMD`) across Purdue zones (`ot-cell` -> `ot-idmz` -> `it-mes` <-> `it-erp`).
+    '''
+
+    // Phase 1: Steady-state OT Cell & IT Historian Pipeline
+    homelab.isa95Factory.otCell.plcStations -> homelab.isa95Factory.otCell.plantSim '1. 100ms Modbus TCP scan loop (:5020–5022)' {
+      technology 'Modbus TCP'
+    }
+    parallel '2. Local L2 Supervision & Edge Polling' {
+      homelab.isa95Factory.otCell.fuxa -> homelab.isa95Factory.otCell.opcuaServer 'Subscribe live Line 1 OPC UA tags (:4840)'
+      homelab.isa95Factory.otCell.eonGateway -> homelab.isa95Factory.otCell.plantSim 'Poll /status (:8080), stamp source_ts + (boot_id, seq)'
+    }
+    homelab.isa95Factory.otCell.eonGateway -> homelab.isa95Factory.otIdmz.toxiproxyMqtt '3. Publish Sparkplug B DDATA (QoS 1, mTLS :18883)'
+    homelab.isa95Factory.otIdmz.toxiproxyMqtt -> homelab.isa95Factory.otIdmz.mosquitto 'Forward mTLS conduit (:18883 -> :8883)'
+    homelab.isa95Factory.itMes.historianIngestor -> homelab.isa95Factory.otIdmz.mosquitto '4. Consume spBv1.0/beavertech/# (mTLS :8883)'
+    homelab.isa95Factory.itMes.historianIngestor -> homelab.isa95Factory.itMes.toxiproxyDb '5. Batch INSERT (ON CONFLICT DO NOTHING, :15432)'
+    homelab.isa95Factory.itMes.toxiproxyDb -> homelab.isa95Factory.itMes.timescaledb 'Commit to station_telemetry hypertable (:5432)'
+
+    // Phase 2: Chaos Cut & Local SQLite WAL Spooling
+    operator -> homelab.isa95Factory.otIdmz.toxiproxyMqtt '6. Chaos Drill: POST /proxies/mqtt_idmz {"enabled": false}' {
+      technology 'Toxiproxy API :8474'
+      notes '''
+        Simulates a full IT/OT firewall or WAN outage between `ot-cell` and `ot-idmz`.
+        L0 `plant-sim`, L1 `OpenPLC`, `opcua-server`, and L2 `FUXA` continue producing parts with zero interruption.
+      '''
+    }
+    homelab.isa95Factory.otCell.eonGateway -> homelab.storage.longhorn '7. Spool unsent DDATA to 1Gi SQLite WAL ring-buffer' {
+      technology 'SQLite WAL (100k max rows)'
+      notes '''
+        `ot_eon_mqtt_connected == 0` while `ot_eon_sqlite_spool_rows` climbs in Prometheus & Grafana.
+        Original `source_ts` and monotonic `(boot_id, seq)` are preserved on disk.
+      '''
+    }
+
+    // Phase 3: Conduit Recovery & Zero-Loss Historical Replay
+    operator -> homelab.isa95Factory.otIdmz.toxiproxyMqtt '8. Restore Conduit: POST /proxies/mqtt_idmz {"enabled": true}' {
+      technology 'Toxiproxy API :8474'
+    }
+    homelab.isa95Factory.otCell.eonGateway -> homelab.isa95Factory.otIdmz.toxiproxyMqtt '9. Drain SQLite FIFO (QoS 1 PUBACK, is_historical=true)' {
+      technology 'Sparkplug B Historical Replay'
+    }
+    homelab.isa95Factory.otIdmz.toxiproxyMqtt -> homelab.isa95Factory.otIdmz.mosquitto 'Deliver replayed backlog (:8883)'
+    homelab.isa95Factory.itMes.historianIngestor -> homelab.isa95Factory.itMes.timescaledb '10. Idempotent INSERT + CALL refresh_continuous_aggregate(station_oee_hourly)' {
+      technology 'PostgreSQL 17 / TimescaleDB'
+      notes '''
+        Duplicate retries are safely ignored via `UNIQUE(station_id, metric, source_ts, seq)`.
+        Grafana `ISA-95 Factory OEE & Store-and-Forward` reconciles zero-loss part counts and OEE.
+      '''
+    }
+    homelab.telemetry.grafana -> homelab.isa95Factory.itMes.timescaledb '11. Query reconciled station_oee_hourly (grafana_reader, TLS)'
+
+    // Phase 4: ERP -> MES -> OT Work-Order Dispatch (DCMD)
+    homelab.isa95Factory.itMes.nodered -> homelab.isa95Factory.itErp.odoo '12. Poll confirmed mrp.production orders (JSON-RPC :8069)'
+    homelab.isa95Factory.itMes.nodered -> homelab.isa95Factory.otIdmz.mosquitto '13. Publish Sparkplug DCMD work order (mTLS :8883)'
+    homelab.isa95Factory.otCell.eonGateway -> homelab.isa95Factory.otCell.plantSim '14. Apply new work_order_id & target_qty via /workorder'
+  }
+}

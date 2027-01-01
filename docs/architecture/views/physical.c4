@@ -10,10 +10,10 @@ views {
       Physical 3-node HA K3s topology (`Pop!_OS 24.04 LTS`, `v1.37.4+k3s1`) enforcing a strict
       **dual-network split**:
       - **Wi-Fi LAN (`192.168.0.0/24`)**: Default route (`192.168.0.1`), DHCP static MAC reservations,
-        Keepalived K3s API VIP (`192.168.0.239:6443`), MetalLB L2 Pool (`192.168.0.240–250`).
+        Keepalived K3s API VIP (`192.168.0.239:6443`), MetalLB L2 Pool (`192.168.0.240–250`: `.240` Traefik, `.242` OT Engineering VIP).
       - **Unmanaged Ethernet Switch (`10.10.0.0/24`)**: `homelab-switch` (`ipv4.never-default yes`),
         `/etc/hosts` `.switch` mesh, embedded etcd, Flannel VXLAN (`10.42.0.0/16`), Longhorn block & Garage S3 replication.
-      - **Workload Placement**: `beelink-amd` runs Vulkan SLMs (`llama-swap` + `dri-render-device-plugin` `count: 4`, dynamic TTM GTT `18 GiB` OS floor), while Zot, LiteLLM, and LGTM run on `beelink-intel` & `dell`.
+      - **Workload Placement**: `beelink-amd` runs Vulkan SLMs (`llama-swap` + `dri-render-device-plugin` `count: 4`, dynamic TTM GTT `18 GiB` OS floor), while Zot, LiteLLM, LGTM, and all **ISA-95 Factory** zones (`ot-cell`, `ot-idmz`, `it-mes`, `it-erp`) run off `beelink-amd` on `beelink-intel` & `dell`.
     '''
 
     include
@@ -46,6 +46,12 @@ views {
     include switchMesh.beelinkIntel.k3sIntel.grafana with {
       navigateTo observability-pipeline
     }
+    include switchMesh.beelinkIntel.k3sIntel.isa95OtCell with {
+      navigateTo isa95-purdue-architecture
+    }
+    include switchMesh.dell.k3sDell.isa95ItMes with {
+      navigateTo isa95-purdue-architecture
+    }
 
     // Exclude app-level logical edges so physical Wi-Fi vs Switch topology stays crystal-clear
     exclude lanWifi.macWorkstation -> switchMesh.**
@@ -53,12 +59,16 @@ views {
     exclude switchMesh.beelinkIntel.k3sIntel.prometheus -> switchMesh.**
     exclude switchMesh.beelinkIntel.k3sIntel.grafana -> switchMesh.**
     exclude switchMesh.beelinkIntel.k3sIntel.zot -> switchMesh.**
+    exclude switchMesh.beelinkIntel.k3sIntel.isa95OtCell -> switchMesh.**
+    exclude switchMesh.beelinkIntel.k3sIntel.isa95OtIdmz -> switchMesh.**
     exclude switchMesh.dell.k3sDell.argocd -> switchMesh.**
     exclude switchMesh.dell.k3sDell.vault -> switchMesh.**
     exclude switchMesh.dell.k3sDell.litellm -> switchMesh.**
     exclude switchMesh.dell.k3sDell.loki -> switchMesh.**
     exclude switchMesh.dell.k3sDell.tempo -> switchMesh.**
     exclude switchMesh.dell.k3sDell.telemetryKafka -> switchMesh.**
+    exclude switchMesh.dell.k3sDell.isa95ItMes -> switchMesh.**
+    exclude switchMesh.dell.k3sDell.isa95ItErp -> switchMesh.**
     exclude switchMesh.beelinkAmd.k3sAmd.k3s -> switchMesh.**
     exclude switchMesh.beelinkIntel.k3sIntel.k3s -> switchMesh.**
     exclude switchMesh.dell.k3sDell.k3s -> switchMesh.**

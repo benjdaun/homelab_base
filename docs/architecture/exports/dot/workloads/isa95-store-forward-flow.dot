@@ -1,0 +1,333 @@
+digraph {
+  likec4_viewId = "isa95-store-forward-flow";
+  bgcolor = "transparent";
+  layout = "dot";
+  compound = true;
+  rankdir = "LR";
+  splines = "spline";
+  outputorder = "nodesfirst";
+  nodesep = 1.528;
+  ranksep = 1.667;
+  pad = 0.209;
+  fontname = "Arial";
+  ordering = "in";
+  graph [
+    fontsize = 20;
+    labeljust = "l";
+    labelloc = "t";
+  ];
+  edge [
+    arrowsize = 0.75;
+    fontname = "Arial";
+    fontsize = 14;
+    penwidth = 2;
+    color = "#64748b";
+    fontcolor = "#cbd5e1";
+    style = "dashed";
+  ];
+  node [
+    fontname = "Arial";
+    shape = "rect";
+    fillcolor = "#3b82f6";
+    fontcolor = "#eff6ff";
+    color = "#2563eb";
+    style = "filled";
+    penwidth = 0;
+  ];
+  "plcstations" [
+    likec4_id = "homelab.isa95Factory.otCell.plcStations";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">3× OpenPLC<BR/>Runtime v4 (L1)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#eeffff">openplc-runtime:v4.4.1 • ST / LD</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#eeffff">Three independent station<BR/>PLCs: plc-cnc (ST), plc-<BR/>assembly (LD), plc-quality<BR/>(FBD).</FONT></TD></TR></TABLE>>;
+    margin = "0.389,0.223";
+    width = 4.584;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#059669";
+    fontcolor = "#ffffff";
+    color = "#007046";
+  ];
+  "eongateway" [
+    likec4_id = "homelab.isa95Factory.otCell.eonGateway";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Go EoN Gateway<BR/>(L2 S&amp;F)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#bfdbfe">eon-gateway:v1 • Sparkplug B •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#bfdbfe">Sparkplug B Edge-of-<BR/>Network publisher with<BR/>bounded 1Gi SQLite WAL<BR/>ring-buffer (100k rows) &amp;<BR/>DCMD subscriber.</FONT></TD></TR></TABLE>>;
+    margin = "0.389,0.223";
+    width = 4.584;
+    height = 2.723;
+    fixedsize = true;
+    fillcolor = "#3b82f6";
+    fontcolor = "#eff6ff";
+    color = "#2563eb";
+  ];
+  "plantsim" [
+    likec4_id = "homelab.isa95Factory.otCell.plantSim";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">plant-sim (L0<BR/>Physics Twin)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#eeffff">Python asyncio • Modbus TCP</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#eeffff">3-station factory physics<BR/>twin (CNC, Assembly,<BR/>Quality) with conveyors,<BR/>fault API, and Prometheus<BR/>/metrics.</FONT></TD></TR></TABLE>>;
+    margin = "0.389,0.223";
+    width = 4.584;
+    height = 2.723;
+    fixedsize = true;
+    fillcolor = "#059669";
+    fontcolor = "#ffffff";
+    color = "#007046";
+  ];
+  "fuxa" [
+    likec4_id = "homelab.isa95Factory.otCell.fuxa";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">FUXA SCADA<BR/>/ HMI (L2)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">https://scada.lab.beavertech.xyz •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Always-on MIT web SCADA<BR/>(pre-seeded 3-station HMI,<BR/>oauth2-proxy); optional<BR/>Ignition Maker overlay caveat<BR/>documented.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.306";
+    width = 4.445;
+    height = 3.112;
+    fixedsize = true;
+    fillcolor = "#2563EB";
+    fontcolor = "#f1ffff";
+    color = "#0042c2";
+  ];
+  "opcuaserver" [
+    likec4_id = "homelab.isa95Factory.otCell.opcuaServer";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">OPC UA Cell<BR/>Server (L1-&gt;L2)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#bfdbfe">asyncua • opc.tcp://:4840 • X.509</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#bfdbfe">Exposes Factory.Line1.<BR/>{CNC,Assembly,Quality} OPC<BR/>UA tree with X.509 cert from<BR/>ClusterIssuer/isa95-ot-ca.</FONT></TD></TR></TABLE>>;
+    margin = "0.389,0.223";
+    width = 4.584;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#3b82f6";
+    fontcolor = "#eff6ff";
+    color = "#2563eb";
+  ];
+  "operator" [
+    likec4_id = "operator";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="2" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Platform Engineer</FONT></TD><TD ROWSPAN="2" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#c2f0c2">Operates the homelab via<BR/>Command Center Mac, GitOps<BR/>PRs, and SSO-protected UIs.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#428a4f";
+    fontcolor = "#f8fafc";
+    color = "#2d5d39";
+  ];
+  "toxiproxymqtt" [
+    likec4_id = "homelab.isa95Factory.otIdmz.toxiproxyMqtt";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Toxiproxy<BR/>MQTT Conduit</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#B6ECF7">toxiproxy:2.12.0 • mqtt_idmz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#B6ECF7">Programmable L3.5 chaos<BR/>proxy for ot-cell -&gt; mosquitto<BR/>outage and latency drills.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#0284c7";
+    fontcolor = "#f0f9ff";
+    color = "#0369a1";
+  ];
+  "historianingestor" [
+    likec4_id = "homelab.isa95Factory.itMes.historianIngestor";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Go Historian Ingestor</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#bfdbfe">historian-ingestor:v1 •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#bfdbfe">Consumes mTLS Sparkplug<BR/>B, writes ON CONFLICT DO<BR/>NOTHING batches to<BR/>TimescaleDB, and refreshes<BR/>OEE aggregates.</FONT></TD></TR></TABLE>>;
+    margin = "0.389,0.223";
+    width = 4.584;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#3b82f6";
+    fontcolor = "#eff6ff";
+    color = "#2563eb";
+  ];
+  "mosquitto" [
+    likec4_id = "homelab.isa95Factory.otIdmz.mosquitto";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="96"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Mosquitto<BR/>mTLS Broker</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f9b27c">eclipse-mosquitto:2.0.21 • mTLS</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f9b27c">Enforces client+server<BR/>X.509 mTLS (isa95-ot-ca)<BR/>for all Sparkplug B topics<BR/>across L2 and L3.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.487;
+    fixedsize = true;
+    fillcolor = "#A35829";
+    fontcolor = "#FFE0C2";
+    color = "#7E451D";
+  ];
+  "toxiproxydb" [
+    likec4_id = "homelab.isa95Factory.itMes.toxiproxyDb";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Toxiproxy DB Conduit</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#B6ECF7">toxiproxy:2.12.0 •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#B6ECF7">L3 database chaos proxy<BR/>allowing clean it-mes -&gt;<BR/>TimescaleDB outage drills via<BR/>API :8474.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#0284c7";
+    fontcolor = "#f0f9ff";
+    color = "#0369a1";
+  ];
+  "grafana" [
+    likec4_id = "homelab.telemetry.grafana";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Grafana</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">https://grafana.lab.beavertech.xyz •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Unified Prom/Loki/Tempo +<BR/>TimescaleDB (it-mes) portal<BR/>with 4 GPU/reliability + ISA-95<BR/>OEE dashboards.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.306";
+    width = 4.445;
+    height = 2.514;
+    fixedsize = true;
+    fillcolor = "#2563EB";
+    fontcolor = "#f1ffff";
+    color = "#0042c2";
+  ];
+  "timescaledb" [
+    likec4_id = "homelab.isa95Factory.itMes.timescaledb";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">TimescaleDB<BR/>Historian (PG17)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f2ffff">timescaledb:2.20.1-pg17 • 10Gi</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f2ffff">PG17 time-series historian<BR/>with 24h compression, 30d<BR/>raw retention, and 365d<BR/>station_oee_hourly OEE<BR/>rollups.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0";
+    width = 4.445;
+    height = 2.917;
+    fixedsize = true;
+    fillcolor = "#0D9488";
+    fontcolor = "#ffffff";
+    color = "#006f64";
+    penwidth = 2;
+    shape = "cylinder";
+  ];
+  "longhorn" [
+    likec4_id = "homelab.storage.longhorn";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Longhorn</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f2ffff">https://longhorn.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f2ffff">2-replica distributed block<BR/>storage (default + longhorn-<BR/>local-best-effort) with Garage<BR/>S3 BackupTarget.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#0D9488";
+    fontcolor = "#ffffff";
+    color = "#006f64";
+    penwidth = 2;
+    shape = "cylinder";
+  ];
+  "nodered" [
+    likec4_id = "homelab.isa95Factory.itMes.nodered";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Node-RED MES<BR/>Orchestrator</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">https://nodered.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Bridges ot-idmz mTLS<BR/>Sparkplug B (DDATA/DCMD)<BR/>with Odoo 18 MRP JSON-RPC<BR/>behind oauth2-proxy.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.306";
+    width = 4.445;
+    height = 2.875;
+    fixedsize = true;
+    fillcolor = "#2563EB";
+    fontcolor = "#f1ffff";
+    color = "#0042c2";
+  ];
+  "odoo" [
+    likec4_id = "homelab.isa95Factory.itErp.odoo";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Odoo 18<BR/>Community (mrp)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">https://odoo.lab.beavertech.xyz •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Manufacturing ERP (base, mrp<BR/>modules) with native auth for<BR/>Node-RED JSON-RPC work-<BR/>order integration.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.306";
+    width = 4.445;
+    height = 2.875;
+    fixedsize = true;
+    fillcolor = "#2563EB";
+    fontcolor = "#f1ffff";
+    color = "#0042c2";
+  ];
+  "plcstations" -> "plantsim" [
+    likec4_id = "step-01";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>0</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">1. 100ms Modbus TCP scan loop<BR/>(:5020–5022)<BR/>Modbus TCP</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "fuxa" -> "opcuaserver" [
+    likec4_id = "step-02:par.01";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>1</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Subscribe live Line 1 OPC UA tags<BR/>(:4840)<BR/>OPC UA</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "eongateway" -> "plantsim" [
+    likec4_id = "step-02:par.02";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>2</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Poll /status (:8080), stamp source_ts +<BR/>(boot_id, seq)<BR/>HTTP / JSON</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "eongateway" -> "toxiproxymqtt" [
+    likec4_id = "step-03";
+    style = "solid";
+    color = "#15803d";
+    fontcolor = "#bbfcd3";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>3</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">3. Publish Sparkplug B DDATA (QoS 1,<BR/>mTLS :18883)<BR/>MQTT Sparkplug B (mTLS)</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "toxiproxymqtt" -> "mosquitto" [
+    likec4_id = "step-04";
+    style = "solid";
+    color = "#15803d";
+    fontcolor = "#bbfcd3";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>4</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Forward mTLS conduit (:18883 -&gt; :8883)<BR/>TCP / mTLS Proxy</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "historianingestor" -> "mosquitto" [
+    likec4_id = "step-05";
+    style = "solid";
+    color = "#15803d";
+    fontcolor = "#bbfcd3";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>5</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">4. Consume spBv1.0/beavertech/# (mTLS<BR/>:8883)<BR/>MQTT Sparkplug B (mTLS)</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "historianingestor" -> "toxiproxydb" [
+    likec4_id = "step-06";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>6</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">5. Batch INSERT (ON CONFLICT DO NOTHING,<BR/>:15432)<BR/>PostgreSQL 17 (TLS)</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "toxiproxydb" -> "timescaledb" [
+    likec4_id = "step-07";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>7</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Commit to station_telemetry hypertable<BR/>(:5432)<BR/>TCP / TLS Proxy</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "operator" -> "toxiproxymqtt" [
+    likec4_id = "step-08";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>8</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">6. Chaos Drill: POST /proxies/mqtt_idmz<BR/>{"enabled": false}<BR/>Toxiproxy API :8474</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "eongateway" -> "longhorn" [
+    likec4_id = "step-09";
+    style = "solid";
+    color = "#0a6f66";
+    fontcolor = "#ffffff";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>9</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">7. Spool unsent DDATA to 1Gi SQLite WAL<BR/>ring-buffer<BR/>SQLite WAL (100k max rows)</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "operator" -> "toxiproxymqtt" [
+    likec4_id = "step-10";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>10</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">8. Restore Conduit: POST<BR/>/proxies/mqtt_idmz {"enabled": true}<BR/>Toxiproxy API :8474</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "eongateway" -> "toxiproxymqtt" [
+    likec4_id = "step-11";
+    style = "solid";
+    color = "#15803d";
+    fontcolor = "#bbfcd3";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>11</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">9. Drain SQLite FIFO (QoS 1 PUBACK,<BR/>is_historical=true)<BR/>Sparkplug B Historical Replay</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "toxiproxymqtt" -> "mosquitto" [
+    likec4_id = "step-12";
+    style = "solid";
+    color = "#15803d";
+    fontcolor = "#bbfcd3";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>12</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Deliver replayed backlog (:8883)<BR/>TCP / mTLS Proxy</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "historianingestor" -> "timescaledb" [
+    likec4_id = "step-13";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>13</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">10. Idempotent INSERT + CALL<BR/>refresh_continuous_aggregate(station_oee_hourly)<BR/>PostgreSQL 17 / TimescaleDB</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "grafana" -> "timescaledb" [
+    likec4_id = "step-14";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>14</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">11. Query reconciled station_oee_hourly<BR/>(grafana_reader, TLS)<BR/>PostgreSQL 17 (TLS)</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "nodered" -> "odoo" [
+    likec4_id = "step-15";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>15</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">12. Poll confirmed mrp.production orders<BR/>(JSON-RPC :8069)<BR/>HTTP / JSON-RPC</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "mosquitto" -> "nodered" [
+    likec4_id = "step-16";
+    style = "solid";
+    color = "#15803d";
+    fontcolor = "#bbfcd3";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>16</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">13. Publish Sparkplug DCMD work order<BR/>(mTLS :8883)<BR/>MQTT Sparkplug B (mTLS)</FONT></TD></TR></TABLE>>;
+    arrowtail = "normal";
+    dir = "back";
+  ];
+  "eongateway" -> "plantsim" [
+    likec4_id = "step-17";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>17</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">14. Apply new work_order_id &amp; target_qty<BR/>via /workorder<BR/>HTTP / JSON</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+}

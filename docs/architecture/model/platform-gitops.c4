@@ -5,18 +5,18 @@ model {
   extend homelab {
     gitops = subsystem 'GitOps Control Plane' {
       #gitops #sso-native
-      technology 'Argo CD App-of-Apps (34 Apps)'
+      technology 'Argo CD App-of-Apps (39 Apps)'
       icon tech:argocd
-      summary 'Continuous reconciliation of all 34 cluster platform apps and workloads from GitHub.'
+      summary 'Continuous reconciliation of all 39 cluster platform apps and ISA-95 workloads from GitHub.'
 
       argocd = ui 'Argo CD' {
         #gitops #sso-native
         technology 'https://argocd.lab.beavertech.xyz'
         icon tech:argocd
-        summary 'Root app homelab watches homelab-gitops/applications/ (34/34 Synced + Healthy); native OIDC via Pocket ID.'
+        summary 'Root app homelab watches homelab-gitops/applications/ (39 apps incl. 5 ISA-95 apps); native OIDC via Pocket ID.'
         description '''
           App-of-Apps GitOps engine managing all cluster platform services and workloads:
-          - 34/34 Argo CD applications `Synced` + `Healthy` (including `metallb` and root `homelab` drift resolved)
+          - 39 Argo CD applications (`homelab` root + 38 child apps including Phase B ISA-95 Purdue lab)
           - Local `admin` account disabled
           - Native OIDC login via [[homelab.identity.pocketId]] (`admins` group)
           - Auto-sync with `prune: true` and `selfHeal: true`
@@ -24,7 +24,7 @@ model {
         metadata {
           url 'https://argocd.lab.beavertech.xyz'
           root_app 'homelab'
-          apps '34/34 Synced & Healthy'
+          apps '39 (root + 38 child apps)'
           auth 'Native OIDC (local admin disabled)'
         }
       }
