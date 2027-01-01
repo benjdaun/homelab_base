@@ -13,14 +13,15 @@ graph LR
   Operator -. "`1. Resolve *.lab.beavertech.xyz`" .-> Cloudflare
   Cloudflare -. "`Returns 192.168.0.240`" .-> Operator
   Operator -- "`2. HTTPS request (TLS 1.3)`" --> HomelabIngressTraefik
-  HomelabIngressTraefik -- "`3a. Forward to Argo CD (or Vault)`" --> HomelabGitopsArgocd
+  HomelabIngressTraefik -- "`3a. Forward to Argo CD (or Vault / 
+Grafana)`" --> HomelabGitopsArgocd
   HomelabGitopsArgocd -. "`4a. Redirect for OIDC Authorization Code 
 + PKCE`" .-> HomelabIdentityPocketId
   HomelabIdentityPocketId -. "`5a. Verify passkey user & admins group`" .-> HomelabIdentityCrunchyPg
   HomelabIdentityCrunchyPg -. "`User record + admins group`" .-> HomelabIdentityPocketId
   HomelabIdentityPocketId -. "`6a. Issue signed OIDC ID Token (admins)`" .-> HomelabGitopsArgocd
   HomelabGitopsArgocd -. "`7a. Authenticated UI response`" .-> HomelabIngressTraefik
-  HomelabIngressTraefik -. "`8a. Render Argo CD / Vault UI`" .-> Operator
+  HomelabIngressTraefik -. "`8a. Render Argo CD / Vault / Grafana UI`" .-> Operator
   HomelabIngressTraefik -- "`3b. ForwardAuth check 
 (oauth2-proxy-auth-chain@kubernetescrd)`" --> HomelabIdentityOauth2Proxy
   HomelabIdentityOauth2Proxy -. "`4b. OIDC PKCE login (allowed-group: 

@@ -1,0 +1,214 @@
+// Homelab Private Development Platform — AI & Local SLM Platform
+// Promoted dri-render-device-plugin, llama-swap + llama.cpp Vulkan on beelink-amd,
+// turnkey LiteLLM Proxy at ai.lab.beavertech.xyz, and Crunchy PG 16 + pgvector 0.7.3.
+
+model {
+  extend homelab {
+    aiPlatform = subsystem 'AI & Local SLM Platform' {
+      #gpu
+      technology 'llama-swap • llama.cpp Vulkan • LiteLLM Proxy • Crunchy pgvector (ai-platform)'
+      icon tech:vulkan
+      summary 'On-cluster Vulkan SLM serving on beelink-amd, turnkey LiteLLM AI gateway, and Crunchy PG 16 pgvector RAG store.'
+
+      driPlugin = controller 'dri-render-device-plugin' {
+        #gpu
+        technology 'DaemonSet (beelink-amd) • count: 4 on /dev/dri/renderD128'
+        icon tech:amd
+        summary 'Promoted platform device plugin exposing 4 shared devic.es/dri-render GPU slots on beelink-amd.'
+        metadata {
+          namespace 'dri-render-device-plugin'
+          node 'beelink-amd'
+          resource 'devic.es/dri-render (count: 4)'
+        }
+      }
+
+      llamaSwap = workload 'llama-swap + llama.cpp Vulkan' {
+        #gpu
+        technology 'beelink-amd • 50Gi local-path PVC • model-sync-v1 • ttl: 900'
+        icon tech:vulkan
+        summary 'Resident Qwen3-Embedding-0.6B + on-demand Qwen3-30B-A3B / Qwen3-4B / Gemma-3-4B-it with 900s idle GTT unload.'
+        description '''
+          Runs on `beelink-amd` Radeon Vega 8 (`gfx90c`, dynamic `ttm.pages_limit`/`ttm.page_pool_size`
+          preserving an `18 GiB` OS floor):
+          - **Declarative Model Cache**: `50Gi` `local-path` PVC populated by SHA256-verified `model-sync-v1` Job (with optional `s3://ai-models/` mirror)
+          - **Resident Group**: `Qwen3-Embedding-0.6B` always warm for low-latency RAG embeddings
+          - **Hot-Swapped Chat/VLM Group (`ttl: 900`)**: `Qwen3-30B-A3B`, `Qwen3-4B`, `Gemma-3-4B-it` auto-unload after 15m idle so GTT RAM returns cleanly to K3s
+        '''
+        metadata {
+          node 'beelink-amd'
+          gpu_resource 'devic.es/dri-render (/dev/dri/renderD128)'
+          resident_model 'Qwen3-Embedding-0.6B'
+          swapped_models ['Qwen3-30B-A3B', 'Qwen3-4B', 'Gemma-3-4B-it']
+          cache_pvc '50Gi local-path (SHA256 model-sync-v1)'
+        }
+      }
+
+      litellm = gateway 'LiteLLM AI Proxy' {
+        technology 'https://ai.lab.beavertech.xyz • OpenAI API • OTel gen_ai.*'
+        icon bootstrap:cpu
+        summary 'Turnkey AI gateway (scheduled off beelink-amd) with virtual keys, routing, OTel gen_ai.* traces & Bearer /metrics/.'
+        description '''
+          Exposed at `https://ai.lab.beavertech.xyz` (replacing retired PoC `inference-failover`):
+          - Routes OpenAI-compatible requests across `llama-swap` (`beelink-amd`), optional Apple Silicon Mac upstream, and cloud providers
+          - Manages virtual API keys, budgets, and token tracking in [[homelab.aiPlatform.litellmPg]]
+          - Emits OpenTelemetry `gen_ai.*` traces to [[homelab.telemetry.otelAgent]] -> `telemetry-kafka` -> `Tempo`
+          - Exposes Bearer-authenticated `/metrics/` scraped directly by [[homelab.telemetry.prometheus]]
+        '''
+        metadata {
+          url 'https://ai.lab.beavertech.xyz'
+          namespace 'ai-platform'
+          placement 'Scheduled off beelink-amd'
+          tracing 'OTel gen_ai.* -> otel-agent -> telemetry-kafka -> Tempo'
+        }
+      }
+
+      litellmPg = database 'Crunchy PG 16 + pgvector' {
+        #ha
+        technology 'PostgresCluster/litellm-pg • PG 16 • pgvector 0.7.3 • pgBackRest'
+        icon tech:postgresql
+        summary 'Crunchy Postgres 16 cluster with pgvector 0.7.3 backing LiteLLM state, RAG embeddings, and Garage S3 backups.'
+        description '''
+          Managed by Crunchy Data Postgres Operator in `ai-platform`:
+          - Backs LiteLLM virtual keys, spend/usage logs, and standard `pgvector` `0.7.3` RAG collections
+          - Persistent volumes on [[homelab.storage.longhorn]] with automated `pgBackRest` `repo2` backups to [[homelab.storage.garage]] (`s3://pg-backups/`)
+        '''
+        metadata {
+          cluster 'PostgresCluster/litellm-pg'
+          extensions 'pgvector 0.7.3'
+          backups 'pgBackRest repo2 -> s3://pg-backups/'
+        }
+      }
+    }
+  }
+
+  // --- AI Platform Ingress, Secrets, Inference, Storage & Telemetry Relationships ---
+  operator -[https]-> homelab.aiPlatform.litellm 'Sends OpenAI API chat & embedding requests' {
+    technology 'HTTPS / Bearer Key'
+  }
+  homelab.ingress.traefik -[https]-> homelab.aiPlatform.litellm 'Routes ai.lab.beavertech.xyz (LiteLLM API & UI)'
+  homelab.secrets.eso -[sync]-> homelab.aiPlatform.litellm 'Syncs LiteLLM master/API keys & DB credentials'
+  homelab.aiPlatform.driPlugin -[sync]-> homelab.aiPlatform.llamaSwap 'Allocates devic.es/dri-render GPU slots'
+  homelab.aiPlatform.litellm -[https]-> homelab.aiPlatform.llamaSwap 'Routes local SLM & embedding requests' {
+    technology 'OpenAI HTTP API'
+  }
+  homelab.aiPlatform.litellm -> commandCenter.macInference 'Optional upstream route (Apple Silicon Mac)' {
+    technology 'HTTP :18081 (192.168.0.11:18081/v1)'
+  }
+  homelab.aiPlatform.litellm -> homelab.aiPlatform.litellmPg 'Stores virtual keys, spend logs & pgvector embeddings' {
+    technology 'PostgreSQL 16 (TLS)'
+  }
+  homelab.aiPlatform.litellmPg -[replication]-> homelab.storage.longhorn 'Persists litellm-pg & pgvector volumes'
+  homelab.aiPlatform.litellmPg -[https]-> homelab.storage.garage 'Ships pgBackRest repo2 backups (s3://pg-backups/)' {
+    technology 'HTTPS / S3 SigV4'
+  }
+  homelab.aiPlatform.llamaSwap -[https]-> homelab.storage.garage 'Optional GGUF mirror sync (s3://ai-models/)' {
+    technology 'HTTPS / S3 SigV4'
+  }
+  homelab.aiPlatform.litellm -[telemetry]-> homelab.telemetry.otelAgent 'Emits OTel gen_ai.* traces & spans' {
+    technology 'OTLP / HTTP (:4318)'
+  }
+  homelab.telemetry.prometheus -[telemetry]-> homelab.aiPlatform.litellm 'Scrapes Bearer-authenticated /metrics/'
+  homelab.telemetry.prometheus -[telemetry]-> homelab.aiPlatform.llamaSwap 'Scrapes llama-swap /metrics'
+}
+
+views {
+  // ===========================================================================
+  // 7. AI & Local SLM Platform (beelink-amd)
+  // ===========================================================================
+  view ai-platform {
+    title '07 — AI & Local SLM Platform (beelink-amd)'
+    description '''
+      Production `ai-platform` stack (replacing retired PoC `inference-failover`):
+      **LiteLLM Proxy** (`ai.lab.beavertech.xyz`, off `beelink-amd`) backed by **Crunchy PG 16 + pgvector 0.7.3**
+      (`litellm-pg`) routes local chat/embedding traffic to **llama-swap + llama.cpp Vulkan** on `beelink-amd`
+      Radeon Vega 8 (`dri-render-device-plugin` `count: 4`, `50Gi` `local-path` cache, `Qwen3-Embedding-0.6B` resident,
+      `Qwen3-30B-A3B`/`Qwen3-4B`/`Gemma-3-4B-it` hot-swapped `ttl: 900`), while emitting OTel `gen_ai.*` traces into
+      `otel-agent -> telemetry-kafka -> Tempo`. Click **LiteLLM AI Proxy** to view the end-to-end request & tracing flow.
+    '''
+
+    include
+      operator,
+      commandCenter.macInference,
+      homelab.ingress.traefik,
+      homelab.aiPlatform.*,
+      homelab.storage.longhorn,
+      homelab.storage.garage,
+      homelab.telemetry.otelAgent,
+      homelab.telemetry.prometheus,
+      homelab.telemetry.amdExporter
+
+    include homelab.aiPlatform.litellm with {
+      navigateTo ai-inference-flow
+    }
+    include homelab.aiPlatform.llamaSwap with {
+      navigateTo physical-network
+    }
+    include homelab.telemetry.otelAgent with {
+      navigateTo observability-pipeline
+    }
+
+    style homelab.aiPlatform {
+      color gpu-emerald
+      opacity 14%
+    }
+    style homelab.telemetry {
+      color indigo
+      opacity 14%
+    }
+    style homelab.storage {
+      color storage-teal
+      opacity 14%
+    }
+    style commandCenter.macInference {
+      color slate
+    }
+
+    autoLayout LeftRight 110 80
+  }
+
+  // ===========================================================================
+  // 7b. LiteLLM Routing, Vulkan SLM & GenAI Tracing Sequence (Dynamic View)
+  // ===========================================================================
+  dynamic view ai-inference-flow {
+    variant sequence
+
+    title '07b — LiteLLM Routing, Vulkan SLM & GenAI Tracing Flow'
+    description '''
+      End-to-end OpenAI API request through **LiteLLM Proxy** (`ai.lab.beavertech.xyz`),
+      hot-swapped **llama-swap + llama.cpp Vulkan** execution on `beelink-amd` Radeon Vega 8,
+      `litellm-pg` (`pgvector`) logging, and asynchronous OTel `gen_ai.*` trace delivery through
+      `otel-agent -> telemetry-kafka -> otel-ingestor -> Tempo -> Grafana`.
+    '''
+
+    operator -> homelab.ingress.traefik '1. POST https://ai.lab.beavertech.xyz/v1/chat/completions' {
+      technology 'HTTPS / Bearer Virtual Key'
+    }
+    homelab.ingress.traefik -> homelab.aiPlatform.litellm '2. Forward TLS-terminated API request'
+
+    homelab.aiPlatform.litellm -> homelab.aiPlatform.litellmPg '3. Validate virtual key & budget' {
+      technology 'PostgreSQL 16 (TLS)'
+    }
+    homelab.aiPlatform.litellm <- homelab.aiPlatform.litellmPg 'Key authorized'
+
+    homelab.aiPlatform.litellm -> homelab.aiPlatform.llamaSwap '4. Route to Qwen3-30B-A3B (or resident Qwen3-Embedding-0.6B)' {
+      technology 'OpenAI HTTP API'
+      notes '''
+        `llama-swap` keeps `Qwen3-Embedding-0.6B` warm and loads `Qwen3-30B-A3B` / `Qwen3-4B` /
+        `Gemma-3-4B-it` on demand on `beelink-amd` Vega 8 (`devic.es/dri-render`), unloading idle
+        chat models after `ttl: 900` so GTT RAM returns to Linux/K3s.
+      '''
+    }
+    homelab.aiPlatform.litellm <- homelab.aiPlatform.llamaSwap '5. Streamed Vulkan tokens'
+    homelab.ingress.traefik <- homelab.aiPlatform.litellm '6. Streamed OpenAI response'
+    operator <- homelab.ingress.traefik '7. 200 OK (streamed completion)'
+
+    parallel '8. Async Spend Logging & OTel GenAI Trace Pipeline' {
+      homelab.aiPlatform.litellm -> homelab.aiPlatform.litellmPg 'Record token usage & spend'
+      homelab.aiPlatform.litellm -> homelab.telemetry.otelAgent 'Emit OTel gen_ai.* span (OTLP)'
+    }
+    homelab.telemetry.otelAgent -> homelab.telemetry.telemetryKafka 'Publish zstd span to telemetry.traces.otlp'
+    homelab.telemetry.otelIngestor -> homelab.telemetry.telemetryKafka 'Consume trace batch'
+    homelab.telemetry.otelIngestor -> homelab.telemetry.tempo 'Store trace (7d S3 compaction)'
+    homelab.telemetry.grafana -> homelab.telemetry.tempo 'Inspect gen_ai.* trace & Vega 8 GPU dashboards'
+  }
+}

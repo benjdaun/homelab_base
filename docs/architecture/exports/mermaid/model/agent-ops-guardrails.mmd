@@ -1,0 +1,48 @@
+---
+title: "08 — Agentic Operations & Admission Guardrails"
+---
+graph LR
+  subgraph HomelabAgentOps["`Agentic Ops & Guardrails`"]
+    HomelabAgentOps.AgentObserver@{ shape: rectangle, label: "agent-observer (Read-Only)" }
+    HomelabAgentOps.AgentOperator@{ shape: rectangle, label: "agent-gitops-operator" }
+    HomelabAgentOps.AdmissionGuardrails@{ shape: rectangle, label: "ValidatingAdmissionPolicies" }
+  end
+  subgraph HomelabTelemetry["`Observability & Telemetry`"]
+    HomelabTelemetry.Grafana@{ shape: rounded, label: "Grafana" }
+    HomelabTelemetry.Prometheus@{ shape: rectangle, label: "Prometheus (kube-prometheus-stack)" }
+    HomelabTelemetry.Alertmanager@{ shape: rectangle, label: "Alertmanager & Triage Sink" }
+  end
+  subgraph HomelabGitops["`GitOps Control Plane`"]
+    HomelabGitops.Argocd@{ shape: rounded, label: "Argo CD" }
+  end
+  subgraph HomelabClusterCore["`K3s Cluster Core`"]
+    HomelabClusterCore.K3sServer@{ shape: rectangle, label: "K3s Control Plane & etcd" }
+  end
+  HomelabAgentOps.AgentObserver -. "`Reads workloads, events
+& pod logs (zero Secrets)`" .-> HomelabClusterCore.K3sServer
+  HomelabAgentOps.AgentOperator -. "`Runs scoped rollout
+restarts & bounded Jobs`" .-> HomelabClusterCore.K3sServer
+  HomelabAgentOps.AdmissionGuardrails -. "`Enforces 3 CEL admission
+policies at K8s API admission`" .-> HomelabClusterCore.K3sServer
+  HomelabAgentOps.AgentOperator -. "`Triggers Argo CD refresh
+& observes sync health`" .-> HomelabGitops.Argocd
+  HomelabGitops.Argocd -. "`Reconciles Helm &
+Kustomize manifests`" .-> HomelabClusterCore.K3sServer
+  HomelabAgentOps.AgentObserver -- "`Queries /api/v2/alerts
+& alert-triage-sink`" --> HomelabTelemetry.Alertmanager
+  HomelabAgentOps.AgentObserver -- "`Queries PromQL metrics`" --> HomelabTelemetry.Prometheus
+  HomelabTelemetry.Prometheus -. "`Fires PrometheusRule alerts`" .-> HomelabTelemetry.Alertmanager
+  HomelabAgentOps.AgentObserver -- "`Reads observability
+dashboards & traces`" --> HomelabTelemetry.Grafana
+  HomelabTelemetry.Grafana -. "`Queries PromQL & exemplars`" .-> HomelabTelemetry.Prometheus
+  classDef blue fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class HomelabAgentOps.AgentObserver,HomelabAgentOps.AgentOperator,HomelabTelemetry.Prometheus,HomelabTelemetry.Alertmanager blue
+  classDef security_violet fill:#7C3AED,stroke:#4e0cc3,color:#ffffff
+  class HomelabAgentOps.AdmissionGuardrails security_violet
+  classDef k3s_blue fill:#2563EB,stroke:#0042c2,color:#f1ffff
+  class HomelabTelemetry.Grafana,HomelabGitops.Argocd k3s_blue
+  classDef slate fill:#64748b,stroke:#475569,color:#f8fafc
+  class HomelabClusterCore.K3sServer slate
+  linkStyle 0,1,2,3,4 stroke:#6366f1
+  linkStyle 5,6,8 stroke:#3b82f6
+  linkStyle 7,9 stroke:#64748b,stroke-dasharray:8 4

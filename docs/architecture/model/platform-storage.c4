@@ -1,27 +1,29 @@
-// Homelab Private Development Platform — Distributed Storage
-// Longhorn v1.7.1 replicated block storage and Garage v2.6.0 3-node HA S3 object storage.
+// Homelab Private Development Platform — Distributed Storage & OCI Registry
+// Longhorn v1.7.1 replicated block storage, Garage v2.6.0 3-node HA S3, and Zot OCI Registry.
 
 model {
   extend homelab {
-    storage = subsystem 'Distributed Storage' {
+    storage = subsystem 'Distributed Storage & Registry' {
       #ha #sso-proxy
-      technology 'Longhorn v1.7.1 (Block) • Garage v2.6.0 (S3 Object)'
+      technology 'Longhorn v1.7.1 • Garage v2.6.0 (S3) • Zot OCI Registry'
       icon bootstrap:hdd-stack
-      summary 'Replicated block volumes (Longhorn) and 3-node HA S3 object storage & static hosting (Garage).'
+      summary 'Replicated block volumes (Longhorn), 3-node HA S3 object storage (Garage), and cluster OCI registry (Zot).'
 
       longhorn = database 'Longhorn' {
         #ha #sso-proxy
         technology 'https://longhorn.lab.beavertech.xyz • v1.7.1 • open-iscsi'
         icon bootstrap:hdd-network
-        summary '2-replica distributed block storage replicating over 10.10.0.0/24; UI behind oauth2-proxy.'
+        summary '2-replica distributed block storage (default + longhorn-local-best-effort) with Garage S3 BackupTarget.'
         description '''
-          Kubernetes `StorageClass` replicating block volumes (2 replicas) across nodes over
-          the `10.10.0.0/24` switch fabric (`open-iscsi`). Backs Vault, Crunchy Postgres, Kafka KRaft,
-          and telemetry volumes. Web UI protected by [[homelab.identity.oauth2Proxy]].
+          Kubernetes block storage replicating 2 copies across nodes over the `10.10.0.0/24` switch fabric (`open-iscsi`):
+          - **StorageClasses**: `longhorn` (replicated) and `longhorn-local-best-effort` (`2` replicas, `dataLocality: best-effort`) for Prometheus, `telemetry-kafka`, and WAL PVCs
+          - **Automated Backups**: `BackupTarget` pointed at [[homelab.storage.garage]] (`s3://longhorn-backups/`) with daily snapshots and weekly backups (retain 3)
+          - **Web UI**: Protected by [[homelab.identity.oauth2Proxy]] ForwardAuth
         '''
         metadata {
           url 'https://longhorn.lab.beavertech.xyz'
-          replicas '2'
+          storage_classes ['longhorn', 'longhorn-local-best-effort (dataLocality: best-effort)']
+          backup_target 's3://longhorn-backups/ (daily snapshot / weekly backup retain 3)'
           auth 'Traefik ForwardAuth (oauth2-proxy)'
         }
       }
@@ -30,26 +32,58 @@ model {
         #ha #sso-proxy
         technology 'v2.6.0 • s3.lab.beavertech.xyz (:3900) • Web (:3902) • local-path'
         icon bootstrap:bucket
-        summary '3-node HA S3-compatible object store (RF=3 across host zones) & native static web host.'
+        summary '3-node HA S3-compatible object store (RF=3, 9 buckets) & native static web host.'
         description '''
           3-replica `StatefulSet` pinned 1 pod per physical node (`beelink-amd`, `beelink-intel`, `dell`)
           on node-local SSDs (`local-path`) with `replication_factor = 3` and `consistency_mode = consistent`.
           - **S3 API (`:3900`)**: Exposed at `https://s3.lab.beavertech.xyz` (AWS SigV4 auth, region `garage`)
           - **Static Web (`:3902`)**: Serves `docs` bucket directly for `https://docs.lab.beavertech.xyz` behind [[homelab.identity.oauth2Proxy]]
+          - **Platform Buckets**: `docs`, `oci-registry`, `loki-chunks`, `tempo-traces`, `longhorn-backups`, `pg-backups`, `timescale-backups`, `vault-snapshots`, `ai-models`
           - **Independence**: Runs on `local-path` rather than Longhorn to avoid double replication and circular backup dependencies
         '''
         metadata {
           s3_api 'https://s3.lab.beavertech.xyz'
           web_endpoint 'Service/garage:3902 (root_domain .lab.beavertech.xyz)'
           replicas '3 (RF=3 across dell, beelink-intel, beelink-amd)'
+          buckets ['docs', 'oci-registry', 'loki-chunks', 'tempo-traces', 'longhorn-backups', 'pg-backups', 'timescale-backups', 'vault-snapshots', 'ai-models']
           storage_class 'local-path (50Gi data + 2Gi meta per node)'
+        }
+      }
+
+      zot = service 'Zot OCI Registry' {
+        technology 'https://registry.lab.beavertech.xyz • CNCF Zot • Garage S3'
+        icon tech:docker-icon
+        summary 'Cluster-wide CNCF OCI registry backed by Garage S3 with non-anonymous htpasswd auth, GC, UI, and metrics.'
+        description '''
+          Scheduled off `beelink-amd` in namespace `zot`:
+          - **Backing Store**: Garage S3 bucket `s3://oci-registry` with periodic garbage collection (GC)
+          - **Auth**: Non-anonymous `htpasswd` credentials synced from Vault via ESO; no `oauth2-proxy` on `/v2/` so K3s containerd pulls work seamlessly
+          - **Cluster Integration**: Configured in `/etc/rancher/k3s/registries.yaml` across all 3 nodes (pull-only credentials)
+          - **Observability**: Authenticated `/metrics` scraped directly by Prometheus
+        '''
+        metadata {
+          url 'https://registry.lab.beavertech.xyz'
+          namespace 'zot'
+          bucket 's3://oci-registry'
+          auth 'htpasswd (Vault/ESO, no ForwardAuth on /v2/)'
         }
       }
     }
   }
 
-  // --- Storage Secrets & Publishing Relationships ---
+  // --- Storage, Backup & Registry Relationships ---
   homelab.secrets.eso -[sync]-> homelab.storage.garage 'Syncs garage-secrets (RPC, admin, metrics tokens)'
+  homelab.secrets.eso -[sync]-> homelab.storage.zot 'Syncs Zot htpasswd & Garage S3 credentials'
+  homelab.ingress.traefik -[https]-> homelab.storage.zot 'Routes registry.lab.beavertech.xyz (htpasswd, no ForwardAuth)'
+  homelab.storage.zot -[https]-> homelab.storage.garage 'Persists OCI image layers in s3://oci-registry' {
+    technology 'HTTPS / S3 SigV4'
+  }
+  homelab.clusterCore.k3sServer -[https]-> homelab.storage.zot 'Pulls cluster images via /etc/rancher/k3s/registries.yaml' {
+    technology 'OCI / HTTPS (pull-only)'
+  }
+  homelab.storage.longhorn -[https]-> homelab.storage.garage 'BackupTarget daily snapshot / weekly backup (s3://longhorn-backups/)' {
+    technology 'HTTPS / S3 SigV4'
+  }
   commandCenter -[https]-> homelab.storage.garage 'Publishes LikeC4 portal via aws s3 sync (s3://docs/)' {
     technology 'S3 API / SigV4'
   }

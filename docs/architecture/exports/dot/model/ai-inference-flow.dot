@@ -1,0 +1,250 @@
+digraph {
+  likec4_viewId = "ai-inference-flow";
+  bgcolor = "transparent";
+  layout = "dot";
+  compound = true;
+  rankdir = "LR";
+  splines = "spline";
+  outputorder = "nodesfirst";
+  nodesep = 1.528;
+  ranksep = 1.667;
+  pad = 0.209;
+  fontname = "Arial";
+  ordering = "in";
+  graph [
+    fontsize = 20;
+    labeljust = "l";
+    labelloc = "t";
+  ];
+  edge [
+    arrowsize = 0.75;
+    fontname = "Arial";
+    fontsize = 14;
+    penwidth = 2;
+    color = "#64748b";
+    fontcolor = "#cbd5e1";
+    style = "dashed";
+  ];
+  node [
+    fontname = "Arial";
+    shape = "rect";
+    fillcolor = "#3b82f6";
+    fontcolor = "#eff6ff";
+    color = "#2563eb";
+    style = "filled";
+    penwidth = 0;
+  ];
+  "operator" [
+    likec4_id = "operator";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="2" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Platform Engineer</FONT></TD><TD ROWSPAN="2" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#c2f0c2">Operates the homelab via<BR/>Command Center Mac, GitOps<BR/>PRs, and SSO-protected UIs.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#428a4f";
+    fontcolor = "#f8fafc";
+    color = "#2d5d39";
+  ];
+  "traefik" [
+    likec4_id = "homelab.ingress.traefik";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Traefik Ingress</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#B6ECF7">LoadBalancer 192.168.0.240 •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#B6ECF7">Terminates TLS for<BR/>*.lab.beavertech.xyz, enforces<BR/>HTTP-&gt;HTTPS, and applies<BR/>SSO middleware.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#0284c7";
+    fontcolor = "#f0f9ff";
+    color = "#0369a1";
+  ];
+  "litellm" [
+    likec4_id = "homelab.aiPlatform.litellm";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">LiteLLM AI Proxy</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#B6ECF7">https://ai.lab.beavertech.xyz •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#B6ECF7">Turnkey AI gateway<BR/>(scheduled off beelink-amd)<BR/>with virtual keys, routing, OTel<BR/>gen_ai.* traces &amp; Bearer<BR/>/metrics/.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#0284c7";
+    fontcolor = "#f0f9ff";
+    color = "#0369a1";
+  ];
+  "litellmpg" [
+    likec4_id = "homelab.aiPlatform.litellmPg";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Crunchy PG<BR/>16 + pgvector</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f2ffff">PostgresCluster/litellm-pg • PG 16 •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f2ffff">Crunchy Postgres 16 cluster<BR/>with pgvector 0.7.3 backing<BR/>LiteLLM state, RAG<BR/>embeddings, and Garage S3<BR/>backups.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0";
+    width = 4.445;
+    height = 2.917;
+    fixedsize = true;
+    fillcolor = "#0D9488";
+    fontcolor = "#ffffff";
+    color = "#006f64";
+    penwidth = 2;
+    shape = "cylinder";
+  ];
+  "llamaswap" [
+    likec4_id = "homelab.aiPlatform.llamaSwap";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">llama-swap +<BR/>llama.cpp Vulkan</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#eeffff">beelink-amd • 50Gi local-path</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#eeffff">Resident Qwen3-<BR/>Embedding-0.6B + on-<BR/>demand Qwen3-30B-A3B /<BR/>Qwen3-4B / Gemma-3-4B-it<BR/>with 900s idle GTT unload.</FONT></TD></TR></TABLE>>;
+    margin = "0.389,0.223";
+    width = 4.584;
+    height = 2.723;
+    fixedsize = true;
+    fillcolor = "#059669";
+    fontcolor = "#ffffff";
+    color = "#007046";
+  ];
+  "otelagent" [
+    likec4_id = "homelab.telemetry.otelAgent";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">OTel Agent<BR/>(DaemonSet)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#bfdbfe">OpenTelemetry Collector •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#bfdbfe">Collects pod logs and<BR/>receives OTLP<BR/>traces/metrics/logs,<BR/>publishing zstd-compressed<BR/>records to telemetry-kafka.</FONT></TD></TR></TABLE>>;
+    margin = "0.389,0.223";
+    width = 4.584;
+    height = 2.723;
+    fixedsize = true;
+    fillcolor = "#3b82f6";
+    fontcolor = "#eff6ff";
+    color = "#2563eb";
+  ];
+  "otelingestor" [
+    likec4_id = "homelab.telemetry.otelIngestor";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">OTel Ingestor</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#bfdbfe">OpenTelemetry Collector •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#bfdbfe">Consumes telemetry-kafka<BR/>OTLP topics and fans out to<BR/>Loki, Tempo, and<BR/>Prometheus OTLP receiver.</FONT></TD></TR></TABLE>>;
+    margin = "0.389,0.223";
+    width = 4.584;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#3b82f6";
+    fontcolor = "#eff6ff";
+    color = "#2563eb";
+  ];
+  "telemetrykafka" [
+    likec4_id = "homelab.telemetry.telemetryKafka";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="96"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">telemetry-kafka<BR/>(KRaft)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f9b27c">Strimzi KRaft • 10Gi longhorn-</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f9b27c">Dedicated 1-node KRaft<BR/>telemetry buffer with 3 zstd<BR/>OTLP topics, JMX metrics,<BR/>and kafkaExporter.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.487;
+    fixedsize = true;
+    fillcolor = "#A35829";
+    fontcolor = "#FFE0C2";
+    color = "#7E451D";
+  ];
+  "grafana" [
+    likec4_id = "homelab.telemetry.grafana";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Grafana</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">https://grafana.lab.beavertech.xyz •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Unified cross-linked<BR/>Prom/Loki/Tempo portal plus<BR/>4 migrated GPU/inference<BR/>dashboards.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.306";
+    width = 4.445;
+    height = 2.514;
+    fixedsize = true;
+    fillcolor = "#2563EB";
+    fontcolor = "#f1ffff";
+    color = "#0042c2";
+  ];
+  "tempo" [
+    likec4_id = "homelab.telemetry.tempo";
+    likec4_level = 0;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Tempo (Single-Binary)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f2ffff">Garage S3 (s3://tempo-traces) • 7d</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f2ffff">Single-binary distributed<BR/>tracing backend with 7d S3<BR/>compaction and 2Gi Longhorn<BR/>WAL.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#0D9488";
+    fontcolor = "#ffffff";
+    color = "#006f64";
+    penwidth = 2;
+    shape = "cylinder";
+  ];
+  "operator" -> "traefik" [
+    likec4_id = "step-01";
+    style = "solid";
+    color = "#3b82f6";
+    fontcolor = "#eff5fd";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>0</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">1. POST<BR/>https://ai.lab.beavertech.xyz/v1/chat/completions<BR/>HTTPS / Bearer Virtual Key</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "traefik" -> "litellm" [
+    likec4_id = "step-02";
+    style = "solid";
+    color = "#3b82f6";
+    fontcolor = "#eff5fd";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>1</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">2. Forward TLS-terminated API request<BR/>HTTPS / TLS 1.3</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "litellm" -> "litellmpg" [
+    likec4_id = "step-03";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>2</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">3. Validate virtual key &amp; budget<BR/>PostgreSQL 16 (TLS)</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "litellm" -> "litellmpg" [
+    likec4_id = "step-04";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>3</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Key authorized</FONT></TD></TR></TABLE>>;
+    arrowtail = "normal";
+    dir = "back";
+  ];
+  "litellm" -> "llamaswap" [
+    likec4_id = "step-05";
+    style = "solid";
+    color = "#3b82f6";
+    fontcolor = "#eff5fd";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>4</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">4. Route to Qwen3-30B-A3B (or resident<BR/>Qwen3-Embedding-0.6B)<BR/>OpenAI HTTP API</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "litellm" -> "llamaswap" [
+    likec4_id = "step-06";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>5</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">5. Streamed Vulkan tokens</FONT></TD></TR></TABLE>>;
+    arrowtail = "normal";
+    dir = "back";
+  ];
+  "traefik" -> "litellm" [
+    likec4_id = "step-07";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>6</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">6. Streamed OpenAI response</FONT></TD></TR></TABLE>>;
+    arrowtail = "normal";
+    dir = "back";
+  ];
+  "operator" -> "traefik" [
+    likec4_id = "step-08";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>7</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">7. 200 OK (streamed completion)</FONT></TD></TR></TABLE>>;
+    arrowtail = "normal";
+    dir = "back";
+  ];
+  "litellm" -> "litellmpg" [
+    likec4_id = "step-09:par.01";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>8</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Record token usage &amp; spend<BR/>PostgreSQL 16 (TLS)</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "litellm" -> "otelagent" [
+    likec4_id = "step-09:par.02";
+    style = "dotted";
+    color = "#64748b";
+    fontcolor = "#cbd5e1";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>9</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Emit OTel gen_ai.* span (OTLP)<BR/>OTLP / HTTP (:4318)</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "otelagent" -> "telemetrykafka" [
+    likec4_id = "step-10";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>10</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Publish zstd span to<BR/>telemetry.traces.otlp<BR/>Kafka / otlp_proto (zstd)</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "otelingestor" -> "telemetrykafka" [
+    likec4_id = "step-11";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>11</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Consume trace batch<BR/>Kafka Consumer Group</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "otelingestor" -> "tempo" [
+    likec4_id = "step-12";
+    style = "solid";
+    color = "#3b82f6";
+    fontcolor = "#eff5fd";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>12</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Store trace (7d S3 compaction)<BR/>HTTPS / TLS 1.3</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+  "grafana" -> "tempo" [
+    likec4_id = "step-13";
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>13</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Inspect gen_ai.* trace &amp; Vega 8 GPU<BR/>dashboards<BR/>TraceQL / HTTP</FONT></TD></TR></TABLE>>;
+    arrowhead = "normal";
+  ];
+}

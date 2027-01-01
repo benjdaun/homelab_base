@@ -1,6 +1,6 @@
 # Homelab Architecture Portal (LikeC4)
 
-Interactive C4 architecture-as-code documentation for the **3-node HA K3s Private Development Platform** (`v1.37.4+k3s1`), built with [LikeC4](https://likec4.dev/) and served at **https://docs.lab.beavertech.xyz/** (protected by Pocket ID SSO via `oauth2-proxy`).
+Interactive C4 architecture-as-code documentation for the **3-node HA K3s Private Development Platform** (`v1.37.4+k3s1`, 34 Argo CD apps), built with [LikeC4](https://likec4.dev/) and served at **https://docs.lab.beavertech.xyz/** (protected by Pocket ID SSO via `oauth2-proxy`).
 
 ## Prerequisites
 
@@ -32,18 +32,19 @@ docs/architecture/
 ├── likec4.config.json          # Project metadata (homelab-platform), defaults, exclusions
 ├── spec.c4                     # Element kinds, deployment kinds, relationship kinds, colors, tags
 ├── model/
-│   ├── landscape.c4            # Operator, Command Center Mac, external perimeter, homelab & clusterCore
-│   ├── platform-gitops.c4      # Argo CD & GitOps relationships (via extend homelab)
+│   ├── landscape.c4            # Operator, Command Center Mac, external perimeter, homelab & clusterCore (incl. Strimzi)
+│   ├── platform-gitops.c4      # Argo CD (34 apps) & GitOps relationships (via extend homelab)
 │   ├── platform-edge.c4        # MetalLB, Traefik, cert-manager, trust-manager, Docs Portal
-│   ├── platform-identity.c4    # Pocket ID v3, Crunchy Postgres HA, oauth2-proxy
-│   ├── platform-secrets.c4     # HashiCorp Vault 2.2.3, External Secrets Operator
-│   ├── platform-storage.c4     # Longhorn v1.7.1 block storage & Garage v2.6.0 3-node HA S3 object storage
-│   └── platform-telemetry.c4   # Prometheus, Grafana, AMD GPU Metrics Exporter
+│   ├── platform-identity.c4    # Pocket ID v3, Crunchy Postgres HA (pgBackRest repo2), oauth2-proxy
+│   ├── platform-secrets.c4     # HashiCorp Vault 2.2.3, nightly S3 backup CronJob, External Secrets Operator
+│   ├── platform-storage.c4     # Longhorn v1.7.1 (best-effort SC + S3 backups), Garage v2.6.0 (9 buckets), Zot OCI Registry
+│   ├── platform-telemetry.c4   # Production observability: OTel Agent -> telemetry-kafka -> OTel Ingestor -> LGTM + Grafana OIDC + view 06
+│   ├── platform-ai.c4          # dri-render-device-plugin, llama-swap Vulkan, LiteLLM Proxy, Crunchy pgvector + views 07 & 07b
+│   └── platform-agent-ops.c4   # agent-observer, agent-gitops-operator, 3 native ValidatingAdmissionPolicies + view 08
 ├── workloads/
-│   ├── kafka-lab.c4            # Strimzi, Kafka 4.4.0, KafkaTrustRollout, clients + secrets-kafka-pki & kafka-ca-rotation-flow views
-│   └── inference-failover.c4   # InferenceFailover CRD/Gateway, Vulkan standby + inference-observability & inference-failover-flow views
+│   └── kafka-lab.c4            # Parked Kafka 4.4.0 KRaft mTLS CA rotation lab + views 05 & 05b
 ├── deployment/
-│   └── physical-network.c4     # Dual-network split (Wi-Fi LAN vs Switch mesh), 3 Pop!_OS nodes, VIPs, K3s runtime, Vega 8 GPU
+│   └── physical-network.c4     # Dual-network split (Wi-Fi LAN vs Switch mesh), 3 Pop!_OS nodes, dynamic TTM GTT, registries.yaml
 ├── views/
 │   ├── overview.c4             # index (01 Platform Landscape) & platform-containers (02 Core Platform Services)
 │   ├── physical.c4             # physical-network (03 Physical Hardware & Dual-Network Deployment)
@@ -62,8 +63,10 @@ docs/architecture/
 | `ingress-sso-flow` | 04 — Ingress, TLS & SSO Authentication Flow | Dynamic (Sequence) | `views/ingress-sso.c4` |
 | `secrets-kafka-pki` | 05 — Secrets, Vault PKI & Kafka mTLS Rotation | Element | `workloads/kafka-lab.c4` |
 | `kafka-ca-rotation-flow` | 05b — Kafka Zero-Downtime CA Rotation Flow | Dynamic (Sequence) | `workloads/kafka-lab.c4` |
-| `inference-observability` | 06 — AI Inference Failover & Observability | Element | `workloads/inference-failover.c4` |
-| `inference-failover-flow` | 06b — AI Inference Automatic Failover Flow | Dynamic (Sequence) | `workloads/inference-failover.c4` |
+| `observability-pipeline` | 06 — Production Observability & OTel-Kafka Pipeline | Element | `model/platform-telemetry.c4` |
+| `ai-platform` | 07 — AI & Local SLM Platform (beelink-amd) | Element | `model/platform-ai.c4` |
+| `ai-inference-flow` | 07b — LiteLLM Routing, Vulkan SLM & GenAI Tracing Flow | Dynamic (Sequence) | `model/platform-ai.c4` |
+| `agent-ops-guardrails` | 08 — Agentic Operations & Admission Guardrails | Element | `model/platform-agent-ops.c4` |
 
 ## Adding a New Service / Workload
 
@@ -93,7 +96,7 @@ To document a new platform subsystem or workload without touching existing monol
 
    views {
      view my-workload {
-       title '07 — My New Workload'
+       title '09 — My New Workload'
        include homelab.ingress.traefik, homelab.myWorkload.*, homelab.storage.longhorn
        autoLayout LeftRight 110 80
      }

@@ -17,7 +17,7 @@ model {
         description '''
           Central OIDC Identity Provider for `*.lab.beavertech.xyz`:
           - Issues OIDC tokens with `admins` group claim (passkeys + PKCE)
-          - Native OIDC clients: [[homelab.gitops.argocd]] and [[homelab.secrets.vault]]
+          - Native OIDC clients: [[homelab.gitops.argocd]], [[homelab.secrets.vault]], and [[homelab.telemetry.grafana]]
           - Shared ForwardAuth client: [[homelab.identity.oauth2Proxy]]
         '''
         metadata {
@@ -30,12 +30,12 @@ model {
         #ha
         technology 'PostgresCluster/pocket-id-pg • PG 16 (2 replicas) • pgBackRest'
         icon tech:postgresql
-        summary '2-replica HA PostgreSQL 16 cluster managed by Crunchy Data Operator with pgBackRest backups.'
+        summary '2-replica HA PostgreSQL 16 cluster managed by Crunchy Data Operator with Garage S3 pgBackRest backups.'
         description '''
           Managed by Crunchy Data Postgres Operator (`crunchy-data-pg-operator`):
           - 2-replica HA PostgreSQL 16 (`pocket-id-pg`)
           - Persistent volumes provisioned on [[homelab.storage.longhorn]]
-          - Scheduled backups via pgBackRest
+          - Automated off-volume backups via `pgBackRest` `repo2` over HTTPS to [[homelab.storage.garage]] (`s3://pg-backups/`)
         '''
       }
 
@@ -65,5 +65,8 @@ model {
   homelab.identity.pocketId -> homelab.identity.crunchyPg 'Stores users, passkeys & OIDC clients' {
     technology 'PostgreSQL 16 (TLS)'
   }
-  homelab.identity.crunchyPg -[replication]-> homelab.storage.longhorn 'Persists PG 16 data & pgBackRest volumes'
+  homelab.identity.crunchyPg -[replication]-> homelab.storage.longhorn 'Persists PG 16 data & local pgBackRest volumes'
+  homelab.identity.crunchyPg -[https]-> homelab.storage.garage 'Ships pgBackRest repo2 backups (s3://pg-backups/)' {
+    technology 'HTTPS / S3 SigV4'
+  }
 }

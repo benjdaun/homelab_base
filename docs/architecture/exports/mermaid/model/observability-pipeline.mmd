@@ -1,0 +1,90 @@
+---
+title: "06 — Production Observability & OTel-Kafka Pipeline"
+---
+graph LR
+  subgraph HomelabClusterCore["`K3s Cluster Core`"]
+    HomelabClusterCore.Strimzi@{ shape: rectangle, label: "Strimzi Operator 1.4.0" }
+  end
+  subgraph HomelabTelemetry["`Observability & Telemetry`"]
+    HomelabTelemetry.OtelIngestor@{ shape: rectangle, label: "OTel Ingestor" }
+    HomelabTelemetry.Grafana@{ shape: rounded, label: "Grafana" }
+    HomelabTelemetry.Prometheus@{ shape: rectangle, label: "Prometheus (kube-prometheus-stack)" }
+    HomelabTelemetry.Loki@{ shape: disk, label: "Loki (Single-Binary)" }
+    HomelabTelemetry.Tempo@{ shape: disk, label: "Tempo (Single-Binary)" }
+    HomelabTelemetry.Alertmanager@{ shape: rectangle, label: "Alertmanager & Triage Sink" }
+    HomelabTelemetry.AmdExporter@{ shape: rectangle, label: "AMD GPU Metrics Exporter" }
+    HomelabTelemetry.OtelAgent@{ shape: rectangle, label: "OTel Agent (DaemonSet)" }
+    HomelabTelemetry.TelemetryKafka@{ shape: horizontal-cylinder, label: "telemetry-kafka (KRaft)" }
+  end
+  subgraph HomelabIdentity["`Identity & SSO`"]
+    HomelabIdentity.PocketId@{ shape: rectangle, label: "Pocket ID v3" }
+  end
+  subgraph HomelabAiPlatform["`AI & Local SLM Platform`"]
+    HomelabAiPlatform.Litellm@{ shape: rectangle, label: "LiteLLM AI Proxy" }
+  end
+  subgraph HomelabStorage["`Distributed Storage & Registry`"]
+    HomelabStorage.Longhorn@{ shape: disk, label: "Longhorn" }
+    HomelabStorage.Zot@{ shape: rectangle, label: "Zot OCI Registry" }
+    HomelabStorage.Garage@{ shape: disk, label: "Garage S3" }
+  end
+  HomelabClusterCore.Strimzi -. "`Reconciles telemetry-
+kafka KRaft broker`" .-> HomelabTelemetry.TelemetryKafka
+  HomelabTelemetry.OtelAgent -. "`Publishes zstd OTLP
+logs, traces & metrics`" .-> HomelabTelemetry.TelemetryKafka
+  HomelabTelemetry.Prometheus -. "`Scrapes OTel Agent queue health`" .-> HomelabTelemetry.OtelAgent
+  HomelabTelemetry.OtelIngestor -. "`Consumes telemetry.*.otlp topics`" .-> HomelabTelemetry.TelemetryKafka
+  HomelabTelemetry.Prometheus -. "`Direct scrape: JMX
+& kafkaExporter lag`" .-> HomelabTelemetry.TelemetryKafka
+  HomelabTelemetry.OtelIngestor -- "`Pushes OTLP metrics
+(OTLP receiver)`" --> HomelabTelemetry.Prometheus
+  HomelabTelemetry.OtelIngestor -- "`Pushes structured logs`" --> HomelabTelemetry.Loki
+  HomelabTelemetry.OtelIngestor -- "`Pushes OTLP distributed traces`" --> HomelabTelemetry.Tempo
+  HomelabTelemetry.Prometheus -. "`Scrapes OTel Ingestor
+queue health`" .-> HomelabTelemetry.OtelIngestor
+  HomelabTelemetry.Prometheus -. "`Fires PrometheusRule alerts`" .-> HomelabTelemetry.Alertmanager
+  HomelabTelemetry.Prometheus -. "`Scrapes Radeon
+Vega 8 GPU metrics`" .-> HomelabTelemetry.AmdExporter
+  HomelabTelemetry.Grafana -. "`Queries PromQL & exemplars`" .-> HomelabTelemetry.Prometheus
+  HomelabTelemetry.Grafana -. "`Queries LogQL (trace_id linked)`" .-> HomelabTelemetry.Loki
+  HomelabTelemetry.Grafana -. "`Queries TraceQL & GenAI spans`" .-> HomelabTelemetry.Tempo
+  HomelabTelemetry.TelemetryKafka -- "`10Gi longhorn-local-best-
+effort log PVC`" --> HomelabStorage.Longhorn
+  HomelabTelemetry.Prometheus -- "`20Gi longhorn-local-best-
+effort TSDB`" --> HomelabStorage.Longhorn
+  HomelabTelemetry.Loki -- "`2Gi WAL PVC (longhorn-
+local-best-effort)`" --> HomelabStorage.Longhorn
+  HomelabTelemetry.Tempo -- "`2Gi WAL PVC (longhorn-
+local-best-effort)`" --> HomelabStorage.Longhorn
+  HomelabTelemetry.Loki -- "`Compacts 14d chunks
+to s3://loki-chunks`" --> HomelabStorage.Garage
+  HomelabTelemetry.Tempo -- "`Compacts 7d traces
+to s3://tempo-traces`" --> HomelabStorage.Garage
+  HomelabStorage.Longhorn -- "`BackupTarget daily
+snapshot / weekly backup
+(s3://longhorn-backups/)`" --> HomelabStorage.Garage
+  HomelabTelemetry.Prometheus -. "`Direct authenticated
+scrape (/metrics)`" .-> HomelabStorage.Zot
+  HomelabStorage.Zot -- "`Persists OCI image
+layers in s3://oci-registry`" --> HomelabStorage.Garage
+  HomelabTelemetry.Prometheus -. "`Scrapes Bearer-
+authenticated /metrics/`" .-> HomelabAiPlatform.Litellm
+  HomelabAiPlatform.Litellm -. "`Emits OTel gen_ai.* traces & spans`" .-> HomelabTelemetry.OtelAgent
+  HomelabTelemetry.Grafana -. "`Native OIDC login (admins group)`" .-> HomelabIdentity.PocketId
+  classDef security_violet fill:#7C3AED,stroke:#4e0cc3,color:#ffffff
+  class HomelabClusterCore.Strimzi security_violet
+  classDef blue fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class HomelabTelemetry.OtelIngestor,HomelabTelemetry.Prometheus,HomelabTelemetry.Alertmanager,HomelabTelemetry.AmdExporter,HomelabIdentity.PocketId,HomelabTelemetry.OtelAgent,HomelabStorage.Zot blue
+  classDef k3s_blue fill:#2563EB,stroke:#0042c2,color:#f1ffff
+  class HomelabTelemetry.Grafana k3s_blue
+  classDef storage_teal fill:#0D9488,stroke:#006f64,color:#ffffff
+  class HomelabTelemetry.Loki,HomelabTelemetry.Tempo,HomelabStorage.Longhorn,HomelabStorage.Garage storage_teal
+  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class HomelabAiPlatform.Litellm sky
+  classDef amber fill:#A35829,stroke:#7E451D,color:#FFE0C2
+  class HomelabTelemetry.TelemetryKafka amber
+  linkStyle 0 stroke:#6366f1
+  linkStyle 1,3,9,11,12,13 stroke:#64748b,stroke-dasharray:8 4
+  linkStyle 2,4,8,10,21,23,24 stroke:#64748b
+  linkStyle 5,6,7,18,19,20,22 stroke:#3b82f6
+  linkStyle 14,15,16,17 stroke:#0a6f66
+  linkStyle 25 stroke:#b45309,stroke-dasharray:8 4

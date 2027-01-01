@@ -11,8 +11,10 @@ views {
     description '''
       End-to-end HTTPS ingress and Pocket ID v3 SSO flow for `*.lab.beavertech.xyz`:
       Cloudflare DNS (`192.168.0.240`) -> MetalLB L2 -> Traefik TLS (Let's Encrypt DNS-01),
-      followed by both **Native OIDC** (Argo CD / Vault) and **ForwardAuth SSO**
+      followed by both **Native OIDC** (Argo CD / Vault / Grafana) and **ForwardAuth SSO**
       (`oauth2-proxy-auth-chain@kubernetescrd` -> Longhorn / Docs Portal).
+      Machine APIs (`registry.lab.beavertech.xyz`, `ai.lab.beavertech.xyz`, `s3.lab.beavertech.xyz`)
+      bypass `oauth2-proxy` and enforce native `htpasswd`, Bearer virtual keys, or AWS SigV4.
     '''
 
     operator -> cloudflare '1. Resolve *.lab.beavertech.xyz' {
@@ -34,14 +36,15 @@ views {
     }
 
     alt 'SSO Integration Mode' {
-      when 'Native OIDC (Argo CD / Vault)' {
-        homelab.ingress.traefik -> homelab.gitops.argocd '3a. Forward to Argo CD (or Vault)' {
+      when 'Native OIDC (Argo CD / Vault / Grafana)' {
+        homelab.ingress.traefik -> homelab.gitops.argocd '3a. Forward to Argo CD (or Vault / Grafana)' {
           technology 'HTTPS / Internal Service'
         }
         homelab.gitops.argocd -> homelab.identity.pocketId '4a. Redirect for OIDC Authorization Code + PKCE' {
           technology 'OIDC (id.lab.beavertech.xyz)'
           notes '''
-            Argo CD (local `admin` disabled) and Vault both integrate natively with Pocket ID v3.
+            Argo CD (local `admin` disabled), Vault, and Grafana (`grafana.lab.beavertech.xyz`)
+            all integrate natively with Pocket ID v3 (`admins` group).
           '''
         }
         homelab.identity.pocketId -> homelab.identity.crunchyPg '5a. Verify passkey user & admins group' {
@@ -50,7 +53,7 @@ views {
         homelab.identity.pocketId <- homelab.identity.crunchyPg 'User record + admins group'
         homelab.gitops.argocd <- homelab.identity.pocketId '6a. Issue signed OIDC ID Token (admins)'
         homelab.ingress.traefik <- homelab.gitops.argocd '7a. Authenticated UI response'
-        operator <- homelab.ingress.traefik '8a. Render Argo CD / Vault UI'
+        operator <- homelab.ingress.traefik '8a. Render Argo CD / Vault / Grafana UI'
       }
 
       else 'ForwardAuth SSO (Longhorn / Docs Portal)' {

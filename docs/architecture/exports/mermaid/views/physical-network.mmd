@@ -2,50 +2,73 @@
 title: "03 — Physical Hardware & Dual-Network Topology"
 ---
 graph TB
-  subgraph LanWifi["`Wi-Fi LAN (192.168.0.0/24)`"]
-    LanWifi.MacWorkstation@{ shape: rounded, label: "Command Center (Mac)" }
-    LanWifi.K3sVip@{ shape: rectangle, label: "Keepalived K3s API VIP" }
-    LanWifi.MetallbPool@{ shape: rectangle, label: "MetalLB L2 VIP Pool" }
-    LanWifi.FizzRouter@{ shape: rectangle, label: "Fizz Router Gateway" }
-  end
   subgraph SwitchMesh["`Unmanaged Ethernet Switch (10.10.0.0/24)`"]
     subgraph SwitchMesh.BeelinkAmd["`beelink-amd`"]
       subgraph SwitchMesh.BeelinkAmd.K3sAmd["`K3s Node (control-plane, etcd)`"]
         SwitchMesh.BeelinkAmd.K3sAmd.K3s@{ shape: rectangle, label: "K3s Control Plane & etcd" }
-        SwitchMesh.BeelinkAmd.K3sAmd.Garage@{ shape: disk, label: "Garage S3" }
         SwitchMesh.BeelinkAmd.K3sAmd.Flannel@{ shape: rectangle, label: "Flannel VXLAN CNI" }
+        SwitchMesh.BeelinkAmd.K3sAmd.AmdExporter@{ shape: rectangle, label: "AMD GPU Metrics Exporter" }
         SwitchMesh.BeelinkAmd.K3sAmd.Storage@{ shape: disk, label: "Longhorn" }
-        SwitchMesh.BeelinkAmd.K3sAmd.Registry@{ shape: rectangle, label: "Local Container Registry" }
-        SwitchMesh.BeelinkAmd.K3sAmd.Llama@{ shape: rectangle, label: "llama.cpp Vulkan Standby" }
+        SwitchMesh.BeelinkAmd.K3sAmd.DriPlugin@{ shape: rectangle, label: "dri-render-device-plugin" }
+        SwitchMesh.BeelinkAmd.K3sAmd.Llama@{ shape: rectangle, label: "llama-swap + llama.cpp Vulkan" }
+        SwitchMesh.BeelinkAmd.K3sAmd.Garage@{ shape: disk, label: "Garage S3" }
       end
       SwitchMesh.BeelinkAmd.Vega8@{ shape: rectangle, label: "Radeon Vega 8 (gfx90c)" }
     end
     subgraph SwitchMesh.BeelinkIntel["`beelink-intel`"]
       subgraph SwitchMesh.BeelinkIntel.K3sIntel["`K3s Node (control-plane, etcd)`"]
+        SwitchMesh.BeelinkIntel.K3sIntel.K3s@{ shape: rectangle, label: "K3s Control Plane & etcd" }
+        SwitchMesh.BeelinkIntel.K3sIntel.Zot@{ shape: rectangle, label: "Zot OCI Registry" }
+        SwitchMesh.BeelinkIntel.K3sIntel.Prometheus@{ shape: rectangle, label: "Prometheus (kube-prometheus-stack)" }
+        SwitchMesh.BeelinkIntel.K3sIntel.PocketId@{ shape: rectangle, label: "Pocket ID v3" }
+        SwitchMesh.BeelinkIntel.K3sIntel.Grafana@{ shape: rounded, label: "Grafana" }
+        SwitchMesh.BeelinkIntel.K3sIntel.Flannel@{ shape: rectangle, label: "Flannel VXLAN CNI" }
         SwitchMesh.BeelinkIntel.K3sIntel.Traefik@{ shape: rectangle, label: "Traefik Ingress" }
         SwitchMesh.BeelinkIntel.K3sIntel.Storage@{ shape: disk, label: "Longhorn" }
         SwitchMesh.BeelinkIntel.K3sIntel.Garage@{ shape: disk, label: "Garage S3" }
-        SwitchMesh.BeelinkIntel.K3sIntel.PocketId@{ shape: rectangle, label: "Pocket ID v3" }
-        SwitchMesh.BeelinkIntel.K3sIntel.K3s@{ shape: rectangle, label: "K3s Control Plane & etcd" }
-        SwitchMesh.BeelinkIntel.K3sIntel.Flannel@{ shape: rectangle, label: "Flannel VXLAN CNI" }
       end
     end
     subgraph SwitchMesh.Dell["`dell`"]
       subgraph SwitchMesh.Dell.K3sDell["`K3s Node (control-plane, etcd)`"]
         SwitchMesh.Dell.K3sDell.Argocd@{ shape: rounded, label: "Argo CD" }
         SwitchMesh.Dell.K3sDell.K3s@{ shape: rectangle, label: "K3s Control Plane & etcd" }
-        SwitchMesh.Dell.K3sDell.Vault@{ shape: rectangle, label: "HashiCorp Vault" }
         SwitchMesh.Dell.K3sDell.Storage@{ shape: disk, label: "Longhorn" }
+        SwitchMesh.Dell.K3sDell.TelemetryKafka@{ shape: horizontal-cylinder, label: "telemetry-kafka (KRaft)" }
+        SwitchMesh.Dell.K3sDell.Loki@{ shape: disk, label: "Loki (Single-Binary)" }
+        SwitchMesh.Dell.K3sDell.Tempo@{ shape: disk, label: "Tempo (Single-Binary)" }
+        SwitchMesh.Dell.K3sDell.Vault@{ shape: rectangle, label: "HashiCorp Vault" }
+        SwitchMesh.Dell.K3sDell.Litellm@{ shape: rectangle, label: "LiteLLM AI Proxy" }
         SwitchMesh.Dell.K3sDell.Garage@{ shape: disk, label: "Garage S3" }
         SwitchMesh.Dell.K3sDell.Flannel@{ shape: rectangle, label: "Flannel VXLAN CNI" }
       end
     end
   end
+  subgraph LanWifi["`Wi-Fi LAN (192.168.0.0/24)`"]
+    LanWifi.MacWorkstation@{ shape: rounded, label: "Command Center (Mac)" }
+    LanWifi.K3sVip@{ shape: rectangle, label: "Keepalived K3s API VIP" }
+    LanWifi.MetallbPool@{ shape: rectangle, label: "MetalLB L2 VIP Pool" }
+    LanWifi.FizzRouter@{ shape: rectangle, label: "Fizz Router Gateway" }
+  end
   LanWifi.MacWorkstation -. "`kubectl / K8s API (:6443)`" .-> LanWifi.K3sVip
   LanWifi.MacWorkstation -. "`HTTPS *.lab.beavertech.xyz`" .-> LanWifi.MetallbPool
+  SwitchMesh.BeelinkAmd.K3sAmd.Storage -- "`BackupTarget daily
+snapshot / weekly backup
+(s3://longhorn-backups/)`" --> SwitchMesh.BeelinkAmd.K3sAmd.Garage
+  SwitchMesh.BeelinkAmd.K3sAmd.Llama -- "`Optional GGUF mirror
+sync (s3://ai-models/)`" --> SwitchMesh.BeelinkAmd.K3sAmd.Garage
+  SwitchMesh.BeelinkAmd.K3sAmd.DriPlugin -. "`Allocates devic.es/dri-
+render GPU slots`" .-> SwitchMesh.BeelinkAmd.K3sAmd.Llama
   SwitchMesh.BeelinkAmd.K3sAmd.Llama -. "`Vulkan compute
 (devic.es/dri-render)`" .-> SwitchMesh.BeelinkAmd.Vega8
   LanWifi.MetallbPool -. "`L2 ARP 192.168.0.240`" .-> SwitchMesh.BeelinkIntel.K3sIntel.Traefik
+  SwitchMesh.BeelinkIntel.K3sIntel.Storage -- "`BackupTarget daily
+snapshot / weekly backup
+(s3://longhorn-backups/)`" --> SwitchMesh.BeelinkIntel.K3sIntel.Garage
+  SwitchMesh.Dell.K3sDell.Storage -- "`BackupTarget daily
+snapshot / weekly backup
+(s3://longhorn-backups/)`" --> SwitchMesh.Dell.K3sDell.Garage
+  SwitchMesh.Dell.K3sDell.Litellm -. "`Optional upstream route
+(Apple Silicon Mac)`" .-> LanWifi.MacWorkstation
   SwitchMesh -. "`Default route & internet
 egress (Wi-Fi NICs)`" .-> LanWifi.FizzRouter
   LanWifi.K3sVip -. "`VRRP unicast`" .-> SwitchMesh.BeelinkAmd.K3sAmd
@@ -54,19 +77,23 @@ egress (Wi-Fi NICs)`" .-> LanWifi.FizzRouter
   LanWifi.K3sVip -. "`VRRP unicast`" .-> SwitchMesh.Dell.K3sDell
   SwitchMesh.BeelinkAmd.K3sAmd -- "`etcd / Flannel / Longhorn / Garage`" --> SwitchMesh.Dell.K3sDell
   SwitchMesh.BeelinkIntel.K3sIntel -- "`etcd / Flannel / Longhorn / Garage`" --> SwitchMesh.Dell.K3sDell
-  classDef k3s_blue fill:#2563EB,stroke:#0042c2,color:#f1ffff
-  class LanWifi.MacWorkstation,SwitchMesh.Dell.K3sDell.Argocd k3s_blue
-  classDef amber fill:#A35829,stroke:#7E451D,color:#FFE0C2
-  class LanWifi.K3sVip,LanWifi.MetallbPool amber
   classDef slate fill:#64748b,stroke:#475569,color:#f8fafc
-  class SwitchMesh.BeelinkAmd.K3sAmd.K3s,SwitchMesh.BeelinkAmd.K3sAmd.Flannel,SwitchMesh.BeelinkAmd.K3sAmd.Registry,LanWifi.FizzRouter,SwitchMesh.BeelinkIntel.K3sIntel.K3s,SwitchMesh.BeelinkIntel.K3sIntel.Flannel,SwitchMesh.Dell.K3sDell.K3s,SwitchMesh.Dell.K3sDell.Flannel slate
+  class SwitchMesh.BeelinkAmd.K3sAmd.K3s,SwitchMesh.BeelinkAmd.K3sAmd.Flannel,SwitchMesh.BeelinkIntel.K3sIntel.K3s,SwitchMesh.BeelinkIntel.K3sIntel.Flannel,SwitchMesh.Dell.K3sDell.K3s,LanWifi.FizzRouter,SwitchMesh.Dell.K3sDell.Flannel slate
+  classDef blue fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class SwitchMesh.BeelinkAmd.K3sAmd.AmdExporter,SwitchMesh.BeelinkIntel.K3sIntel.Zot,SwitchMesh.BeelinkIntel.K3sIntel.Prometheus,SwitchMesh.BeelinkIntel.K3sIntel.PocketId,SwitchMesh.Dell.K3sDell.Vault blue
+  classDef k3s_blue fill:#2563EB,stroke:#0042c2,color:#f1ffff
+  class SwitchMesh.BeelinkIntel.K3sIntel.Grafana,SwitchMesh.Dell.K3sDell.Argocd,LanWifi.MacWorkstation k3s_blue
   classDef storage_teal fill:#0D9488,stroke:#006f64,color:#ffffff
-  class SwitchMesh.BeelinkAmd.K3sAmd.Garage,SwitchMesh.BeelinkAmd.K3sAmd.Storage,SwitchMesh.BeelinkIntel.K3sIntel.Storage,SwitchMesh.BeelinkIntel.K3sIntel.Garage,SwitchMesh.Dell.K3sDell.Storage,SwitchMesh.Dell.K3sDell.Garage storage_teal
+  class SwitchMesh.Dell.K3sDell.Storage,SwitchMesh.Dell.K3sDell.Loki,SwitchMesh.Dell.K3sDell.Tempo,SwitchMesh.Dell.K3sDell.Garage,SwitchMesh.BeelinkAmd.K3sAmd.Storage,SwitchMesh.BeelinkIntel.K3sIntel.Storage,SwitchMesh.BeelinkAmd.K3sAmd.Garage,SwitchMesh.BeelinkIntel.K3sIntel.Garage storage_teal
+  classDef amber fill:#A35829,stroke:#7E451D,color:#FFE0C2
+  class SwitchMesh.Dell.K3sDell.TelemetryKafka,LanWifi.K3sVip,LanWifi.MetallbPool amber
+  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class SwitchMesh.Dell.K3sDell.Litellm,SwitchMesh.BeelinkIntel.K3sIntel.Traefik sky
+  classDef security_violet fill:#7C3AED,stroke:#4e0cc3,color:#ffffff
+  class SwitchMesh.BeelinkAmd.K3sAmd.DriPlugin security_violet
   classDef gpu_emerald fill:#059669,stroke:#007046,color:#ffffff
   class SwitchMesh.BeelinkAmd.K3sAmd.Llama,SwitchMesh.BeelinkAmd.Vega8 gpu_emerald
-  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
-  class SwitchMesh.BeelinkIntel.K3sIntel.Traefik sky
-  classDef blue fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class SwitchMesh.BeelinkIntel.K3sIntel.PocketId,SwitchMesh.Dell.K3sDell.Vault blue
-  linkStyle 0,1,2,3,4,5,6,8 stroke:#64748b,stroke-dasharray:8 4
-  linkStyle 7,9,10 stroke:#0a6f66
+  linkStyle 0,1,5,6,9,10,11,12,14 stroke:#64748b,stroke-dasharray:8 4
+  linkStyle 2,3,7,8 stroke:#3b82f6
+  linkStyle 4 stroke:#6366f1
+  linkStyle 13,15,16 stroke:#0a6f66
