@@ -205,7 +205,7 @@ digraph {
             fixedsize=true,
             fontcolor="#f8fafc",
             height=2.5,
-            label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Mac Primary<BR/>Inference Host</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#cbd5e1">mac-host.homelab.local:8080</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#cbd5e1">Optional local LLM inference<BR/>upstream hosted on Apple<BR/>Silicon Mac.</FONT></TD></TR></TABLE>>,
+            label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Mac Primary<BR/>Inference Host</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#cbd5e1">192.168.0.11:18081/v1</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#cbd5e1">Optional local LLM inference<BR/>upstream hosted on Apple<BR/>Silicon Mac.</FONT></TD></TR></TABLE>>,
             likec4_id="commandCenter.macInference",
             likec4_level=1,
             margin="0.389,0.223",
@@ -245,6 +245,10 @@ digraph {
         likec4_id="6e3pgx",
         style=dotted,
         weight=2];
+    prometheus -> llamaswap [arrowhead=normal,
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="195" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Scrapes llama-swap /metrics</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ Prometheus Scrape / Metrics ]</FONT></TD></TR></TABLE>>,
+        likec4_id="1cd9ju8",
+        style=dotted];
     prometheus -> otelagent [arrowhead=normal,
         label=<<TABLE FIXEDSIZE="TRUE" WIDTH="220" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Scrapes OTel Agent queue health</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ Prometheus Scrape / Metrics ]</FONT></TD></TR></TABLE>>,
         likec4_id=ljk6d7,
@@ -288,11 +292,11 @@ digraph {
         style=solid,
         weight=4];
     litellm -> macinference [arrowhead=normal,
-        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="166" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Optional upstream route<BR/>(Apple Silicon Mac)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTP :8080 (Wi-Fi LAN) ]</FONT></TD></TR></TABLE>>,
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="222" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Optional upstream route<BR/>(Apple Silicon Mac)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTP :18081 (192.168.0.11:18081/v1) ]</FONT></TD></TR></TABLE>>,
         likec4_id=vo7l82,
         style=dashed];
     litellm -> otelagent [arrowhead=normal,
-        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="229" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Emits OTel gen_ai.* traces &amp; spans</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ OTLP / gRPC ]</FONT></TD></TR></TABLE>>,
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="229" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Emits OTel gen_ai.* traces &amp; spans</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ OTLP / HTTP (:4318) ]</FONT></TD></TR></TABLE>>,
         likec4_id=lgu4f4,
         style=dotted,
         weight=2];

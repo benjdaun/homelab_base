@@ -77,7 +77,7 @@ views {
       title 'Routes Longhorn, S3, Docs & Zot'
     }
     include homelab.secrets -> homelab.storage with {
-      title 'Vault PV, S3 snapshots & ESO syncs'
+      title 'Vault S3 snapshots & ESO S3/Zot syncs'
     }
     include homelab.secrets -> homelab.identity with {
       title 'OIDC login & syncs OIDC Secrets'
@@ -96,6 +96,9 @@ views {
     }
     include homelab.agentOps -> homelab.telemetry with {
       title 'Queries Alerts, PromQL & Grafana'
+    }
+    include homelab.telemetry -> homelab.aiPlatform with {
+      title 'Scrapes LiteLLM & llama-swap metrics'
     }
 
     style operator {
@@ -197,6 +200,9 @@ views {
     }
     include homelab.agentOps -> homelab.telemetry with {
       title 'Queries Alerts, PromQL & Grafana'
+    }
+    include homelab.telemetry -> homelab.aiPlatform with {
+      title 'Scrapes LiteLLM & llama-swap metrics'
     }
 
     style homelab.gitops {

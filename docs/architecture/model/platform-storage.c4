@@ -16,7 +16,7 @@ model {
         summary '2-replica distributed block storage (default + longhorn-local-best-effort) with Garage S3 BackupTarget.'
         description '''
           Kubernetes block storage replicating 2 copies across nodes over the `10.10.0.0/24` switch fabric (`open-iscsi`):
-          - **StorageClasses**: `longhorn` (default) and `longhorn-local-best-effort` (`2` replicas, `dataLocality: best-effort`) for Prometheus, `telemetry-kafka`, and WAL PVCs
+          - **StorageClasses**: `longhorn` (replicated) and `longhorn-local-best-effort` (`2` replicas, `dataLocality: best-effort`) for Prometheus, `telemetry-kafka`, and WAL PVCs
           - **Automated Backups**: `BackupTarget` pointed at [[homelab.storage.garage]] (`s3://longhorn-backups/`) with daily snapshots and weekly backups (retain 3)
           - **Web UI**: Protected by [[homelab.identity.oauth2Proxy]] ForwardAuth
         '''

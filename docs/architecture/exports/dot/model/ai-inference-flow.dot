@@ -221,7 +221,7 @@ digraph {
     style = "dotted";
     color = "#64748b";
     fontcolor = "#cbd5e1";
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>9</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Emit OTel gen_ai.* span (OTLP)<BR/>OTLP / gRPC</FONT></TD></TR></TABLE>>;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>9</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">Emit OTel gen_ai.* span (OTLP)<BR/>OTLP / HTTP (:4318)</FONT></TD></TR></TABLE>>;
     arrowhead = "normal";
   ];
   "otelagent" -> "telemetrykafka" [

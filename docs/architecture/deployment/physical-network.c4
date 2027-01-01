@@ -30,7 +30,7 @@ deployment {
     }
 
     macWorkstation = host 'Command Center (Mac)' {
-      technology 'macOS • mac-host.homelab.local:8080'
+      technology 'macOS • 192.168.0.11:18081'
       icon tech:mac-os
       summary 'Operator workstation (~/.kube/config, Ed25519 SSH, Ansible) and optional LLM inference upstream.'
       workstation = instanceOf commandCenter

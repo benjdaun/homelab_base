@@ -26,12 +26,12 @@ model {
     metadata {
       kube_vip '192.168.0.239:6443'
       ssh_auth 'Ed25519 key-only (IdentitiesOnly yes)'
-      inference_host 'mac-host.homelab.local:8080'
+      inference_host '192.168.0.11:18081'
     }
 
     macInference = service 'Mac Primary Inference Host' {
       #gpu
-      technology 'mac-host.homelab.local:8080'
+      technology '192.168.0.11:18081/v1'
       icon tech:mac-os
       summary 'Optional local LLM inference upstream hosted on Apple Silicon Mac.'
       description '''

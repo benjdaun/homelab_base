@@ -54,6 +54,7 @@ backups (s3://pg-backups/)`" --> Homelab.Storage.Garage
 snapshot / weekly backup
 (s3://longhorn-backups/)`" --> Homelab.Storage.Garage
   Homelab.AiPlatform.Litellm -. "`Emits OTel gen_ai.* traces & spans`" .-> Homelab.Telemetry.OtelAgent
+  Homelab.Telemetry.Prometheus -. "`Scrapes llama-swap /metrics`" .-> Homelab.AiPlatform.LlamaSwap
   Homelab.Telemetry.Prometheus -. "`Scrapes Bearer-
 authenticated /metrics/`" .-> Homelab.AiPlatform.Litellm
   Homelab.Telemetry.Prometheus -- "`20Gi longhorn-local-best-
@@ -75,8 +76,8 @@ aws s3 sync (s3://docs/)`" --> Homelab.Storage.Garage
   class Homelab.AiPlatform.LlamaSwap gpu_emerald
   classDef slate fill:#64748b,stroke:#475569,color:#f8fafc
   class CommandCenter.MacInference slate
-  linkStyle 0,1,2,5,7,9,10,11,12,18 stroke:#3b82f6
+  linkStyle 0,1,2,5,7,9,10,11,12,19 stroke:#3b82f6
   linkStyle 3,6 stroke:#64748b,stroke-dasharray:8 4
   linkStyle 4 stroke:#6366f1
-  linkStyle 8,15 stroke:#0a6f66
-  linkStyle 13,14,16,17 stroke:#64748b
+  linkStyle 8,16 stroke:#0a6f66
+  linkStyle 13,14,15,17,18 stroke:#64748b

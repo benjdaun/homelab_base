@@ -181,18 +181,6 @@ digraph {
     penwidth = 2;
     shape = "cylinder";
   ];
-  "vault" [
-    likec4_id = "switchMesh.dell.k3sDell.vault";
-    likec4_level = 3;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">HashiCorp Vault</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#bfdbfe">https://vault.lab.beavertech.xyz •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#bfdbfe">Central secrets engine (KV<BR/>v2) and private CA (pki-<BR/>cluster-v1, pki-cluster-v2,<BR/>pki-clients).</FONT></TD></TR></TABLE>>;
-    margin = "0.389,0.223";
-    width = 4.584;
-    height = 2.5;
-    fixedsize = true;
-    fillcolor = "#3b82f6";
-    fontcolor = "#eff6ff";
-    color = "#2563eb";
-  ];
   "telemetrykafka" [
     likec4_id = "switchMesh.dell.k3sDell.telemetryKafka";
     likec4_level = 3;
@@ -233,6 +221,18 @@ digraph {
     penwidth = 2;
     shape = "cylinder";
   ];
+  "vault" [
+    likec4_id = "switchMesh.dell.k3sDell.vault";
+    likec4_level = 3;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">HashiCorp Vault</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#bfdbfe">https://vault.lab.beavertech.xyz •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#bfdbfe">Central secrets engine (KV<BR/>v2) and private CA (pki-<BR/>cluster-v1, pki-cluster-v2,<BR/>pki-clients).</FONT></TD></TR></TABLE>>;
+    margin = "0.389,0.223";
+    width = 4.584;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#3b82f6";
+    fontcolor = "#eff6ff";
+    color = "#2563eb";
+  ];
   "litellm" [
     likec4_id = "switchMesh.dell.k3sDell.litellm";
     likec4_level = 3;
@@ -262,7 +262,7 @@ digraph {
   "macworkstation" [
     likec4_id = "lanWifi.macWorkstation";
     likec4_level = 1;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Command<BR/>Center (Mac)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">macOS • mac-</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Operator workstation<BR/>(~/.kube/config, Ed25519<BR/>SSH, Ansible) and optional<BR/>LLM inference upstream.</FONT></TD></TR></TABLE>>;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Command<BR/>Center (Mac)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">macOS • 192.168.0.11:18081</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Operator workstation<BR/>(~/.kube/config, Ed25519<BR/>SSH, Ansible) and optional<BR/>LLM inference upstream.</FONT></TD></TR></TABLE>>;
     margin = "0.112,0.306";
     width = 4.445;
     height = 2.875;
@@ -510,10 +510,10 @@ digraph {
         "argocd";
         "k3s_2";
         "storage";
-        "vault";
         "telemetrykafka";
         "loki";
         "tempo";
+        "vault";
         "litellm";
         "garage";
         "flannel_2";
@@ -629,7 +629,7 @@ digraph {
   "litellm" -> "macworkstation" [
     likec4_id = "10bry15";
     style = "dashed";
-    label = <<TABLE FIXEDSIZE="TRUE" WIDTH="166" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Optional upstream route<BR/>(Apple Silicon Mac)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTP :8080 (Wi-Fi LAN) ]</FONT></TD></TR></TABLE>>;
+    label = <<TABLE FIXEDSIZE="TRUE" WIDTH="222" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Optional upstream route<BR/>(Apple Silicon Mac)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTP :18081 (192.168.0.11:18081/v1) ]</FONT></TD></TR></TABLE>>;
     arrowhead = "normal";
   ];
   "flannel_2" -> "fizzrouter" [

@@ -369,7 +369,7 @@ digraph {
         style=dotted,
         weight=2];
     secrets -> storage [arrowhead=normal,
-        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="156" HEIGHT="42" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Vault PV, S3 snapshots<BR/>&amp; ESO syncs</FONT></TD></TR></TABLE>>,
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="136" HEIGHT="42" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Vault S3 snapshots<BR/>&amp; ESO S3/Zot syncs</FONT></TD></TR></TABLE>>,
         likec4_id=m7vcra,
         style=dashed,
         weight=2];
@@ -401,7 +401,7 @@ digraph {
         likec4_id=v87z03,
         style=dashed];
     telemetry -> aiplatform [arrowhead=normal,
-        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="167" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Scrapes Bearer-<BR/>authenticated /metrics/</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ Prometheus Scrape / Metrics ]</FONT></TD></TR></TABLE>>,
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="167" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Scrapes LiteLLM &amp;<BR/>llama-swap metrics</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ Prometheus Scrape / Metrics ]</FONT></TD></TR></TABLE>>,
         likec4_id=zcyis2,
         style=dotted];
     kafkalab -> ingress [arrowhead=normal,
@@ -423,11 +423,11 @@ digraph {
         style=solid,
         weight=2];
     aiplatform -> commandcenter [arrowhead=normal,
-        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="166" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Optional upstream route<BR/>(Apple Silicon Mac)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTP :8080 (Wi-Fi LAN) ]</FONT></TD></TR></TABLE>>,
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="222" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Optional upstream route<BR/>(Apple Silicon Mac)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTP :18081 (192.168.0.11:18081/v1) ]</FONT></TD></TR></TABLE>>,
         likec4_id=fkncin,
         style=dashed];
     aiplatform -> telemetry [arrowhead=normal,
-        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="229" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Emits OTel gen_ai.* traces &amp; spans</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ OTLP / gRPC ]</FONT></TD></TR></TABLE>>,
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="229" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Emits OTel gen_ai.* traces &amp; spans</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ OTLP / HTTP (:4318) ]</FONT></TD></TR></TABLE>>,
         likec4_id=d8qpma,
         style=dotted];
 }

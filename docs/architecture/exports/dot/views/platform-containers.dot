@@ -133,7 +133,7 @@ digraph {
                 fontcolor="#ffffff",
                 group="homelab.secrets",
                 height=2.5,
-                label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Vault Nightly Backup</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#eeffff">CronJob/vault-file-backup • 14d</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#eeffff">Nightly CronJob archiving<BR/>Vault file storage snapshots<BR/>to Garage S3 (s3://vault-<BR/>snapshots/).</FONT></TD></TR></TABLE>>,
+                label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Vault Nightly Backup</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#eeffff">CronJob/vault-file-backup •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#eeffff">Nightly CronJob co-located<BR/>on vault-0 archiving<BR/>/vault/data to Garage S3<BR/>(s3://vault-snapshots/).</FONT></TD></TR></TABLE>>,
                 likec4_id="homelab.secrets.vaultBackup",
                 likec4_level=2,
                 margin="0.389,0.223",
@@ -530,7 +530,7 @@ digraph {
         likec4_id=gc1wqg,
         style=dotted];
     vaultbackup -> vault [arrowhead=normal,
-        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="160" HEIGHT="42" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Reads Vault file storage<BR/>for nightly snapshot</FONT></TD></TR></TABLE>>,
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="165" HEIGHT="42" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Reads /vault/data (data-<BR/>vault-0) via podAffinity</FONT></TD></TR></TABLE>>,
         likec4_id="1gcv1es",
         style=dashed,
         weight=3];
@@ -541,7 +541,7 @@ digraph {
         likec4_id="1b97a5x",
         style=solid];
     telemetry -> aiplatform [arrowhead=normal,
-        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="167" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Scrapes Bearer-<BR/>authenticated /metrics/</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ Prometheus Scrape / Metrics ]</FONT></TD></TR></TABLE>>,
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="167" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Scrapes LiteLLM &amp;<BR/>llama-swap metrics</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ Prometheus Scrape / Metrics ]</FONT></TD></TR></TABLE>>,
         likec4_id=zcyis2,
         style=dotted];
     telemetry -> pocketid [arrowhead=normal,
@@ -576,12 +576,6 @@ digraph {
         label=<<TABLE FIXEDSIZE="TRUE" WIDTH="222" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Native OIDC login (admins group)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ OIDC / OAuth 2.0 (PKCE) ]</FONT></TD></TR></TABLE>>,
         likec4_id="15s1zpk",
         style=dashed];
-    vault -> longhorn [arrowhead=normal,
-        color="#0a6f66",
-        fontcolor="#ffffff",
-        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="171" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Persists Vault file storage</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ 10.10.0.0/24 Switch Fabric ]</FONT></TD></TR></TABLE>>,
-        likec4_id="88azvh",
-        style=solid];
     github [color="#0369a1",
         fillcolor="#0284c7",
         fixedsize=true,
@@ -606,7 +600,7 @@ digraph {
         likec4_id="1gwqztp",
         style=dashed];
     aiplatform -> telemetry [arrowhead=normal,
-        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="229" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Emits OTel gen_ai.* traces &amp; spans</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ OTLP / gRPC ]</FONT></TD></TR></TABLE>>,
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="229" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Emits OTel gen_ai.* traces &amp; spans</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ OTLP / HTTP (:4318) ]</FONT></TD></TR></TABLE>>,
         likec4_id=d8qpma,
         style=dotted];
     aiplatform -> longhorn [arrowhead=normal,

@@ -92,7 +92,7 @@ model {
     technology 'OpenAI HTTP API'
   }
   homelab.aiPlatform.litellm -> commandCenter.macInference 'Optional upstream route (Apple Silicon Mac)' {
-    technology 'HTTP :8080 (Wi-Fi LAN)'
+    technology 'HTTP :18081 (192.168.0.11:18081/v1)'
   }
   homelab.aiPlatform.litellm -> homelab.aiPlatform.litellmPg 'Stores virtual keys, spend logs & pgvector embeddings' {
     technology 'PostgreSQL 16 (TLS)'
@@ -105,9 +105,10 @@ model {
     technology 'HTTPS / S3 SigV4'
   }
   homelab.aiPlatform.litellm -[telemetry]-> homelab.telemetry.otelAgent 'Emits OTel gen_ai.* traces & spans' {
-    technology 'OTLP / gRPC'
+    technology 'OTLP / HTTP (:4318)'
   }
   homelab.telemetry.prometheus -[telemetry]-> homelab.aiPlatform.litellm 'Scrapes Bearer-authenticated /metrics/'
+  homelab.telemetry.prometheus -[telemetry]-> homelab.aiPlatform.llamaSwap 'Scrapes llama-swap /metrics'
 }
 
 views {

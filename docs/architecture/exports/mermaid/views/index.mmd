@@ -51,8 +51,8 @@ aws s3 sync (s3://docs/)`" --> Homelab.Storage
   Homelab.Ingress -- "`Routes Longhorn, S3, Docs & Zot`" --> Homelab.Storage
   Homelab.Identity -- "`PG 16 Longhorn PV
 & S3 pgBackRest`" --> Homelab.Storage
-  Homelab.Secrets -. "`Vault PV, S3 snapshots
-& ESO syncs`" .-> Homelab.Storage
+  Homelab.Secrets -. "`Vault S3 snapshots
+& ESO S3/Zot syncs`" .-> Homelab.Storage
   Homelab.ClusterCore -. "`Reconciles telemetry-
 kafka KRaft broker`" .-> Homelab.Telemetry
   Homelab.Ingress -- "`Routes grafana.lab.beavertech.xyz
@@ -64,8 +64,8 @@ kafka KRaft broker`" .-> Homelab.Telemetry
 (LiteLLM API & UI)`" --> Homelab.AiPlatform
   Homelab.Secrets -. "`Syncs LiteLLM master/API
 keys & DB credentials`" .-> Homelab.AiPlatform
-  Homelab.Telemetry -. "`Scrapes Bearer-
-authenticated /metrics/`" .-> Homelab.AiPlatform
+  Homelab.Telemetry -. "`Scrapes LiteLLM &
+llama-swap metrics`" .-> Homelab.AiPlatform
   Homelab.AiPlatform -. "`Optional upstream route
 (Apple Silicon Mac)`" .-> _gr1.CommandCenter
   Homelab.AiPlatform -. "`Emits OTel gen_ai.* traces & spans`" .-> Homelab.Telemetry
