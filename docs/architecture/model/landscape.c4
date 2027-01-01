@@ -16,7 +16,7 @@ model {
 
   commandCenter = workstation 'Command Center (Mac)' {
     technology 'macOS • Ansible • kubectl • SSH'
-    summary 'Primary operator workstation and optional Apple Silicon AI inference upstream.'
+    summary 'Primary operator workstation.'
     description '''
       - **K3s API**: `~/.kube/config` targeting Keepalived VIP `192.168.0.239:6443`
       - **SSH**: Dedicated per-node Ed25519 keys (`~/.ssh/<node>_ed25519`, `IdentitiesOnly yes`) plus `ansible-ops` key (`~/.ssh/ansible-ops_ed25519`, restricted to `from="192.168.0.11"`)
@@ -28,20 +28,8 @@ model {
       kube_vip '192.168.0.239:6443'
       ot_engineering_vip '192.168.0.242'
       ssh_auth 'Ed25519 key-only (IdentitiesOnly yes)'
-      inference_host '192.168.0.11:18081'
     }
 
-    macInference = service 'Mac Primary Inference Host' {
-      #gpu
-      technology '192.168.0.11:18081/v1'
-      icon tech:mac-os
-      summary 'Optional local LLM inference upstream hosted on Apple Silicon Mac.'
-      description '''
-        Serves OpenAI-compatible inference traffic as an upstream route for
-        [[homelab.aiPlatform.litellm]], alongside on-cluster Vulkan SLMs served by
-        [[homelab.aiPlatform.llamaSwap]] on `beelink-amd`.
-      '''
-    }
   }
 
   github = externalSystem 'GitHub Repositories' {

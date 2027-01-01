@@ -173,7 +173,7 @@
           <a class="service-card" href="https://ai.lab.beavertech.xyz" target="_blank" rel="noopener noreferrer" data-category="observability" data-keywords="litellm llm slm vulkan qwen3 gemma embeddings openai">
             <div class="service-card-top"><h3>LiteLLM AI Gateway</h3><span class="badge badge-violet">Bearer Key</span></div>
             <div class="service-url">ai.lab.beavertech.xyz</div>
-            <p class="service-desc">OpenAI-compatible proxy routing Mac Primary &amp; <code>beelink-amd</code> Vulkan SLMs with OTel <code>gen_ai.*</code> traces + pgvector.</p>
+            <p class="service-desc">OpenAI-compatible proxy routing only to <code>beelink-amd</code> Vulkan SLMs with OTel <code>gen_ai.*</code> traces + pgvector.</p>
             <div class="service-meta"><span class="badge badge-blue">ai-platform</span><span class="badge badge-green">OpenAI API</span></div>
           </a>
 
@@ -542,7 +542,7 @@ kubectl -n garage exec garage-0 -- /garage bucket list</code></pre>
             <ul>
               <li>Native Pocket ID OIDC at <a href="https://grafana.lab.beavertech.xyz" target="_blank" rel="noopener noreferrer"><code>grafana.lab.beavertech.xyz</code></a>.</li>
               <li>Cross-signal drill-downs: <strong>Prometheus exemplars ↔ Tempo traces ↔ Loki logs</strong> (<code>trace_id</code>) + read-only <strong>TimescaleDB (<code>it-mes</code>)</strong> datasource (<code>grafana_reader</code>, TLS).</li>
-              <li>Dashboards: <code>reliability-failover</code>, <code>user-experience</code>, <code>mac-gpu-engine</code>, <code>amd-gpu-engine</code>, and <code>isa95-factory-oee</code>.</li>
+              <li>Dashboards: <code>inference-latency</code>, <code>inference-benchmark</code>, <code>amd-gpu-engine</code>, and <code>isa95-factory-oee</code>.</li>
             </ul>
           </div>
         </div>
@@ -604,9 +604,9 @@ kubectl -n observability exec deploy/alert-triage-sink -- \
                 <td>Compact fast dense / instruct models loaded on demand via <code>llama-swap</code> from <code>50Gi</code> <code>local-path</code> PVC cache</td>
               </tr>
               <tr>
-                <td><code>default-chat</code> / <code>mac-primary</code></td>
-                <td><span class="badge badge-blue">Auto Failover</span></td>
-                <td>Routes to Apple Silicon Mac (<code>192.168.0.11:18081/v1</code>) first, automatically failing over to <code>qwen3-30b-a3b</code></td>
+                <td><code>default-chat</code></td>
+                <td><span class="badge badge-blue">Beelink only</span></td>
+                <td>Routes directly to <code>qwen3-30b-a3b</code></td>
               </tr>
             </tbody>
           </table>
