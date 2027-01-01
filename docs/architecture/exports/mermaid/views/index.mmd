@@ -69,8 +69,6 @@ kafka KRaft broker`" .-> Homelab.Telemetry
 keys & DB credentials`" .-> Homelab.AiPlatform
   Homelab.Telemetry -. "`Scrapes LiteLLM &
 llama-swap metrics`" .-> Homelab.AiPlatform
-  Homelab.AiPlatform -. "`Optional upstream route
-(Apple Silicon Mac)`" .-> _gr1.CommandCenter
   Homelab.AiPlatform -. "`Emits OTel gen_ai.* traces & spans`" .-> Homelab.Telemetry
   Homelab.AgentOps -. "`Scoped RBAC & 3 CEL
 Admission Policies`" .-> Homelab.ClusterCore
@@ -103,10 +101,10 @@ bundle during rotation`" .-> Homelab.Ingress
   class Homelab.AgentOps security_violet
   classDef gpu_emerald fill:#059669,stroke:#007046,color:#ffffff
   class Homelab.KafkaLab,Homelab.AiPlatform,Homelab.Isa95Factory gpu_emerald
-  linkStyle 0,1,6,16,21,29,34,35 stroke:#64748b,stroke-dasharray:8 4
-  linkStyle 2,5,7,8,9,11,12,13,17,18,19,23,26,33 stroke:#3b82f6
+  linkStyle 0,1,6,16,21,33,34 stroke:#64748b,stroke-dasharray:8 4
+  linkStyle 2,5,7,8,9,11,12,13,17,18,19,23,26,32 stroke:#3b82f6
   linkStyle 3 stroke:#0ea5e9,stroke-dasharray:8 4
-  linkStyle 4,14,15,22,24,27,31,32,36,38,39,40 stroke:#6366f1
+  linkStyle 4,14,15,22,24,27,30,31,35,37,38,39 stroke:#6366f1
   linkStyle 10,25 stroke:#b45309,stroke-dasharray:8 4
-  linkStyle 20,28,30,37 stroke:#64748b
-  linkStyle 41 stroke:#0a6f66
+  linkStyle 20,28,29,36 stroke:#64748b
+  linkStyle 40 stroke:#0a6f66

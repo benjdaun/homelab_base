@@ -23,16 +23,11 @@ graph LR
       Homelab.Storage.Garage@{ shape: disk, label: "Garage S3" }
     end
   end
-  subgraph CommandCenter["`Command Center (Mac)`"]
-    CommandCenter.MacInference@{ shape: rectangle, label: "Mac Primary Inference Host" }
-  end
   Operator -- "`Accesses *.lab.beavertech.xyz UIs`" --> Homelab.Ingress.Traefik
   Operator -- "`Sends OpenAI API chat
 & embedding requests`" --> Homelab.AiPlatform.Litellm
   Homelab.Ingress.Traefik -- "`Routes ai.lab.beavertech.xyz
 (LiteLLM API & UI)`" --> Homelab.AiPlatform.Litellm
-  Homelab.AiPlatform.Litellm -. "`Optional upstream route
-(Apple Silicon Mac)`" .-> CommandCenter.MacInference
   Homelab.AiPlatform.DriPlugin -. "`Allocates devic.es/dri-
 render GPU slots`" .-> Homelab.AiPlatform.LlamaSwap
   Homelab.AiPlatform.Litellm -- "`Routes local SLM &
@@ -62,8 +57,6 @@ effort TSDB`" --> Homelab.Storage.Longhorn
   Homelab.Telemetry.Prometheus -. "`Scrapes OTel Agent queue health`" .-> Homelab.Telemetry.OtelAgent
   Homelab.Telemetry.Prometheus -. "`Scrapes Radeon
 Vega 8 GPU metrics`" .-> Homelab.Telemetry.AmdExporter
-  CommandCenter -- "`Publishes LikeC4 portal via
-aws s3 sync (s3://docs/)`" --> Homelab.Storage.Garage
   classDef blue fill:#3b82f6,stroke:#2563eb,color:#eff6ff
   class Homelab.Telemetry.Prometheus,Homelab.Telemetry.AmdExporter,Homelab.Telemetry.OtelAgent blue
   classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
@@ -74,10 +67,8 @@ aws s3 sync (s3://docs/)`" --> Homelab.Storage.Garage
   class Homelab.AiPlatform.LitellmPg,Homelab.Storage.Longhorn,Homelab.Storage.Garage storage_teal
   classDef gpu_emerald fill:#059669,stroke:#007046,color:#ffffff
   class Homelab.AiPlatform.LlamaSwap gpu_emerald
-  classDef slate fill:#64748b,stroke:#475569,color:#f8fafc
-  class CommandCenter.MacInference slate
-  linkStyle 0,1,2,5,7,9,10,11,12,19 stroke:#3b82f6
-  linkStyle 3,6 stroke:#64748b,stroke-dasharray:8 4
-  linkStyle 4 stroke:#6366f1
-  linkStyle 8,16 stroke:#0a6f66
-  linkStyle 13,14,15,17,18 stroke:#64748b
+  linkStyle 0,1,2,4,6,8,9,10,11 stroke:#3b82f6
+  linkStyle 3 stroke:#6366f1
+  linkStyle 5 stroke:#64748b,stroke-dasharray:8 4
+  linkStyle 7,15 stroke:#0a6f66
+  linkStyle 12,13,14,16,17 stroke:#64748b

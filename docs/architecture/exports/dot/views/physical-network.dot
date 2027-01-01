@@ -35,6 +35,54 @@ digraph {
     style = "filled";
     penwidth = 0;
   ];
+  "macworkstation" [
+    likec4_id = "lanWifi.macWorkstation";
+    likec4_level = 1;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Command<BR/>Center (Mac)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">macOS • 192.168.0.11</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Operator workstation<BR/>(~/.kube/config, Ed25519<BR/>SSH, Vault-backed revocable<BR/>ansible-ops).</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.306";
+    width = 4.445;
+    height = 2.875;
+    fixedsize = true;
+    fillcolor = "#2563EB";
+    fontcolor = "#f1ffff";
+    color = "#0042c2";
+  ];
+  "k3svip" [
+    likec4_id = "lanWifi.k3sVip";
+    likec4_level = 1;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Keepalived<BR/>K3s API VIP</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f9b27c">192.168.0.239:6443 • Unicast</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f9b27c">Highly available K3s API<BR/>endpoint floating across all 3<BR/>control-plane nodes.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#A35829";
+    fontcolor = "#FFE0C2";
+    color = "#7E451D";
+  ];
+  "metallbpool" [
+    likec4_id = "lanWifi.metallbPool";
+    likec4_level = 1;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">MetalLB L2 VIP Pool</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f9b27c">192.168.0.240–192.168.0.250</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f9b27c">L2 ARP LoadBalancer pool;<BR/>Traefik Ingress is pinned to<BR/>192.168.0.240<BR/>(*.lab.beavertech.xyz).</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#A35829";
+    fontcolor = "#FFE0C2";
+    color = "#7E451D";
+  ];
+  "otvip" [
+    likec4_id = "lanWifi.otVip";
+    likec4_level = 1;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">MetalLB OT<BR/>Engineering VIP</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f9b27c">192.168.0.242 • OpenPLC :8081–</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f9b27c">Dedicated shared MetalLB VIP<BR/>exposing ot-cell PLCs, plant-<BR/>sim, and OPC UA directly to<BR/>macOS.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#A35829";
+    fontcolor = "#FFE0C2";
+    color = "#7E451D";
+  ];
   "k3s" [
     likec4_id = "switchMesh.beelinkAmd.k3sAmd.k3s";
     likec4_level = 3;
@@ -71,6 +119,56 @@ digraph {
     fontcolor = "#eff6ff";
     color = "#2563eb";
   ];
+  "storage" [
+    likec4_id = "switchMesh.beelinkAmd.k3sAmd.storage";
+    likec4_level = 3;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Longhorn</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f2ffff">https://longhorn.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f2ffff">2-replica distributed block<BR/>storage (default + longhorn-<BR/>local-best-effort) with Garage<BR/>S3 BackupTarget.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#0D9488";
+    fontcolor = "#ffffff";
+    color = "#006f64";
+    penwidth = 2;
+    shape = "cylinder";
+  ];
+  "driplugin" [
+    likec4_id = "switchMesh.beelinkAmd.k3sAmd.driPlugin";
+    likec4_level = 3;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">dri-render-device-<BR/>plugin</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ffffff">DaemonSet (beelink-amd) •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ffffff">Promoted platform device<BR/>plugin exposing 4 shared<BR/>devic.es/dri-render GPU<BR/>slots on beelink-amd.</FONT></TD></TR></TABLE>>;
+    margin = "0.389,0.223";
+    width = 4.584;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#7C3AED";
+    fontcolor = "#ffffff";
+    color = "#4e0cc3";
+  ];
+  "fizzrouter" [
+    likec4_id = "lanWifi.fizzRouter";
+    likec4_level = 1;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Fizz Router Gateway</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#cbd5e1">192.168.0.1 • DHCP .10–.200 •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#cbd5e1">LAN gateway with static MAC<BR/>DHCP reservations and<BR/>outbound internet NAT.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#64748b";
+    fontcolor = "#f8fafc";
+    color = "#475569";
+  ];
+  "llama" [
+    likec4_id = "switchMesh.beelinkAmd.k3sAmd.llama";
+    likec4_level = 3;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">llama-swap +<BR/>llama.cpp Vulkan</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#eeffff">beelink-amd • 50Gi local-path</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#eeffff">Resident Qwen3-<BR/>Embedding-0.6B + on-<BR/>demand Qwen3-30B-A3B /<BR/>Qwen3-4B / Gemma-3-4B-it<BR/>with 900s idle GTT unload.</FONT></TD></TR></TABLE>>;
+    margin = "0.389,0.223";
+    width = 4.584;
+    height = 2.723;
+    fixedsize = true;
+    fillcolor = "#059669";
+    fontcolor = "#ffffff";
+    color = "#007046";
+  ];
   "k3s_1" [
     likec4_id = "switchMesh.beelinkIntel.k3sIntel.k3s";
     likec4_level = 3;
@@ -95,6 +193,18 @@ digraph {
     fontcolor = "#eff6ff";
     color = "#2563eb";
   ];
+  "traefik" [
+    likec4_id = "switchMesh.beelinkIntel.k3sIntel.traefik";
+    likec4_level = 3;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Traefik Ingress</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#B6ECF7">LoadBalancer 192.168.0.240 •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#B6ECF7">Terminates TLS for<BR/>*.lab.beavertech.xyz, enforces<BR/>HTTP-&gt;HTTPS, and applies<BR/>SSO middleware.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#0284c7";
+    fontcolor = "#f0f9ff";
+    color = "#0369a1";
+  ];
   "prometheus" [
     likec4_id = "switchMesh.beelinkIntel.k3sIntel.prometheus";
     likec4_level = 3;
@@ -106,6 +216,32 @@ digraph {
     fillcolor = "#3b82f6";
     fontcolor = "#eff6ff";
     color = "#2563eb";
+  ];
+  "isa95otcell" [
+    likec4_id = "switchMesh.beelinkIntel.k3sIntel.isa95OtCell";
+    likec4_level = 3;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">OT Cell (L0–<BR/>L2 • ot-cell)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#c7d2fe">plant-sim • 3× OpenPLC v4 • OPC</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#c7d2fe">Air-gapped shop-floor control<BR/>cell (zero internet egress, zero<BR/>IT runtime dependency).</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#6366f1";
+    fontcolor = "#eef2ff";
+    color = "#4f46e5";
+  ];
+  "storage_1" [
+    likec4_id = "switchMesh.beelinkIntel.k3sIntel.storage";
+    likec4_level = 3;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Longhorn</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f2ffff">https://longhorn.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f2ffff">2-replica distributed block<BR/>storage (default + longhorn-<BR/>local-best-effort) with Garage<BR/>S3 BackupTarget.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#0D9488";
+    fontcolor = "#ffffff";
+    color = "#006f64";
+    penwidth = 2;
+    shape = "cylinder";
   ];
   "pocketid" [
     likec4_id = "switchMesh.beelinkIntel.k3sIntel.pocketId";
@@ -155,6 +291,46 @@ digraph {
     fontcolor = "#f8fafc";
     color = "#475569";
   ];
+  "garage" [
+    likec4_id = "switchMesh.beelinkAmd.k3sAmd.garage";
+    likec4_level = 3;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Garage S3</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f2ffff">v2.6.0 • s3.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f2ffff">3-node HA S3-compatible<BR/>object store (RF=3, 9 buckets)<BR/>&amp; native static web host.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#0D9488";
+    fontcolor = "#ffffff";
+    color = "#006f64";
+    penwidth = 2;
+    shape = "cylinder";
+  ];
+  "vega8" [
+    likec4_id = "switchMesh.beelinkAmd.vega8";
+    likec4_level = 2;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Radeon Vega<BR/>8 (gfx90c)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#eeffff">Dynamic TTM GTT (18 GiB OS floor)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#eeffff">Exposed to K3s as<BR/>devic.es/dri-render (count: 4)<BR/>for llama-swap + llama.cpp<BR/>Vulkan SLMs.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0.223";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#059669";
+    fontcolor = "#ffffff";
+    color = "#007046";
+  ];
+  "garage_1" [
+    likec4_id = "switchMesh.beelinkIntel.k3sIntel.garage";
+    likec4_level = 3;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Garage S3</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f2ffff">v2.6.0 • s3.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f2ffff">3-node HA S3-compatible<BR/>object store (RF=3, 9 buckets)<BR/>&amp; native static web host.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#0D9488";
+    fontcolor = "#ffffff";
+    color = "#006f64";
+    penwidth = 2;
+    shape = "cylinder";
+  ];
   "argocd" [
     likec4_id = "switchMesh.dell.k3sDell.argocd";
     likec4_level = 3;
@@ -179,10 +355,24 @@ digraph {
     fontcolor = "#f8fafc";
     color = "#475569";
   ];
-  "storage" [
+  "storage_2" [
     likec4_id = "switchMesh.dell.k3sDell.storage";
     likec4_level = 3;
     label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Longhorn</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f2ffff">https://longhorn.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f2ffff">2-replica distributed block<BR/>storage (default + longhorn-<BR/>local-best-effort) with Garage<BR/>S3 BackupTarget.</FONT></TD></TR></TABLE>>;
+    margin = "0.112,0";
+    width = 4.445;
+    height = 2.5;
+    fixedsize = true;
+    fillcolor = "#0D9488";
+    fontcolor = "#ffffff";
+    color = "#006f64";
+    penwidth = 2;
+    shape = "cylinder";
+  ];
+  "garage_2" [
+    likec4_id = "switchMesh.dell.k3sDell.garage";
+    likec4_level = 3;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Garage S3</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f2ffff">v2.6.0 • s3.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f2ffff">3-node HA S3-compatible<BR/>object store (RF=3, 9 buckets)<BR/>&amp; native static web host.</FONT></TD></TR></TABLE>>;
     margin = "0.112,0";
     width = 4.445;
     height = 2.5;
@@ -281,196 +471,6 @@ digraph {
     fontcolor = "#f0f9ff";
     color = "#0369a1";
   ];
-  "garage" [
-    likec4_id = "switchMesh.dell.k3sDell.garage";
-    likec4_level = 3;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Garage S3</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f2ffff">v2.6.0 • s3.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f2ffff">3-node HA S3-compatible<BR/>object store (RF=3, 9 buckets)<BR/>&amp; native static web host.</FONT></TD></TR></TABLE>>;
-    margin = "0.112,0";
-    width = 4.445;
-    height = 2.5;
-    fixedsize = true;
-    fillcolor = "#0D9488";
-    fontcolor = "#ffffff";
-    color = "#006f64";
-    penwidth = 2;
-    shape = "cylinder";
-  ];
-  "macworkstation" [
-    likec4_id = "lanWifi.macWorkstation";
-    likec4_level = 1;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Command<BR/>Center (Mac)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">macOS • 192.168.0.11:18081</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Operator workstation<BR/>(~/.kube/config, Ed25519<BR/>SSH, Vault-backed revocable<BR/>ansible-ops) and optional LLM<BR/>inference upstream.</FONT></TD></TR></TABLE>>;
-    margin = "0.112,0.306";
-    width = 4.445;
-    height = 3.112;
-    fixedsize = true;
-    fillcolor = "#2563EB";
-    fontcolor = "#f1ffff";
-    color = "#0042c2";
-  ];
-  "k3svip" [
-    likec4_id = "lanWifi.k3sVip";
-    likec4_level = 1;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Keepalived<BR/>K3s API VIP</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f9b27c">192.168.0.239:6443 • Unicast</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f9b27c">Highly available K3s API<BR/>endpoint floating across all 3<BR/>control-plane nodes.</FONT></TD></TR></TABLE>>;
-    margin = "0.112,0.223";
-    width = 4.445;
-    height = 2.5;
-    fixedsize = true;
-    fillcolor = "#A35829";
-    fontcolor = "#FFE0C2";
-    color = "#7E451D";
-  ];
-  "metallbpool" [
-    likec4_id = "lanWifi.metallbPool";
-    likec4_level = 1;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">MetalLB L2 VIP Pool</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f9b27c">192.168.0.240–192.168.0.250</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f9b27c">L2 ARP LoadBalancer pool;<BR/>Traefik Ingress is pinned to<BR/>192.168.0.240<BR/>(*.lab.beavertech.xyz).</FONT></TD></TR></TABLE>>;
-    margin = "0.112,0.223";
-    width = 4.445;
-    height = 2.5;
-    fixedsize = true;
-    fillcolor = "#A35829";
-    fontcolor = "#FFE0C2";
-    color = "#7E451D";
-  ];
-  "otvip" [
-    likec4_id = "lanWifi.otVip";
-    likec4_level = 1;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">MetalLB OT<BR/>Engineering VIP</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f9b27c">192.168.0.242 • OpenPLC :8081–</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f9b27c">Dedicated shared MetalLB VIP<BR/>exposing ot-cell PLCs, plant-<BR/>sim, and OPC UA directly to<BR/>macOS.</FONT></TD></TR></TABLE>>;
-    margin = "0.112,0.223";
-    width = 4.445;
-    height = 2.5;
-    fixedsize = true;
-    fillcolor = "#A35829";
-    fontcolor = "#FFE0C2";
-    color = "#7E451D";
-  ];
-  "storage_1" [
-    likec4_id = "switchMesh.beelinkAmd.k3sAmd.storage";
-    likec4_level = 3;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Longhorn</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f2ffff">https://longhorn.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f2ffff">2-replica distributed block<BR/>storage (default + longhorn-<BR/>local-best-effort) with Garage<BR/>S3 BackupTarget.</FONT></TD></TR></TABLE>>;
-    margin = "0.112,0";
-    width = 4.445;
-    height = 2.5;
-    fixedsize = true;
-    fillcolor = "#0D9488";
-    fontcolor = "#ffffff";
-    color = "#006f64";
-    penwidth = 2;
-    shape = "cylinder";
-  ];
-  "driplugin" [
-    likec4_id = "switchMesh.beelinkAmd.k3sAmd.driPlugin";
-    likec4_level = 3;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">dri-render-device-<BR/>plugin</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ffffff">DaemonSet (beelink-amd) •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ffffff">Promoted platform device<BR/>plugin exposing 4 shared<BR/>devic.es/dri-render GPU<BR/>slots on beelink-amd.</FONT></TD></TR></TABLE>>;
-    margin = "0.389,0.223";
-    width = 4.584;
-    height = 2.5;
-    fixedsize = true;
-    fillcolor = "#7C3AED";
-    fontcolor = "#ffffff";
-    color = "#4e0cc3";
-  ];
-  "fizzrouter" [
-    likec4_id = "lanWifi.fizzRouter";
-    likec4_level = 1;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Fizz Router Gateway</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#cbd5e1">192.168.0.1 • DHCP .10–.200 •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#cbd5e1">LAN gateway with static MAC<BR/>DHCP reservations and<BR/>outbound internet NAT.</FONT></TD></TR></TABLE>>;
-    margin = "0.112,0.223";
-    width = 4.445;
-    height = 2.5;
-    fixedsize = true;
-    fillcolor = "#64748b";
-    fontcolor = "#f8fafc";
-    color = "#475569";
-  ];
-  "llama" [
-    likec4_id = "switchMesh.beelinkAmd.k3sAmd.llama";
-    likec4_level = 3;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">llama-swap +<BR/>llama.cpp Vulkan</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#eeffff">beelink-amd • 50Gi local-path</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#eeffff">Resident Qwen3-<BR/>Embedding-0.6B + on-<BR/>demand Qwen3-30B-A3B /<BR/>Qwen3-4B / Gemma-3-4B-it<BR/>with 900s idle GTT unload.</FONT></TD></TR></TABLE>>;
-    margin = "0.389,0.223";
-    width = 4.584;
-    height = 2.723;
-    fixedsize = true;
-    fillcolor = "#059669";
-    fontcolor = "#ffffff";
-    color = "#007046";
-  ];
-  "traefik" [
-    likec4_id = "switchMesh.beelinkIntel.k3sIntel.traefik";
-    likec4_level = 3;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Traefik Ingress</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#B6ECF7">LoadBalancer 192.168.0.240 •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#B6ECF7">Terminates TLS for<BR/>*.lab.beavertech.xyz, enforces<BR/>HTTP-&gt;HTTPS, and applies<BR/>SSO middleware.</FONT></TD></TR></TABLE>>;
-    margin = "0.112,0.223";
-    width = 4.445;
-    height = 2.5;
-    fixedsize = true;
-    fillcolor = "#0284c7";
-    fontcolor = "#f0f9ff";
-    color = "#0369a1";
-  ];
-  "isa95otcell" [
-    likec4_id = "switchMesh.beelinkIntel.k3sIntel.isa95OtCell";
-    likec4_level = 3;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">OT Cell (L0–<BR/>L2 • ot-cell)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#c7d2fe">plant-sim • 3× OpenPLC v4 • OPC</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#c7d2fe">Air-gapped shop-floor control<BR/>cell (zero internet egress, zero<BR/>IT runtime dependency).</FONT></TD></TR></TABLE>>;
-    margin = "0.112,0.223";
-    width = 4.445;
-    height = 2.5;
-    fixedsize = true;
-    fillcolor = "#6366f1";
-    fontcolor = "#eef2ff";
-    color = "#4f46e5";
-  ];
-  "storage_2" [
-    likec4_id = "switchMesh.beelinkIntel.k3sIntel.storage";
-    likec4_level = 3;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Longhorn</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f2ffff">https://longhorn.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f2ffff">2-replica distributed block<BR/>storage (default + longhorn-<BR/>local-best-effort) with Garage<BR/>S3 BackupTarget.</FONT></TD></TR></TABLE>>;
-    margin = "0.112,0";
-    width = 4.445;
-    height = 2.5;
-    fixedsize = true;
-    fillcolor = "#0D9488";
-    fontcolor = "#ffffff";
-    color = "#006f64";
-    penwidth = 2;
-    shape = "cylinder";
-  ];
-  "garage_1" [
-    likec4_id = "switchMesh.beelinkAmd.k3sAmd.garage";
-    likec4_level = 3;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Garage S3</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f2ffff">v2.6.0 • s3.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f2ffff">3-node HA S3-compatible<BR/>object store (RF=3, 9 buckets)<BR/>&amp; native static web host.</FONT></TD></TR></TABLE>>;
-    margin = "0.112,0";
-    width = 4.445;
-    height = 2.5;
-    fixedsize = true;
-    fillcolor = "#0D9488";
-    fontcolor = "#ffffff";
-    color = "#006f64";
-    penwidth = 2;
-    shape = "cylinder";
-  ];
-  "vega8" [
-    likec4_id = "switchMesh.beelinkAmd.vega8";
-    likec4_level = 2;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Radeon Vega<BR/>8 (gfx90c)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#eeffff">Dynamic TTM GTT (18 GiB OS floor)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#eeffff">Exposed to K3s as<BR/>devic.es/dri-render (count: 4)<BR/>for llama-swap + llama.cpp<BR/>Vulkan SLMs.</FONT></TD></TR></TABLE>>;
-    margin = "0.112,0.223";
-    width = 4.445;
-    height = 2.5;
-    fixedsize = true;
-    fillcolor = "#059669";
-    fontcolor = "#ffffff";
-    color = "#007046";
-  ];
-  "garage_2" [
-    likec4_id = "switchMesh.beelinkIntel.k3sIntel.garage";
-    likec4_level = 3;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Garage S3</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#f2ffff">v2.6.0 • s3.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#f2ffff">3-node HA S3-compatible<BR/>object store (RF=3, 9 buckets)<BR/>&amp; native static web host.</FONT></TD></TR></TABLE>>;
-    margin = "0.112,0";
-    width = 4.445;
-    height = 2.5;
-    fixedsize = true;
-    fillcolor = "#0D9488";
-    fontcolor = "#ffffff";
-    color = "#006f64";
-    penwidth = 2;
-    shape = "cylinder";
-  ];
   "flannel_2" [
     likec4_id = "switchMesh.dell.k3sDell.flannel";
     likec4_level = 3;
@@ -483,6 +483,21 @@ digraph {
     fontcolor = "#f8fafc";
     color = "#475569";
   ];
+  subgraph "cluster_lanwifi" {
+    likec4_id = "lanWifi";
+    likec4_level = 0;
+    likec4_depth = 1;
+    fillcolor = "#0d4b6c";
+    color = "#0b3c57";
+    style = "filled";
+    margin = 50;
+    label = <<FONT POINT-SIZE="11" COLOR="#b6ecf7b3"><B>WI-FI LAN (192.168.0.0/24)</B></FONT>>;
+    "macworkstation";
+    "k3svip";
+    "metallbpool";
+    "otvip";
+    "fizzrouter";
+  }
   subgraph "cluster_switchmesh" {
     likec4_id = "switchMesh";
     likec4_level = 0;
@@ -514,10 +529,10 @@ digraph {
         "k3s";
         "flannel";
         "amdexporter";
-        "storage_1";
+        "storage";
         "driplugin";
         "llama";
-        "garage_1";
+        "garage";
       }
     }
     subgraph "cluster_beelinkintel" {
@@ -540,15 +555,15 @@ digraph {
         label = <<FONT POINT-SIZE="11" COLOR="#bfdbfeb3"><B>K3S NODE (CONTROL-PLANE, ETCD)</B></FONT>>;
         "k3s_1";
         "zot";
+        "traefik";
         "prometheus";
+        "isa95otcell";
+        "storage_1";
         "pocketid";
         "grafana";
         "isa95otidmz";
         "flannel_1";
-        "traefik";
-        "isa95otcell";
-        "storage_2";
-        "garage_2";
+        "garage_1";
       }
     }
     subgraph "cluster_dell" {
@@ -571,7 +586,8 @@ digraph {
         label = <<FONT POINT-SIZE="11" COLOR="#bfdbfeb3"><B>K3S NODE (CONTROL-PLANE, ETCD)</B></FONT>>;
         "argocd";
         "k3s_2";
-        "storage";
+        "storage_2";
+        "garage_2";
         "telemetrykafka";
         "loki";
         "tempo";
@@ -579,25 +595,9 @@ digraph {
         "isa95iterp";
         "vault";
         "litellm";
-        "garage";
         "flannel_2";
       }
     }
-  }
-  subgraph "cluster_lanwifi" {
-    likec4_id = "lanWifi";
-    likec4_level = 0;
-    likec4_depth = 1;
-    fillcolor = "#0d4b6c";
-    color = "#0b3c57";
-    style = "filled";
-    margin = 50;
-    label = <<FONT POINT-SIZE="11" COLOR="#b6ecf7b3"><B>WI-FI LAN (192.168.0.0/24)</B></FONT>>;
-    "macworkstation";
-    "k3svip";
-    "metallbpool";
-    "otvip";
-    "fizzrouter";
   }
   subgraph {
     rank = "same";
@@ -626,7 +626,7 @@ digraph {
   "macworkstation" -> "k3svip" [
     likec4_id = "1bhh5xo";
     style = "dashed";
-    weight = 5;
+    weight = 4;
     label = <<TABLE FIXEDSIZE="TRUE" WIDTH="172" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">kubectl / K8s API (:6443)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTPS / TLS ]</FONT></TD></TR></TABLE>>;
     arrowhead = "normal";
   ];
@@ -644,7 +644,7 @@ digraph {
     label = <<TABLE FIXEDSIZE="TRUE" WIDTH="177" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">OpenPLC v4 / Modbus /<BR/>OPC UA (192.168.0.242)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTPS / Modbus TCP / OPC UA ]</FONT></TD></TR></TABLE>>;
     arrowhead = "normal";
   ];
-  "storage_1" -> "garage_1" [
+  "storage" -> "garage" [
     likec4_id = "1472sgi";
     style = "solid";
     label = <<TABLE FIXEDSIZE="TRUE" WIDTH="176" HEIGHT="72" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">BackupTarget daily<BR/>snapshot / weekly backup<BR/>(s3://longhorn-backups/)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTPS / S3 SigV4 ]</FONT></TD></TR></TABLE>>;
@@ -652,7 +652,7 @@ digraph {
     fontcolor = "#eff5fd";
     arrowhead = "normal";
   ];
-  "llama" -> "garage_1" [
+  "llama" -> "garage" [
     likec4_id = "1ujskg6";
     style = "solid";
     weight = 2;
@@ -688,7 +688,7 @@ digraph {
     label = <<TABLE FIXEDSIZE="TRUE" WIDTH="156" HEIGHT="42" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">L2 ARP 192.168.0.242<BR/>(ot-engineering-vip)</FONT></TD></TR></TABLE>>;
     arrowhead = "normal";
   ];
-  "storage_2" -> "garage_2" [
+  "storage_1" -> "garage_1" [
     likec4_id = "xviwb6";
     style = "solid";
     label = <<TABLE FIXEDSIZE="TRUE" WIDTH="176" HEIGHT="72" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">BackupTarget daily<BR/>snapshot / weekly backup<BR/>(s3://longhorn-backups/)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTPS / S3 SigV4 ]</FONT></TD></TR></TABLE>>;
@@ -696,18 +696,12 @@ digraph {
     fontcolor = "#eff5fd";
     arrowhead = "normal";
   ];
-  "storage" -> "garage" [
+  "storage_2" -> "garage_2" [
     likec4_id = "1dfqw6q";
     style = "solid";
     label = <<TABLE FIXEDSIZE="TRUE" WIDTH="176" HEIGHT="72" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">BackupTarget daily<BR/>snapshot / weekly backup<BR/>(s3://longhorn-backups/)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTPS / S3 SigV4 ]</FONT></TD></TR></TABLE>>;
     color = "#3b82f6";
     fontcolor = "#eff5fd";
-    arrowhead = "normal";
-  ];
-  "litellm" -> "macworkstation" [
-    likec4_id = "10bry15";
-    style = "dashed";
-    label = <<TABLE FIXEDSIZE="TRUE" WIDTH="222" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Optional upstream route<BR/>(Apple Silicon Mac)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTP :18081 (192.168.0.11:18081/v1) ]</FONT></TD></TR></TABLE>>;
     arrowhead = "normal";
   ];
   "flannel_2" -> "fizzrouter" [
@@ -732,7 +726,7 @@ digraph {
     xlabel = <<TABLE FIXEDSIZE="TRUE" WIDTH="96" HEIGHT="25" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">VRRP unicast</FONT></TD></TR></TABLE>>;
     arrowhead = "normal";
   ];
-  "garage_1" -> "k3s_1" [
+  "garage" -> "k3s_1" [
     likec4_id = "1utpm1o";
     style = "solid";
     lhead = "cluster_k3sintel";
@@ -751,7 +745,7 @@ digraph {
     xlabel = <<TABLE FIXEDSIZE="TRUE" WIDTH="96" HEIGHT="25" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">VRRP unicast</FONT></TD></TR></TABLE>>;
     arrowhead = "normal";
   ];
-  "garage_1" -> "argocd" [
+  "garage" -> "argocd" [
     likec4_id = "xluwzi";
     style = "solid";
     lhead = "cluster_k3sdell";
@@ -763,7 +757,7 @@ digraph {
     arrowhead = "normal";
     arrowtail = "normal";
   ];
-  "garage_2" -> "argocd" [
+  "garage_1" -> "argocd" [
     likec4_id = "t1m1xa";
     style = "solid";
     lhead = "cluster_k3sdell";

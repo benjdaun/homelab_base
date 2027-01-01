@@ -49,7 +49,7 @@ model {
         summary 'Turnkey AI gateway (scheduled off beelink-amd) with virtual keys, routing, OTel gen_ai.* traces & Bearer /metrics/.'
         description '''
           Exposed at `https://ai.lab.beavertech.xyz` (replacing retired PoC `inference-failover`):
-          - Routes OpenAI-compatible requests across `llama-swap` (`beelink-amd`), optional Apple Silicon Mac upstream, and cloud providers
+          - Routes OpenAI-compatible requests only to `llama-swap` on `beelink-amd`. `default-chat` uses `qwen3-30b-a3b`
           - Manages virtual API keys, budgets, and token tracking in [[homelab.aiPlatform.litellmPg]]
           - Emits OpenTelemetry `gen_ai.*` traces to [[homelab.telemetry.otelAgent]] -> `telemetry-kafka` -> `Tempo`
           - Exposes Bearer-authenticated `/metrics/` scraped directly by [[homelab.telemetry.prometheus]]
@@ -91,9 +91,6 @@ model {
   homelab.aiPlatform.litellm -[https]-> homelab.aiPlatform.llamaSwap 'Routes local SLM & embedding requests' {
     technology 'OpenAI HTTP API'
   }
-  homelab.aiPlatform.litellm -> commandCenter.macInference 'Optional upstream route (Apple Silicon Mac)' {
-    technology 'HTTP :18081 (192.168.0.11:18081/v1)'
-  }
   homelab.aiPlatform.litellm -> homelab.aiPlatform.litellmPg 'Stores virtual keys, spend logs & pgvector embeddings' {
     technology 'PostgreSQL 16 (TLS)'
   }
@@ -128,7 +125,6 @@ views {
 
     include
       operator,
-      commandCenter.macInference,
       homelab.ingress.traefik,
       homelab.aiPlatform.*,
       homelab.storage.longhorn,
@@ -158,9 +154,6 @@ views {
     style homelab.storage {
       color storage-teal
       opacity 14%
-    }
-    style commandCenter.macInference {
-      color slate
     }
 
     autoLayout LeftRight 110 80

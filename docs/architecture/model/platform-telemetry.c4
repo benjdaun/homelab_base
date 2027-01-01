@@ -81,13 +81,13 @@ model {
         description '''
           Exposed at `https://grafana.lab.beavertech.xyz` with native Pocket ID OIDC (`admins` group -> Admin):
           - Cross-linked datasources: Prometheus exemplars <-> Tempo traces <-> Loki logs (`trace_id`), plus read-only **TimescaleDB (`it-mes`)** (`grafana_reader`, TLS `sslmode=require`)
-          - Dashboards: `reliability-failover`, `user-experience`, `mac-gpu-engine`, `amd-gpu-engine`, and `isa95-factory-oee` (`ISA-95 Factory OEE & Store-and-Forward`)
+          - Dashboards: `inference-latency`, `inference-benchmark`, `amd-gpu-engine`, and `isa95-factory-oee` (`ISA-95 Factory OEE & Store-and-Forward`)
         '''
         metadata {
           url 'https://grafana.lab.beavertech.xyz'
           auth 'Native Pocket ID OIDC (admins group)'
           datasources ['Prometheus', 'Loki', 'Tempo', 'TimescaleDB (it-mes)']
-          dashboards ['reliability-failover', 'user-experience', 'mac-gpu-engine', 'amd-gpu-engine', 'isa95-factory-oee']
+          dashboards ['inference-latency', 'inference-benchmark', 'amd-gpu-engine', 'isa95-factory-oee']
         }
       }
 
