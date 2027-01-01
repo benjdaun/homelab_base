@@ -1,0 +1,10 @@
+---
+k3s_registry_host: "registry.lab.beavertech.xyz"
+k3s_registry_endpoint: "https://registry.lab.beavertech.xyz"
+# Least-privilege Zot pull credentials injected at runtime via environment variables or -e
+# from Vault secret/homelab/zot (keys: pull-username, pull-password).
+# NEVER commit plaintext credentials to git.
+k3s_registry_username: "{{ lookup('ansible.builtin.env', 'K3S_REGISTRY_USERNAME') | default('', true) }}"
+k3s_registry_password: "{{ lookup('ansible.builtin.env', 'K3S_REGISTRY_PASSWORD') | default('', true) }}"
+# Zot enforces non-anonymous Basic auth for pull/push; require credentials by default.
+k3s_registry_require_auth: true

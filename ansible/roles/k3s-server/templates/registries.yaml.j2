@@ -1,0 +1,13 @@
+# Managed by Ansible (homelab_base k3s-server) — cluster-wide OCI registry configuration.
+# Replaces legacy localhost-only 127.0.0.1:5050 registry with Zot at {{ k3s_registry_endpoint }}.
+mirrors:
+  "{{ k3s_registry_host }}":
+    endpoint:
+      - "{{ k3s_registry_endpoint }}"
+{% if (k3s_registry_username | default('', true) | length > 0) and (k3s_registry_password | default('', true) | length > 0) %}
+configs:
+  "{{ k3s_registry_host }}":
+    auth:
+      username: {{ k3s_registry_username | to_json }}
+      password: {{ k3s_registry_password | to_json }}
+{% endif %}

@@ -1,0 +1,116 @@
+---
+# Dynamic TTM GTT kernel parameters for beelink-amd (Radeon Vega 8 / gfx90c).
+# Reserves a fixed host OS floor (default 18 GiB = 18432 MiB) and allocates the
+# remaining OS-visible RAM to ttm.pages_limit and ttm.page_pool_size (4 KiB pages).
+# Re-running after lowering BIOS UMA (e.g. 16 GiB -> 1 GiB) idempotently removes
+# stale ttm.* / deprecated amdgpu.gttsize entries and applies the updated values.
+
+- name: Assert beelink-amd has enough OS-visible RAM above the host OS floor
+  ansible.builtin.assert:
+    that:
+      - ansible_memtotal_mb is defined
+      - (ansible_memtotal_mb | int) > ((ttm_host_os_floor_mb | default(18432)) | int)
+    fail_msg: >-
+      ansible_memtotal_mb ({{ ansible_memtotal_mb | default('undefined') }} MiB) must exceed
+      ttm_host_os_floor_mb ({{ ttm_host_os_floor_mb | default(18432) }} MiB) before computing TTM GTT page limits.
+
+- name: Check Pop!_OS kernelstub configuration file
+  ansible.builtin.stat:
+    path: /etc/kernelstub/configuration
+  register: kernelstub_config_stat
+
+- name: Assert Pop!_OS kernelstub configuration is present
+  ansible.builtin.assert:
+    that:
+      - kernelstub_config_stat.stat.exists
+    fail_msg: "/etc/kernelstub/configuration not found; expected Pop!_OS kernelstub on beelink-amd."
+
+- name: Read current Pop!_OS kernelstub configuration
+  ansible.builtin.slurp:
+    src: /etc/kernelstub/configuration
+  register: kernelstub_config_raw
+
+- name: Read active kernel command line (/proc/cmdline)
+  ansible.builtin.slurp:
+    src: /proc/cmdline
+  register: proc_cmdline_raw
+
+- name: Compute dynamic TTM GTT page count from ansible_memtotal_mb
+  ansible.builtin.set_fact:
+    ttm_gtt_pages: "{{ (((ansible_memtotal_mb | int) - ((ttm_host_os_floor_mb | default(18432)) | int)) * 1024) // 4 }}"
+
+- name: Parse existing kernelstub options and active /proc/cmdline
+  ansible.builtin.set_fact:
+    kernelstub_user_opts: "{{ ((kernelstub_config_raw.content | b64decode | from_json).get('user') or {}).get('kernel_options') or [] }}"
+    ttm_desired_kernel_options:
+      - "ttm.pages_limit={{ ttm_gtt_pages }}"
+      - "ttm.page_pool_size={{ ttm_gtt_pages }}"
+    ttm_active_cmdline_tokens: "{{ (proc_cmdline_raw.content | b64decode | trim).split() }}"
+
+- name: Identify stale/deprecated and missing TTM kernelstub options
+  ansible.builtin.set_fact:
+    ttm_stale_kernel_options: >-
+      {{
+        kernelstub_user_opts
+        | select('match', '^(amdgpu\.gttsize(=.*)?|ttm\.pages_limit=.*|ttm\.page_pool_size=.*)$')
+        | reject('in', ttm_desired_kernel_options)
+        | unique
+        | list
+      }}
+    ttm_missing_kernel_options: >-
+      {{
+        ttm_desired_kernel_options
+        | reject('in', kernelstub_user_opts)
+        | list
+      }}
+    ttm_active_cmdline_has_deprecated: >-
+      {{
+        (ttm_active_cmdline_tokens | select('match', '^amdgpu\.gttsize(=.*)?$') | list | length) > 0
+      }}
+    ttm_active_cmdline_missing: >-
+      {{
+        ttm_desired_kernel_options | reject('in', ttm_active_cmdline_tokens) | list
+      }}
+
+- name: Remove stale TTM or deprecated amdgpu.gttsize options via kernelstub
+  ansible.builtin.command:
+    argv:
+      - kernelstub
+      - -d
+      - "{{ item }}"
+  loop: "{{ ttm_stale_kernel_options }}"
+  register: ttm_kernelstub_remove
+  changed_when: true
+
+- name: Add dynamic TTM GTT kernel options via kernelstub
+  ansible.builtin.command:
+    argv:
+      - kernelstub
+      - -a
+      - "{{ item }}"
+  loop: "{{ ttm_missing_kernel_options }}"
+  register: ttm_kernelstub_add
+  changed_when: true
+
+- name: Report TTM GTT calculation and reboot requirement (no automatic reboot)
+  ansible.builtin.debug:
+    msg: >-
+      beelink-amd TTM GTT target: {{ ttm_gtt_pages }} pages
+      ({{ ((ttm_gtt_pages | int) * 4 / 1024 / 1024) | round(2) }} GiB)
+      from ansible_memtotal_mb={{ ansible_memtotal_mb }} MiB
+      with {{ ttm_host_os_floor_mb | default(18432) }} MiB host OS floor.
+      Stale/deprecated options removed: {{ ttm_stale_kernel_options }}.
+      Missing options added: {{ ttm_missing_kernel_options }}.
+      REBOOT REQUIRED on beelink-amd (manual reboot needed; Ansible will not reboot automatically):
+      {{
+        'YES — kernelstub updated or active /proc/cmdline does not yet match desired TTM options.'
+        if (
+          (ttm_kernelstub_remove is changed)
+          or (ttm_kernelstub_add is changed)
+          or (ttm_stale_kernel_options | length > 0)
+          or (ttm_missing_kernel_options | length > 0)
+          or (ttm_active_cmdline_has_deprecated | bool)
+          or (ttm_active_cmdline_missing | length > 0)
+        )
+        else 'NO — active /proc/cmdline already matches desired TTM GTT options.'
+      }}

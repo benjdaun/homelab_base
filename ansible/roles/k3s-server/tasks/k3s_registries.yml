@@ -1,0 +1,36 @@
+---
+- name: Validate K3s registry auth inputs (both username & password, or neither)
+  ansible.builtin.assert:
+    that:
+      - (k3s_registry_username | length == 0) == (k3s_registry_password | length == 0)
+      - >-
+        (not (k3s_registry_require_auth | bool)) or
+        ((k3s_registry_username | length > 0) and (k3s_registry_password | length > 0))
+    fail_msg: >-
+      Provide both K3S_REGISTRY_USERNAME and K3S_REGISTRY_PASSWORD from Vault
+      secret/homelab/zot (keys: pull-username, pull-password) at runtime, or set
+      -e k3s_registry_require_auth=false for unauthenticated testing.
+      Never commit plaintext credentials to git.
+
+- name: Ensure /etc/rancher/k3s directory exists for registries.yaml
+  ansible.builtin.file:
+    path: /etc/rancher/k3s
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Check if K3s binary is installed before configuring registries.yaml
+  ansible.builtin.stat:
+    path: /usr/local/bin/k3s
+  register: k3s_registries_binary
+
+- name: Write cluster-wide K3s registries.yaml
+  ansible.builtin.template:
+    src: registries.yaml.j2
+    dest: /etc/rancher/k3s/registries.yaml
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  notify: Restart k3s
