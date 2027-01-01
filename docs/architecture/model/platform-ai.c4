@@ -24,22 +24,22 @@ model {
 
       llamaSwap = workload 'llama-swap + llama.cpp Vulkan' {
         #gpu
-        technology 'beelink-amd • 50Gi local-path PVC • model-sync-v1 • ttl: 900'
+        technology 'beelink-amd • 125 GiB model budget • model-sync-v2 • ttl: 900'
         icon tech:vulkan
-        summary 'Resident Qwen3-Embedding-0.6B + on-demand Qwen3-30B-A3B / Qwen3-4B / Gemma-3-4B-it with 900s idle GTT unload.'
+        summary 'Resident Qwen3-Embedding-0.6B + on-demand Qwen3-30B-A3B / Qwen3-4B / Gemma-3-4B-it / Qwen3-Coder / LFM2 with 900s idle GTT unload.'
         description '''
           Runs on `beelink-amd` Radeon Vega 8 (`gfx90c`, dynamic `ttm.pages_limit`/`ttm.page_pool_size`
           preserving an `18 GiB` OS floor):
-          - **Declarative Model Cache**: `50Gi` `local-path` PVC populated by SHA256-verified `model-sync-v1` Job (with optional `s3://ai-models/` mirror)
+          - **Model Cache**: `50Gi` nominal `local-path` claim, with a 125 GiB download budget and a 100 GiB node free-space floor for candidate files. The `model-sync-v2` Job verifies SHA-256 before installing each GGUF.
           - **Resident Group**: `Qwen3-Embedding-0.6B` always warm for low-latency RAG embeddings
-          - **Hot-Swapped Chat/VLM Group (`ttl: 900`)**: `Qwen3-30B-A3B`, `Qwen3-4B`, `Gemma-3-4B-it` auto-unload after 15m idle so GTT RAM returns cleanly to K3s
+          - **Hot-Swapped Chat/VLM Group (`ttl: 900`)**: `Qwen3-30B-A3B`, `Qwen3-4B`, `Gemma-3-4B-it`, `Qwen3-Coder-30B-A3B` and `LFM2-8B-A1B` unload after 15m idle. The serving pod requests 16 GiB and is limited to 36 GiB.
         '''
         metadata {
           node 'beelink-amd'
           gpu_resource 'devic.es/dri-render (/dev/dri/renderD128)'
           resident_model 'Qwen3-Embedding-0.6B'
-          swapped_models ['Qwen3-30B-A3B', 'Qwen3-4B', 'Gemma-3-4B-it']
-          cache_pvc '50Gi local-path (SHA256 model-sync-v1)'
+          swapped_models ['Qwen3-30B-A3B', 'Qwen3-4B', 'Gemma-3-4B-it', 'Qwen3-Coder-30B-A3B', 'LFM2-8B-A1B']
+          cache_pvc '50Gi local-path claim; 125 GiB download budget; SHA-256 model-sync-v2'
         }
       }
 
@@ -118,8 +118,8 @@ views {
       Production `ai-platform` stack (replacing retired PoC `inference-failover`):
       **LiteLLM Proxy** (`ai.lab.beavertech.xyz`, off `beelink-amd`) backed by **Crunchy PG 16 + pgvector 0.7.3**
       (`litellm-pg`) routes local chat/embedding traffic to **llama-swap + llama.cpp Vulkan** on `beelink-amd`
-      Radeon Vega 8 (`dri-render-device-plugin` `count: 4`, `50Gi` `local-path` cache, `Qwen3-Embedding-0.6B` resident,
-      `Qwen3-30B-A3B`/`Qwen3-4B`/`Gemma-3-4B-it` hot-swapped `ttl: 900`), while emitting OTel `gen_ai.*` traces into
+      Radeon Vega 8 (`dri-render-device-plugin` `count: 4`, 125 GiB model download budget, `Qwen3-Embedding-0.6B` resident,
+      `Qwen3-30B-A3B`/`Qwen3-4B`/`Gemma-3-4B-it`/`Qwen3-Coder-30B-A3B`/`LFM2-8B-A1B` hot-swapped `ttl: 900`), while emitting OTel `gen_ai.*` traces into
       `otel-agent -> telemetry-kafka -> Tempo`. Click **LiteLLM AI Proxy** to view the end-to-end request & tracing flow.
     '''
 
