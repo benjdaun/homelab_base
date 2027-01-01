@@ -10,7 +10,12 @@
   tags: k3s_join
 
 - name: Configure cluster-wide K3s registries.yaml
-  ansible.builtin.include_tasks: k3s_registries.yml
+  ansible.builtin.include_tasks:
+    file: k3s_registries.yml
+    apply:
+      tags:
+        - k3s_registries
+        - registries
   tags:
     - k3s_registries
     - registries

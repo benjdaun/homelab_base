@@ -124,7 +124,12 @@
   tags: quiet-mode
 
 - name: Configure dynamic TTM GTT kernel parameters on beelink-amd
-  ansible.builtin.include_tasks: ttm_gtt.yml
+  ansible.builtin.include_tasks:
+    file: ttm_gtt.yml
+    apply:
+      tags:
+        - ttm-gtt
+        - gpu
   when: node_name is defined and node_name == 'beelink-amd'
   tags:
     - ttm-gtt

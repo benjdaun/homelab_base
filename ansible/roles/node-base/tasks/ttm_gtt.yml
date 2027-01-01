@@ -41,7 +41,7 @@
 
 - name: Parse existing kernelstub options and active /proc/cmdline
   ansible.builtin.set_fact:
-    kernelstub_user_opts: "{{ (kernelstub_config_raw.content | b64decode | from_json).get('user', {}).get('kernel_options', []) }}"
+    kernelstub_user_opts: "{{ ((kernelstub_config_raw.content | b64decode | from_json).get('user') or {}).get('kernel_options') or [] }}"
     ttm_desired_kernel_options:
       - "ttm.pages_limit={{ ttm_gtt_pages }}"
       - "ttm.page_pool_size={{ ttm_gtt_pages }}"

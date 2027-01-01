@@ -9,6 +9,7 @@
   ansible.builtin.systemd:
     name: k3s
     state: restarted
+  become: true
   when: k3s_registries_binary is not defined or (k3s_registries_binary.stat.exists | default(true))
   listen: Restart k3s
 
@@ -17,6 +18,7 @@
     url: https://127.0.0.1:6443/readyz
     validate_certs: false
     status_code: [200, 401]
+  become: true
   register: k3s_handler_ready
   until: k3s_handler_ready.status in [200, 401]
   retries: 60
