@@ -425,7 +425,7 @@ sudo sudoreplay &lt;TSID&gt;</code></pre>
             <ul>
               <li><strong><code>longhorn</code></strong>: Default 2-replica distributed block StorageClass (used by Crunchy Postgres data/repo1 &amp; TimescaleDB <code>10Gi</code>).</li>
               <li><strong><code>longhorn-local-best-effort</code></strong>: 2 replicas with <code>dataLocality: best-effort</code> — collocates one replica on the pod's node to cut east-west reads while retaining node-failure survivability (Prometheus <code>20Gi</code>, <code>telemetry-kafka</code> <code>10Gi</code>, Loki/Tempo WALs, EoN spool, FUXA, Node-RED, Odoo filestore).</li>
-              <li><strong><code>local-path</code></strong>: Node-local SSDs for Garage S3 (<code>50Gi</code> data + <code>2Gi</code> meta/node), Vault <code>data-vault-0</code> (<code>2Gi</code>), and <code>beelink-amd</code> GGUF cache (<code>50Gi</code>).</li>
+              <li><strong><code>local-path</code></strong>: Node-local SSDs for Garage S3 (<code>50Gi</code> data + <code>2Gi</code> meta/node), Vault <code>data-vault-0</code> (<code>2Gi</code>), and <code>beelink-amd</code> GGUF cache (125 GiB download budget).</li>
             </ul>
           </div>
           <div class="info-card">
@@ -453,7 +453,7 @@ sudo sudoreplay &lt;TSID&gt;</code></pre>
               <tr><td><code>pg-backups</code></td><td>Crunchy <code>pgBackRest</code> <code>repo2</code></td><td>HA Postgres WAL + backups for <code>pocket-id-pg</code>, <code>litellm-pg</code>, <code>odoo-pg</code></td></tr>
               <tr><td><code>timescale-backups</code></td><td><code>CronJob/timescale-backup</code></td><td>Nightly compressed PG17 <code>pg_dump</code> + SHA-256 (<strong>14d</strong> retention)</td></tr>
               <tr><td><code>vault-snapshots</code></td><td><code>CronJob/vault-file-backup</code></td><td>Nightly encrypted <code>/vault/data</code> archive + SHA-256 (<strong>14d</strong> retention)</td></tr>
-              <tr><td><code>ai-models</code></td><td><code>ai-platform</code></td><td>Optional GGUF model mirror for <code>model-sync-v1</code></td></tr>
+              <tr><td><code>ai-models</code></td><td><code>ai-platform</code></td><td>Optional GGUF model mirror for the AI platform</td></tr>
             </tbody>
           </table>
         </div>
@@ -601,7 +601,12 @@ kubectl -n observability exec deploy/alert-triage-sink -- \
               <tr>
                 <td><code>qwen3-4b</code> / <code>gemma-3-4b-it</code></td>
                 <td><span class="badge badge-amber">Hot-Swap (ttl: 900s)</span></td>
-                <td>Compact fast dense / instruct models loaded on demand via <code>llama-swap</code> from <code>50Gi</code> <code>local-path</code> PVC cache</td>
+                <td>Compact fast dense / instruct models loaded on demand via <code>llama-swap</code> from the node-local model cache</td>
+              </tr>
+              <tr>
+                <td><code>coder</code> / <code>lfm2</code></td>
+                <td><span class="badge badge-amber">Hot-Swap (ttl: 900s)</span></td>
+                <td>Qwen3-Coder-30B-A3B and LFM2-8B-A1B. The serving pod requests 16 GiB and has a 36 GiB limit.</td>
               </tr>
               <tr>
                 <td><code>default-chat</code></td>

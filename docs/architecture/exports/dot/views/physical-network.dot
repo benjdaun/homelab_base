@@ -160,7 +160,7 @@ digraph {
   "llama" [
     likec4_id = "switchMesh.beelinkAmd.k3sAmd.llama";
     likec4_level = 3;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">llama-swap +<BR/>llama.cpp Vulkan</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#eeffff">beelink-amd • 50Gi local-path</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#eeffff">Resident Qwen3-<BR/>Embedding-0.6B + on-<BR/>demand Qwen3-30B-A3B /<BR/>Qwen3-4B / Gemma-3-4B-it<BR/>with 900s idle GTT unload.</FONT></TD></TR></TABLE>>;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">llama-swap +<BR/>llama.cpp Vulkan</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#eeffff">beelink-amd • 125 GiB model</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#eeffff">Resident Qwen3-<BR/>Embedding-0.6B + on-<BR/>demand Qwen3-30B-A3B /<BR/>Qwen3-4B / Gemma-3-4B-it<BR/>/ Qwen3-Coder / LFM2 with</FONT></TD></TR></TABLE>>;
     margin = "0.389,0.223";
     width = 4.584;
     height = 2.723;
