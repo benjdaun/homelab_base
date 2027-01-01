@@ -12,7 +12,8 @@ views {
       - **Wi-Fi LAN (`192.168.0.0/24`)**: Default route (`192.168.0.1`), DHCP static MAC reservations,
         Keepalived K3s API VIP (`192.168.0.239:6443`), MetalLB L2 Pool (`192.168.0.240–250`).
       - **Unmanaged Ethernet Switch (`10.10.0.0/24`)**: `homelab-switch` (`ipv4.never-default yes`),
-        `/etc/hosts` `.switch` mesh, embedded etcd, Flannel VXLAN (`10.42.0.0/16`), Longhorn block replication.
+        `/etc/hosts` `.switch` mesh, embedded etcd, Flannel VXLAN (`10.42.0.0/16`), Longhorn block & Garage S3 replication.
+      - **Workload Placement**: `beelink-amd` runs Vulkan SLMs (`llama-swap` + `dri-render-device-plugin` `count: 4`, dynamic TTM GTT `18 GiB` OS floor), while Zot, LiteLLM, and LGTM run on `beelink-intel` & `dell`.
     '''
 
     include
@@ -31,20 +32,36 @@ views {
 
     // Drill-downs from physical nodes (must come BEFORE exclude rules)
     include switchMesh.beelinkAmd.k3sAmd.llama with {
-      navigateTo inference-observability
+      navigateTo ai-platform
     }
     include switchMesh.dell.k3sDell.vault with {
       navigateTo secrets-kafka-pki
     }
+    include switchMesh.dell.k3sDell.litellm with {
+      navigateTo ai-platform
+    }
     include switchMesh.beelinkIntel.k3sIntel.traefik with {
       navigateTo ingress-sso-flow
+    }
+    include switchMesh.beelinkIntel.k3sIntel.grafana with {
+      navigateTo observability-pipeline
     }
 
     // Exclude app-level logical edges so physical Wi-Fi vs Switch topology stays crystal-clear
     exclude lanWifi.macWorkstation -> switchMesh.**
     exclude switchMesh.beelinkIntel.k3sIntel.traefik -> switchMesh.**
+    exclude switchMesh.beelinkIntel.k3sIntel.prometheus -> switchMesh.**
+    exclude switchMesh.beelinkIntel.k3sIntel.grafana -> switchMesh.**
+    exclude switchMesh.beelinkIntel.k3sIntel.zot -> switchMesh.**
     exclude switchMesh.dell.k3sDell.argocd -> switchMesh.**
     exclude switchMesh.dell.k3sDell.vault -> switchMesh.**
+    exclude switchMesh.dell.k3sDell.litellm -> switchMesh.**
+    exclude switchMesh.dell.k3sDell.loki -> switchMesh.**
+    exclude switchMesh.dell.k3sDell.tempo -> switchMesh.**
+    exclude switchMesh.dell.k3sDell.telemetryKafka -> switchMesh.**
+    exclude switchMesh.beelinkAmd.k3sAmd.k3s -> switchMesh.**
+    exclude switchMesh.beelinkIntel.k3sIntel.k3s -> switchMesh.**
+    exclude switchMesh.dell.k3sDell.k3s -> switchMesh.**
 
     style lanWifi {
       color sky

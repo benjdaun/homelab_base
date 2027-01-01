@@ -1,0 +1,105 @@
+// Homelab Private Development Platform — Agentic Operations & Admission Guardrails
+// Scoped agent RBAC (agent-observer, agent-gitops-operator) and 3 native K3s CEL ValidatingAdmissionPolicies.
+
+model {
+  extend homelab {
+    agentOps = subsystem 'Agentic Ops & Guardrails' {
+      #pki
+      technology 'agent-ops RBAC • 3 Native K8s ValidatingAdmissionPolicies'
+      icon bootstrap:shield-check
+      summary 'Zero-secrets read-only observer, scoped GitOps operator RBAC, and zero-overhead CEL admission guardrails.'
+
+      agentObserver = service 'agent-observer (Read-Only)' {
+        technology 'ServiceAccount + ClusterRole (agent-ops) • Zero Secrets'
+        icon bootstrap:eye
+        summary 'Read-only cluster & observability access (workloads, events, logs, Argo CD status, PromQL/LogQL/TraceQL, Alertmanager).'
+        description '''
+          Scoped read-only identity for diagnostic & triage agents:
+          - Reads pods, events, logs, Argo CD `Application` status, and observability HTTP APIs
+          - Explicitly denies `Secret` reads and all cluster mutations
+        '''
+        metadata {
+          namespace 'agent-ops'
+          privileges 'Read-only workloads/events/logs/observability (zero Secrets)'
+        }
+      }
+
+      agentOperator = service 'agent-gitops-operator' {
+        technology 'ServiceAccount + ClusterRole (agent-ops) • Scoped Ops'
+        icon bootstrap:terminal
+        summary 'Scoped operational RBAC (Argo CD refresh, rollout restarts, bounded Jobs); persistent changes flow via GitOps PRs.'
+        metadata {
+          namespace 'agent-ops'
+          privileges 'Argo CD refresh, rollout restarts, bounded diagnostic/backup Jobs'
+        }
+      }
+
+      admissionGuardrails = controller 'ValidatingAdmissionPolicies' {
+        technology 'Native K3s v1.37.4 CEL • 0 MiB Extra RAM'
+        icon bootstrap:shield-lock
+        summary '3 native CEL policies: require-memory-limits, pvc-max-size-60gi, deny-untrusted-hostpath.'
+        description '''
+          Zero-overhead native Kubernetes `ValidatingAdmissionPolicy` guardrails enforced by the K3s API server:
+          1. **`require-memory-limits`**: Requires `resources.limits.memory` on containers in workload namespaces
+          2. **`pvc-max-size-60gi`**: Caps PVCs at `<= 60Gi` unless annotated `platform.homelab.local/large-pvc: "true"`
+          3. **`deny-untrusted-hostpath`**: Blocks `hostPath` volumes outside designated system/device-plugin namespaces
+        '''
+        metadata {
+          policies ['require-memory-limits', 'pvc-max-size-60gi', 'deny-untrusted-hostpath']
+          engine 'Native K8s CEL (zero webhook pods)'
+        }
+      }
+    }
+  }
+
+  // --- Agentic Ops & Guardrail Relationships ---
+  homelab.agentOps.agentObserver -[sync]-> homelab.clusterCore.k3sServer 'Reads workloads, events & pod logs (zero Secrets)'
+  homelab.agentOps.agentObserver -[https]-> homelab.telemetry.alertmanager 'Queries /api/v2/alerts & alert-triage-sink'
+  homelab.agentOps.agentObserver -[https]-> homelab.telemetry.prometheus 'Queries PromQL metrics'
+  homelab.agentOps.agentObserver -[https]-> homelab.telemetry.grafana 'Reads observability dashboards & traces'
+  homelab.agentOps.agentOperator -[sync]-> homelab.gitops.argocd 'Triggers Argo CD refresh & observes sync health'
+  homelab.agentOps.agentOperator -[sync]-> homelab.clusterCore.k3sServer 'Runs scoped rollout restarts & bounded Jobs'
+  homelab.agentOps.admissionGuardrails -[sync]-> homelab.clusterCore.k3sServer 'Enforces 3 CEL admission policies at K8s API admission'
+}
+
+views {
+  // ===========================================================================
+  // 8. Agentic Operations & Admission Guardrails
+  // ===========================================================================
+  view agent-ops-guardrails {
+    title '08 — Agentic Operations & Admission Guardrails'
+    description '''
+      Scoped autonomous operations (`agent-ops`) and zero-overhead native Kubernetes admission guardrails:
+      - **`agent-observer`**: Read-only, zero-secrets triage identity reading K8s status, **Alertmanager** `/api/v2/alerts`, **Prometheus**, and **Grafana**.
+      - **`agent-gitops-operator`**: Scoped operational identity (Argo CD refresh, rollout restarts, bounded Jobs) while all persistent mutations flow through GitOps PRs.
+      - **`ValidatingAdmissionPolicies`**: Native K3s v1.37.4 CEL policies (`require-memory-limits`, `pvc-max-size-60gi`, `deny-untrusted-hostpath`) protecting `etcd`, `kubelet`, and `beelink-amd` GTT memory.
+    '''
+
+    include
+      homelab.agentOps.*,
+      homelab.clusterCore.k3sServer,
+      homelab.gitops.argocd,
+      homelab.telemetry.alertmanager,
+      homelab.telemetry.prometheus,
+      homelab.telemetry.grafana
+
+    include homelab.telemetry.alertmanager with {
+      navigateTo observability-pipeline
+    }
+
+    style homelab.agentOps {
+      color security-violet
+      opacity 14%
+    }
+    style homelab.telemetry {
+      color indigo
+      opacity 14%
+    }
+    style homelab.clusterCore {
+      color k3s-blue
+      opacity 14%
+    }
+
+    autoLayout LeftRight 110 80
+  }
+}

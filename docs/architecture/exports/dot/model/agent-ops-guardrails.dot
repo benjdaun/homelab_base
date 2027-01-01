@@ -1,0 +1,208 @@
+digraph {
+    graph [TBbalance=min,
+        bgcolor=transparent,
+        compound=true,
+        fontname=Arial,
+        fontsize=20,
+        labeljust=l,
+        labelloc=t,
+        layout=dot,
+        likec4_viewId="agent-ops-guardrails",
+        nodesep=1.112,
+        outputorder=nodesfirst,
+        pad=0.209,
+        rankdir=LR,
+        ranksep=1.528,
+        splines=spline
+    ];
+    node [color="#2563eb",
+        fillcolor="#3b82f6",
+        fontcolor="#eff6ff",
+        fontname=Arial,
+        penwidth=0,
+        shape=rect,
+        style=filled
+    ];
+    edge [arrowsize=0.75,
+        color="#64748b",
+        fontcolor="#cbd5e1",
+        fontname=Arial,
+        fontsize=14,
+        penwidth=2,
+        style=""
+    ];
+    subgraph cluster_agentops {
+        graph [color="#32126a",
+            fillcolor="#491e93",
+            label=<<FONT POINT-SIZE="11" COLOR="#ffffffb3"><B>AGENTIC OPS &amp; GUARDRAILS</B></FONT>>,
+            likec4_depth=1,
+            likec4_id="homelab.agentOps",
+            likec4_level=0,
+            margin=40,
+            style=filled
+        ];
+        agentobserver [fixedsize=true,
+            height=2.723,
+            label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">agent-observer<BR/>(Read-Only)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#bfdbfe">ServiceAccount + ClusterRole</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#bfdbfe">Read-only cluster &amp;<BR/>observability access<BR/>(workloads, events, logs,<BR/>Argo CD status,<BR/>PromQL/LogQL/TraceQL,</FONT></TD></TR></TABLE>>,
+            likec4_id="homelab.agentOps.agentObserver",
+            likec4_level=1,
+            margin="0.389,0.223",
+            width=4.584];
+        agentoperator [fixedsize=true,
+            height=2.723,
+            label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">agent-gitops-<BR/>operator</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#bfdbfe">ServiceAccount + ClusterRole</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#bfdbfe">Scoped operational RBAC<BR/>(Argo CD refresh, rollout<BR/>restarts, bounded Jobs);<BR/>persistent changes flow via<BR/>GitOps PRs.</FONT></TD></TR></TABLE>>,
+            likec4_id="homelab.agentOps.agentOperator",
+            likec4_level=1,
+            margin="0.389,0.223",
+            width=4.584];
+        admissionguardrails [color="#4e0cc3",
+            fillcolor="#7C3AED",
+            fixedsize=true,
+            fontcolor="#ffffff",
+            height=2.5,
+            label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">ValidatingAdmission<BR/>Policies</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ffffff">Native K3s v1.37.4 CEL • 0 MiB</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ffffff">3 native CEL policies:<BR/>require-memory-limits, pvc-<BR/>max-size-60gi, deny-<BR/>untrusted-hostpath.</FONT></TD></TR></TABLE>>,
+            likec4_id="homelab.agentOps.admissionGuardrails",
+            likec4_level=1,
+            margin="0.389,0.223",
+            width=4.584];
+    }
+    subgraph cluster_telemetry {
+        graph [color="#2a2490",
+            fillcolor="#2225aa",
+            label=<<FONT POINT-SIZE="11" COLOR="#c7d2feb3"><B>OBSERVABILITY &amp; TELEMETRY</B></FONT>>,
+            likec4_depth=1,
+            likec4_id="homelab.telemetry",
+            likec4_level=0,
+            margin=40,
+            style=filled
+        ];
+        grafana [color="#0042c2",
+            fillcolor="#2563EB",
+            fixedsize=true,
+            fontcolor="#f1ffff",
+            group="homelab.telemetry",
+            height=2.514,
+            label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Grafana</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">https://grafana.lab.beavertech.xyz •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Unified cross-linked<BR/>Prom/Loki/Tempo portal plus<BR/>4 migrated GPU/inference<BR/>dashboards.</FONT></TD></TR></TABLE>>,
+            likec4_id="homelab.telemetry.grafana",
+            likec4_level=1,
+            margin="0.112,0.306",
+            width=4.445];
+        prometheus [fixedsize=true,
+            group="homelab.telemetry",
+            height=2.5,
+            label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Prometheus (kube-<BR/>prometheus-stack)</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#bfdbfe">20Gi longhorn-local-best-effort •</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#bfdbfe">Direct-scrape TSDB (46/46<BR/>targets UP) plus OTLP push<BR/>receiver; never gated on<BR/>Kafka.</FONT></TD></TR></TABLE>>,
+            likec4_id="homelab.telemetry.prometheus",
+            likec4_level=1,
+            margin="0.389,0.223",
+            width=4.584];
+        alertmanager [fixedsize=true,
+            group="homelab.telemetry",
+            height=2.723,
+            label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Alertmanager<BR/>&amp; Triage Sink</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#bfdbfe">Alertmanager + alert-triage-sink</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#bfdbfe">Routes firing<BR/>PrometheusRule alerts to<BR/>alert-triage-sink<BR/>webhook/metrics and agent<BR/>triage API.</FONT></TD></TR></TABLE>>,
+            likec4_id="homelab.telemetry.alertmanager",
+            likec4_level=1,
+            margin="0.389,0.223",
+            width=4.584];
+    }
+    subgraph cluster_gitops {
+        graph [color="#2a2490",
+            fillcolor="#2225aa",
+            label=<<FONT POINT-SIZE="11" COLOR="#c7d2feb3"><B>GITOPS CONTROL PLANE</B></FONT>>,
+            likec4_depth=1,
+            likec4_id="homelab.gitops",
+            likec4_level=0,
+            margin=32,
+            style=filled
+        ];
+        argocd [color="#0042c2",
+            fillcolor="#2563EB",
+            fixedsize=true,
+            fontcolor="#f1ffff",
+            height=2.514,
+            label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">Argo CD</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#ddf2ff">https://argocd.lab.beavertech.xyz</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#ddf2ff">Root app homelab watches<BR/>homelab-gitops/applications/<BR/>(34/34 Synced + Healthy);<BR/>native OIDC via Pocket ID.</FONT></TD></TR></TABLE>>,
+            likec4_id="homelab.gitops.argocd",
+            likec4_level=1,
+            margin="0.112,0.306",
+            width=4.445];
+    }
+    subgraph cluster_clustercore {
+        graph [color="#0c2b69",
+            fillcolor="#1b3d88",
+            label=<<FONT POINT-SIZE="11" COLOR="#ddf2ffb3"><B>K3S CLUSTER CORE</B></FONT>>,
+            likec4_depth=1,
+            likec4_id="homelab.clusterCore",
+            likec4_level=0,
+            margin=32,
+            style=filled
+        ];
+        k3sserver [color="#475569",
+            fillcolor="#64748b",
+            fixedsize=true,
+            fontcolor="#f8fafc",
+            height=2.723,
+            label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD ROWSPAN="3" WIDTH="76"> </TD><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="20">K3s Control<BR/>Plane &amp; etcd</FONT></TD><TD ROWSPAN="3" WIDTH="16"> </TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="13" COLOR="#cbd5e1">K3s v1.37.4+k3s1 • embedded</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#cbd5e1">All 3 nodes run control-<BR/>plane + embedded etcd<BR/>quorum behind VIP<BR/>192.168.0.239:6443 with<BR/>cluster-wide Zot</FONT></TD></TR></TABLE>>,
+            likec4_id="homelab.clusterCore.k3sServer",
+            likec4_level=1,
+            margin="0.389,0.223",
+            width=4.584];
+    }
+    agentobserver -> grafana [arrowhead=normal,
+        color="#3b82f6",
+        fontcolor="#eff5fd",
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="142" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Reads observability<BR/>dashboards &amp; traces</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTPS / TLS 1.3 ]</FONT></TD></TR></TABLE>>,
+        likec4_id="1cxj4bh",
+        style=solid];
+    agentobserver -> prometheus [arrowhead=normal,
+        color="#3b82f6",
+        fontcolor="#eff5fd",
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="166" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Queries PromQL metrics</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTPS / TLS 1.3 ]</FONT></TD></TR></TABLE>>,
+        likec4_id="1aywp4r",
+        style=solid];
+    agentobserver -> alertmanager [arrowhead=normal,
+        color="#3b82f6",
+        fontcolor="#eff5fd",
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="151" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Queries /api/v2/alerts<BR/>&amp; alert-triage-sink</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTPS / TLS 1.3 ]</FONT></TD></TR></TABLE>>,
+        likec4_id="1c3gwqk",
+        style=solid];
+    agentobserver -> k3sserver [arrowhead=normal,
+        color="#6366f1",
+        fontcolor="#cbd0fd",
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="169" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Reads workloads, events<BR/>&amp; pod logs (zero Secrets)</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ K8s API / Sync ]</FONT></TD></TR></TABLE>>,
+        likec4_id=vepmlt,
+        style=dotted];
+    agentoperator -> argocd [arrowhead=normal,
+        color="#6366f1",
+        fontcolor="#cbd0fd",
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="165" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Triggers Argo CD refresh<BR/>&amp; observes sync health</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ K8s API / Sync ]</FONT></TD></TR></TABLE>>,
+        likec4_id="1rlfd70",
+        style=dotted];
+    agentoperator -> k3sserver [arrowhead=normal,
+        color="#6366f1",
+        fontcolor="#cbd0fd",
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="167" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Runs scoped rollout<BR/>restarts &amp; bounded Jobs</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ K8s API / Sync ]</FONT></TD></TR></TABLE>>,
+        likec4_id="1aqx1i1",
+        style=dotted];
+    admissionguardrails -> k3sserver [arrowhead=normal,
+        color="#6366f1",
+        fontcolor="#cbd0fd",
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="198" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Enforces 3 CEL admission<BR/>policies at K8s API admission</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ K8s API / Sync ]</FONT></TD></TR></TABLE>>,
+        likec4_id="1wsae7d",
+        minlen=1,
+        style=dotted];
+    grafana -> prometheus [arrowhead=normal,
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="197" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Queries PromQL &amp; exemplars</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ PromQL / HTTP ]</FONT></TD></TR></TABLE>>,
+        likec4_id="1k2t1vw",
+        style=dashed,
+        weight=3];
+    argocd -> k3sserver [arrowhead=normal,
+        color="#6366f1",
+        fontcolor="#cbd0fd",
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="143" HEIGHT="55" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Reconciles Helm &amp;<BR/>Kustomize manifests</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ K8s API / Sync ]</FONT></TD></TR></TABLE>>,
+        likec4_id="1wfkm8v",
+        style=dotted];
+    prometheus -> alertmanager [arrowhead=normal,
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="191" HEIGHT="38" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">Fires PrometheusRule alerts</FONT></TD></TR><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="11">[ HTTP Webhook ]</FONT></TD></TR></TABLE>>,
+        likec4_id="13dtj8t",
+        style=dashed,
+        weight=3];
+}

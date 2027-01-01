@@ -4,14 +4,15 @@ title: "01 — Homelab Platform Landscape"
 graph TB
   subgraph Homelab["`Homelab Private Dev Platform`"]
     Homelab.Gitops@{ shape: rectangle, label: "GitOps Control Plane" }
-    Homelab.ClusterCore@{ shape: rectangle, label: "K3s Cluster Core" }
     Homelab.Ingress@{ shape: rectangle, label: "Ingress & TLS" }
-    Homelab.Telemetry@{ shape: rectangle, label: "Observability & Telemetry" }
+    Homelab.AgentOps@{ shape: rectangle, label: "Agentic Ops & Guardrails" }
     Homelab.Secrets@{ shape: rectangle, label: "Secrets & Vault PKI" }
-    Homelab.KafkaLab@{ shape: rectangle, label: "Kafka CA Rotation Lab" }
-    Homelab.InferenceLab@{ shape: rectangle, label: "AI Inference Failover Lab" }
+    Homelab.ClusterCore@{ shape: rectangle, label: "K3s Cluster Core" }
+    Homelab.Telemetry@{ shape: rectangle, label: "Observability & Telemetry" }
+    Homelab.KafkaLab@{ shape: rectangle, label: "Kafka CA Rotation Lab (Parked)" }
     Homelab.Identity@{ shape: rectangle, label: "Identity & SSO" }
-    Homelab.Storage@{ shape: rectangle, label: "Distributed Storage" }
+    Homelab.AiPlatform@{ shape: rectangle, label: "AI & Local SLM Platform" }
+    Homelab.Storage@{ shape: rectangle, label: "Distributed Storage & Registry" }
   end
   subgraph _gr1["`Operator & External Perimeter`"]
     _gr1.Operator@{ icon: "fa:user", shape: rounded, label: "Platform Engineer" }
@@ -45,34 +46,56 @@ Kustomize manifests`" .-> Homelab.ClusterCore
   Homelab.Secrets -. "`OIDC login & syncs OIDC Secrets`" .-> Homelab.Identity
   _gr1.CommandCenter -- "`Publishes LikeC4 portal via
 aws s3 sync (s3://docs/)`" --> Homelab.Storage
-  Homelab.Ingress -- "`Routes Longhorn, S3
-API & Docs (:3902)`" --> Homelab.Storage
-  Homelab.Identity -- "`Persists PG 16 data &
-pgBackRest volumes`" --> Homelab.Storage
-  Homelab.Secrets -. "`Vault Longhorn PV &
-syncs garage-secrets`" .-> Homelab.Storage
+  Homelab.ClusterCore -- "`Pulls cluster images via
+/etc/rancher/k3s/registries.yaml`" --> Homelab.Storage
+  Homelab.Ingress -- "`Routes Longhorn, S3, Docs & Zot`" --> Homelab.Storage
+  Homelab.Identity -- "`PG 16 Longhorn PV
+& S3 pgBackRest`" --> Homelab.Storage
+  Homelab.Secrets -. "`Vault PV, S3 snapshots
+& ESO syncs`" .-> Homelab.Storage
+  Homelab.ClusterCore -. "`Reconciles telemetry-
+kafka KRaft broker`" .-> Homelab.Telemetry
+  Homelab.Ingress -- "`Routes grafana.lab.beavertech.xyz
+(native OIDC)`" --> Homelab.Telemetry
+  Homelab.Secrets -. "`Syncs Grafana OIDC
+& Loki/Tempo S3 keys`" .-> Homelab.Telemetry
+  Homelab.Telemetry -. "`Native OIDC login (admins group)`" .-> Homelab.Identity
+  Homelab.Ingress -- "`Routes ai.lab.beavertech.xyz
+(LiteLLM API & UI)`" --> Homelab.AiPlatform
+  Homelab.Secrets -. "`Syncs LiteLLM master/API
+keys & DB credentials`" .-> Homelab.AiPlatform
+  Homelab.Telemetry -. "`Scrapes Bearer-
+authenticated /metrics/`" .-> Homelab.AiPlatform
+  Homelab.AiPlatform -. "`Optional upstream route
+(Apple Silicon Mac)`" .-> _gr1.CommandCenter
+  Homelab.AiPlatform -. "`Emits OTel gen_ai.* traces & spans`" .-> Homelab.Telemetry
+  Homelab.AgentOps -. "`Scoped RBAC & 3 CEL
+Admission Policies`" .-> Homelab.ClusterCore
+  Homelab.AgentOps -. "`Triggers Argo CD refresh
+& observes sync health`" .-> Homelab.Gitops
+  Homelab.AgentOps -- "`Queries Alerts, PromQL & Grafana`" --> Homelab.Telemetry
+  Homelab.ClusterCore -. "`Reconciles 3-node KRaft
+brokers (on-demand)`" .-> Homelab.KafkaLab
   Homelab.Ingress -. "`Issues mTLS certs
 & CA trust bundle`" .-> Homelab.KafkaLab
   Homelab.KafkaLab -. "`Updates dual-CA trust
 bundle during rotation`" .-> Homelab.Ingress
   Homelab.KafkaLab -- "`Persists KRaft log
 & topic partitions`" --> Homelab.Storage
-  _gr1.Operator -. "`Sends LLM inference prompts`" .-> Homelab.InferenceLab
-  Homelab.Telemetry -. "`Scrapes failover & GPU metrics`" .-> Homelab.InferenceLab
-  Homelab.InferenceLab -. "`Primary LLM route & health probes`" .-> _gr1.CommandCenter
   classDef indigo fill:#6366f1,stroke:#4f46e5,color:#eef2ff
-  class Homelab.Gitops,Homelab.ClusterCore,Homelab.Ingress,Homelab.Telemetry,Homelab.Secrets,Homelab.Identity,Homelab.Storage indigo
+  class Homelab.Gitops,Homelab.Ingress,Homelab.Secrets,Homelab.ClusterCore,Homelab.Telemetry,Homelab.Identity,Homelab.Storage indigo
   classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
   class _gr1.Cloudflare,_gr1.Github,_gr1.Letsencrypt sky
   classDef slate fill:#64748b,stroke:#475569,color:#f8fafc
   class _gr1.CommandCenter slate
+  classDef security_violet fill:#7C3AED,stroke:#4e0cc3,color:#ffffff
+  class Homelab.AgentOps security_violet
   classDef gpu_emerald fill:#059669,stroke:#007046,color:#ffffff
-  class Homelab.KafkaLab,Homelab.InferenceLab gpu_emerald
-  linkStyle 0,1,6,15,19,23 stroke:#64748b,stroke-dasharray:8 4
-  linkStyle 2,5,7,8,9,11,12,16,17 stroke:#3b82f6
+  class Homelab.KafkaLab,Homelab.AiPlatform gpu_emerald
+  linkStyle 0,1,6,15,20,28 stroke:#64748b,stroke-dasharray:8 4
+  linkStyle 2,5,7,8,9,11,12,16,17,18,22,25,32 stroke:#3b82f6
   linkStyle 3 stroke:#0ea5e9,stroke-dasharray:8 4
-  linkStyle 4,13,14,20,21 stroke:#6366f1
-  linkStyle 10 stroke:#b45309,stroke-dasharray:8 4
-  linkStyle 18,22 stroke:#0a6f66
-  linkStyle 24 stroke:#64748b
-  linkStyle 25 stroke:#AC4D39,stroke-dasharray:8 4
+  linkStyle 4,13,14,21,23,26,30,31,33,34,35 stroke:#6366f1
+  linkStyle 10,24 stroke:#b45309,stroke-dasharray:8 4
+  linkStyle 19,27,29 stroke:#64748b
+  linkStyle 36 stroke:#0a6f66

@@ -1,0 +1,47 @@
+---
+title: "07b — LiteLLM Routing, Vulkan SLM & GenAI Tracing Flow"
+---
+graph LR
+  Operator@{ icon: "fa:user", shape: rounded, label: "Platform Engineer" }
+  HomelabIngressTraefik@{ shape: rectangle, label: "Traefik Ingress" }
+  HomelabAiPlatformLitellm@{ shape: rectangle, label: "LiteLLM AI Proxy" }
+  HomelabAiPlatformLitellmPg@{ shape: disk, label: "Crunchy PG 16 + pgvector" }
+  HomelabAiPlatformLlamaSwap@{ shape: rectangle, label: "llama-swap + llama.cpp Vulkan" }
+  HomelabTelemetryOtelAgent@{ shape: rectangle, label: "OTel Agent (DaemonSet)" }
+  HomelabTelemetryOtelIngestor@{ shape: rectangle, label: "OTel Ingestor" }
+  HomelabTelemetryTelemetryKafka@{ shape: horizontal-cylinder, label: "telemetry-kafka (KRaft)" }
+  HomelabTelemetryGrafana@{ shape: rounded, label: "Grafana" }
+  HomelabTelemetryTempo@{ shape: disk, label: "Tempo (Single-Binary)" }
+  Operator -- "`1. POST 
+https://ai.lab.beavertech.xyz/v1/chat/completions`" --> HomelabIngressTraefik
+  HomelabIngressTraefik -- "`2. Forward TLS-terminated API request`" --> HomelabAiPlatformLitellm
+  HomelabAiPlatformLitellm -. "`3. Validate virtual key & budget`" .-> HomelabAiPlatformLitellmPg
+  HomelabAiPlatformLitellmPg -. "`Key authorized`" .-> HomelabAiPlatformLitellm
+  HomelabAiPlatformLitellm -- "`4. Route to Qwen3-30B-A3B (or resident 
+Qwen3-Embedding-0.6B)`" --> HomelabAiPlatformLlamaSwap
+  HomelabAiPlatformLlamaSwap -. "`5. Streamed Vulkan tokens`" .-> HomelabAiPlatformLitellm
+  HomelabAiPlatformLitellm -. "`6. Streamed OpenAI response`" .-> HomelabIngressTraefik
+  HomelabIngressTraefik -. "`7. 200 OK (streamed completion)`" .-> Operator
+  HomelabAiPlatformLitellm -. "`Record token usage & spend`" .-> HomelabAiPlatformLitellmPg
+  HomelabAiPlatformLitellm -. "`Emit OTel gen_ai.* span (OTLP)`" .-> HomelabTelemetryOtelAgent
+  HomelabTelemetryOtelAgent -. "`Publish zstd span to 
+telemetry.traces.otlp`" .-> HomelabTelemetryTelemetryKafka
+  HomelabTelemetryOtelIngestor -. "`Consume trace batch`" .-> HomelabTelemetryTelemetryKafka
+  HomelabTelemetryOtelIngestor -- "`Store trace (7d S3 compaction)`" --> HomelabTelemetryTempo
+  HomelabTelemetryGrafana -. "`Inspect gen_ai.* trace & Vega 8 GPU 
+dashboards`" .-> HomelabTelemetryTempo
+  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class HomelabIngressTraefik,HomelabAiPlatformLitellm sky
+  classDef storage_teal fill:#0D9488,stroke:#006f64,color:#ffffff
+  class HomelabAiPlatformLitellmPg,HomelabTelemetryTempo storage_teal
+  classDef gpu_emerald fill:#059669,stroke:#007046,color:#ffffff
+  class HomelabAiPlatformLlamaSwap gpu_emerald
+  classDef blue fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class HomelabTelemetryOtelAgent,HomelabTelemetryOtelIngestor blue
+  classDef amber fill:#A35829,stroke:#7E451D,color:#FFE0C2
+  class HomelabTelemetryTelemetryKafka amber
+  classDef k3s_blue fill:#2563EB,stroke:#0042c2,color:#f1ffff
+  class HomelabTelemetryGrafana k3s_blue
+  linkStyle 0,1,4,12 stroke:#3b82f6
+  linkStyle 2,3,5,6,7,8,10,11,13 stroke:#64748b,stroke-dasharray:8 4
+  linkStyle 9 stroke:#64748b

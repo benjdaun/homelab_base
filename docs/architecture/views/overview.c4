@@ -8,7 +8,7 @@ views {
   view index {
     title '01 — Homelab Platform Landscape'
     description '''
-      High-level overview of the **3-node HA K3s Private Development Platform** (`v1.37.4+k3s1`),
+      High-level overview of the **3-node HA K3s Private Development Platform** (`v1.37.4+k3s1`, 34 Argo CD apps),
       external perimeter (GitHub, Cloudflare DNS, Let's Encrypt), Command Center Mac, and core subsystems.
       Click any subsystem to drill down into detailed container, deployment, or sequence views.
     '''
@@ -46,17 +46,22 @@ views {
       navigateTo physical-network
     }
     include homelab.telemetry with {
-      navigateTo inference-observability
+      navigateTo observability-pipeline
+    }
+    include homelab.aiPlatform with {
+      navigateTo ai-platform
+    }
+    include homelab.agentOps with {
+      navigateTo agent-ops-guardrails
     }
     include homelab.kafkaLab with {
       navigateTo secrets-kafka-pki
     }
-    include homelab.inferenceLab with {
-      navigateTo inference-observability
-    }
 
-    // Keep landscape readable by avoiding noisy telemetry/storage cross-edges at L1
+    // Keep landscape readable by trimming noisy cross-cutting storage/telemetry edges at L1
     exclude homelab.telemetry -> homelab.storage
+    exclude homelab.aiPlatform -> homelab.storage
+    exclude operator -> homelab.aiPlatform
 
     // Give clean human-readable labels to rolled-up multi-edge subsystem links
     include commandCenter -> homelab.clusterCore with {
@@ -69,22 +74,28 @@ views {
       title 'Routes Vault UI & signs PKI certs'
     }
     include homelab.ingress -> homelab.storage with {
-      title 'Routes Longhorn, S3 API & Docs (:3902)'
+      title 'Routes Longhorn, S3, Docs & Zot'
     }
     include homelab.secrets -> homelab.storage with {
-      title 'Vault Longhorn PV & syncs garage-secrets'
+      title 'Vault PV, S3 snapshots & ESO syncs'
     }
     include homelab.secrets -> homelab.identity with {
       title 'OIDC login & syncs OIDC Secrets'
     }
+    include homelab.secrets -> homelab.telemetry with {
+      title 'Syncs Grafana OIDC & Loki/Tempo S3 keys'
+    }
+    include homelab.identity -> homelab.storage with {
+      title 'PG 16 Longhorn PV & S3 pgBackRest'
+    }
     include homelab.ingress -> homelab.kafkaLab with {
       title 'Issues mTLS certs & CA trust bundle'
     }
-    include homelab.telemetry -> homelab.inferenceLab with {
-      title 'Scrapes failover & GPU metrics'
+    include homelab.agentOps -> homelab.clusterCore with {
+      title 'Scoped RBAC & 3 CEL Admission Policies'
     }
-    include homelab.inferenceLab -> commandCenter with {
-      title 'Primary LLM route & health probes'
+    include homelab.agentOps -> homelab.telemetry with {
+      title 'Queries Alerts, PromQL & Grafana'
     }
 
     style operator {
@@ -93,8 +104,11 @@ views {
     style github, cloudflare, letsencrypt {
       color sky
     }
-    style homelab.kafkaLab, homelab.inferenceLab {
+    style homelab.aiPlatform, homelab.kafkaLab {
       color gpu-emerald
+    }
+    style homelab.agentOps {
+      color security-violet
     }
 
     autoLayout TopBottom 110 85
@@ -106,10 +120,11 @@ views {
   view platform-containers {
     title '02 — Core Platform Services (C4 L2)'
     description '''
-      Core platform containers reconciled by **Argo CD** (`homelab-gitops/applications/`):
-      Ingress & TLS (MetalLB, Traefik, cert-manager, trust-manager), Identity & SSO
-      (Pocket ID v3, Crunchy Postgres HA, oauth2-proxy), Secrets (Vault 2.2.3, ESO),
-      Distributed Storage (Longhorn v1.7.1), Telemetry, and PoC Workloads.
+      Core platform containers reconciled by **Argo CD** (`homelab-gitops/applications/`, 34/34 `Synced` + `Healthy`):
+      Ingress & TLS (MetalLB, Traefik, cert-manager, trust-manager, Docs Portal), Identity & SSO
+      (Pocket ID v3, Crunchy Postgres HA, oauth2-proxy), Secrets (Vault 2.2.3, Nightly S3 Backup, ESO),
+      Distributed Storage & Registry (Longhorn v1.7.1, Garage S3, Zot OCI Registry), plus drillable
+      Observability, AI & Local SLM, Agentic Ops, and parked Kafka PKI subsystems.
     '''
 
     include
@@ -123,15 +138,19 @@ views {
     include homelab.identity.*
     include homelab.secrets.*
     include homelab.storage.*
-    include homelab.telemetry.prometheus
-    include homelab.telemetry.grafana
 
-    // Show workloads as drillable subsystem boxes to prevent spaghetti
+    // Show major Phase A subsystems & parked lab as drillable boxes to keep L2 legible
+    include homelab.telemetry with {
+      navigateTo observability-pipeline
+    }
+    include homelab.aiPlatform with {
+      navigateTo ai-platform
+    }
+    include homelab.agentOps with {
+      navigateTo agent-ops-guardrails
+    }
     include homelab.kafkaLab with {
       navigateTo secrets-kafka-pki
-    }
-    include homelab.inferenceLab with {
-      navigateTo inference-observability
     }
 
     // Navigation drill-downs to specialized views
@@ -153,22 +172,31 @@ views {
     include homelab.storage.garage with {
       navigateTo physical-network
     }
-    include homelab.telemetry.grafana with {
-      navigateTo inference-observability
-    }
 
-    // Trim direct operator->inferenceLab edge on platform services view to keep ingress focused
-    exclude operator -> homelab.inferenceLab
+    // Trim direct operator->aiPlatform edge on L2 so ingress remains the clear entry point
+    exclude operator -> homelab.aiPlatform
 
-    // Clean labels for rolled-up edges into workload subsystems
+    // Clean labels for rolled-up multi-edge links into subsystem boxes
     include homelab.ingress.certManager -> homelab.kafkaLab with {
       title 'Rotates broker & client mTLS certs'
     }
     include homelab.ingress.trustManager -> homelab.kafkaLab with {
       title 'Distributes orders-trust CA bundle'
     }
-    include homelab.telemetry.prometheus -> homelab.inferenceLab with {
-      title 'Scrapes gateway & llama.cpp metrics'
+    include homelab.secrets.eso -> homelab.telemetry with {
+      title 'Syncs Grafana OIDC & Loki/Tempo S3 keys'
+    }
+    include homelab.telemetry -> homelab.storage.longhorn with {
+      title 'Longhorn best-effort PVCs (Prom/Kafka/WALs)'
+    }
+    include homelab.telemetry -> homelab.storage.garage with {
+      title 'Compacts Loki (14d) & Tempo (7d) to S3'
+    }
+    include homelab.aiPlatform -> homelab.storage.garage with {
+      title 'PG pgBackRest & optional ai-models sync'
+    }
+    include homelab.agentOps -> homelab.telemetry with {
+      title 'Queries Alerts, PromQL & Grafana'
     }
 
     style homelab.gitops {
@@ -192,7 +220,15 @@ views {
       opacity 14%
     }
     style homelab.telemetry {
-      color slate
+      color indigo
+      opacity 14%
+    }
+    style homelab.aiPlatform {
+      color gpu-emerald
+      opacity 14%
+    }
+    style homelab.agentOps {
+      color security-violet
       opacity 14%
     }
 

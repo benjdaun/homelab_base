@@ -1,48 +1,199 @@
-// Homelab Private Development Platform — Observability & Telemetry
-// Prometheus, Grafana (4 provisioned dashboards), and AMD Radeon Vega 8 GPU Metrics Exporter.
+// Homelab Private Development Platform — Production Observability & Telemetry
+// Dual-tier OTel -> Strimzi telemetry-kafka -> OTel Ingestor -> LGTM stack + Pocket ID OIDC Grafana.
 
 model {
   extend homelab {
     telemetry = subsystem 'Observability & Telemetry' {
-      technology 'Prometheus • Grafana • AMD GPU Exporter (inference-telemetry)'
+      #sso-native
+      technology 'kube-prometheus-stack • Loki • Tempo • OTel-Kafka • Grafana (observability)'
       icon tech:grafana
-      summary 'Metrics collection and 4 provisioned Grafana dashboards covering failover, UX, and Mac/AMD GPUs.'
+      summary 'Self-managing LGTM observability plane (~15–30 GiB) with OTel-Kafka push pipeline and direct Prometheus scrape bypass.'
 
-      prometheus = service 'Prometheus' {
-        technology 'TSDB • inference-telemetry namespace'
+      otelAgent = service 'OTel Agent (DaemonSet)' {
+        technology 'OpenTelemetry Collector • DaemonSet (all 3 nodes)'
+        icon bootstrap:broadcast-pin
+        summary 'Collects pod logs and receives OTLP traces/metrics/logs, publishing zstd-compressed records to telemetry-kafka.'
+      }
+
+      telemetryKafka = broker 'telemetry-kafka (KRaft)' {
+        technology 'Strimzi KRaft • 10Gi longhorn-local-best-effort • 24h / 4GB'
+        icon tech:kafka-icon
+        summary 'Dedicated 1-node KRaft telemetry buffer with 3 zstd OTLP topics, JMX metrics, and kafkaExporter.'
+        description '''
+          Dedicated Strimzi-managed KRaft broker in `observability` (scheduled off `beelink-amd`):
+          - **Storage**: `10Gi` PVC on `longhorn-local-best-effort` (`24h` or `4GB` auto-pruned)
+          - **Topics (`zstd`)**: `telemetry.logs.otlp`, `telemetry.traces.otlp`, `telemetry.metrics.otlp`
+          - **Meta-Monitoring**: Direct JMX + `kafkaExporter` consumer-lag scrape by Prometheus
+        '''
+        metadata {
+          topics ['telemetry.logs.otlp', 'telemetry.traces.otlp', 'telemetry.metrics.otlp']
+          retention '24h / 4GB auto-prune'
+          storage '10Gi longhorn-local-best-effort'
+        }
+      }
+
+      otelIngestor = service 'OTel Ingestor' {
+        technology 'OpenTelemetry Collector • Deployment'
+        icon bootstrap:funnel
+        summary 'Consumes telemetry-kafka OTLP topics and fans out to Loki, Tempo, and Prometheus OTLP receiver.'
+      }
+
+      prometheus = service 'Prometheus (kube-prometheus-stack)' {
+        technology '20Gi longhorn-local-best-effort • 30d / 15GB • OTLP Receiver'
         icon tech:prometheus
-        summary 'Scrapes InferenceFailover gateway, llama.cpp standby, and AMD Radeon Vega 8 GPU metrics.'
+        summary 'Direct-scrape TSDB (46/46 targets UP) plus OTLP push receiver; never gated on Kafka.'
+        description '''
+          Production `kube-prometheus-stack` in `observability` (scheduled off `beelink-amd`):
+          - **Dual Retention**: `30d` or `15GB` (whichever hits first) on `20Gi` `longhorn-local-best-effort`
+          - **Direct Scrape Bypass**: K8s/etcd/kubelet, platform operators, `telemetry-kafka` JMX + `kafkaExporter`, OTel queues, authenticated Zot `/metrics`, `amd-metrics`, and LiteLLM Bearer `/metrics/`
+          - **Health**: 46/46 active scrape targets `UP` (`0` down)
+        '''
+        metadata {
+          retention '30d / 15GB'
+          storage '20Gi longhorn-local-best-effort'
+          targets '46/46 UP'
+        }
+      }
+
+      alertmanager = service 'Alertmanager & Triage Sink' {
+        technology 'Alertmanager + alert-triage-sink • /api/v2/alerts'
+        icon bootstrap:bell
+        summary 'Routes firing PrometheusRule alerts to alert-triage-sink webhook/metrics and agent triage API.'
+      }
+
+      loki = database 'Loki (Single-Binary)' {
+        technology 'Garage S3 (s3://loki-chunks) • 14d • 4 MB/s • 2Gi WAL'
+        icon bootstrap:journal-text
+        summary 'Single-binary log store with 14d S3 compaction, 4 MB/s ingest cap, and 2Gi Longhorn WAL.'
+      }
+
+      tempo = database 'Tempo (Single-Binary)' {
+        technology 'Garage S3 (s3://tempo-traces) • 7d • 2Gi WAL'
+        icon bootstrap:diagram-2
+        summary 'Single-binary distributed tracing backend with 7d S3 compaction and 2Gi Longhorn WAL.'
       }
 
       grafana = ui 'Grafana' {
-        technology '4 Provisioned Dashboards'
+        #sso-native
+        technology 'https://grafana.lab.beavertech.xyz • Native Pocket ID OIDC'
         icon tech:grafana
-        summary 'Visualizes reliability-failover, user-experience, mac-gpu-engine, and amd-gpu-engine.'
+        summary 'Unified cross-linked Prom/Loki/Tempo portal plus 4 migrated GPU/inference dashboards.'
         description '''
-          Provisioned dashboards in `inference-telemetry`:
-          - `reliability-failover`
-          - `user-experience`
-          - `mac-gpu-engine`
-          - `amd-gpu-engine`
+          Exposed at `https://grafana.lab.beavertech.xyz` with native Pocket ID OIDC (`admins` group -> Admin):
+          - Cross-linked datasources: Prometheus exemplars <-> Tempo traces <-> Loki logs (`trace_id`)
+          - Migrated dashboards (replacing retired `inference-telemetry`): `reliability-failover`, `user-experience`, `mac-gpu-engine`, `amd-gpu-engine`
         '''
         metadata {
+          url 'https://grafana.lab.beavertech.xyz'
+          auth 'Native Pocket ID OIDC (admins group)'
           dashboards ['reliability-failover', 'user-experience', 'mac-gpu-engine', 'amd-gpu-engine']
         }
       }
 
       amdExporter = service 'AMD GPU Metrics Exporter' {
         #gpu
-        technology 'Radeon Vega 8 (gfx90c) Exporter'
+        technology 'amd-metrics • Radeon Vega 8 (gfx90c) on beelink-amd'
         icon tech:amd
-        summary 'Exports GPU utilization, VRAM (16 GiB UMA), and thermal metrics from beelink-amd.'
+        summary 'Exports GPU utilization, UMA/GTT memory, and thermal metrics from beelink-amd.'
       }
     }
   }
 
-  // --- Telemetry Relationships ---
-  homelab.telemetry.prometheus -[replication]-> homelab.storage.longhorn 'Persists TSDB metrics data'
-  homelab.telemetry.prometheus -[telemetry]-> homelab.telemetry.amdExporter 'Scrapes Radeon Vega 8 GPU telemetry'
-  homelab.telemetry.grafana -> homelab.telemetry.prometheus 'Queries PromQL for 4 provisioned dashboards' {
+  // --- Ingress, SSO, Secrets & Strimzi Ownership ---
+  homelab.ingress.traefik -[https]-> homelab.telemetry.grafana 'Routes grafana.lab.beavertech.xyz (native OIDC)'
+  homelab.telemetry.grafana -[oidc]-> homelab.identity.pocketId 'Native OIDC login (admins group)'
+  homelab.secrets.eso -[sync]-> homelab.telemetry.grafana 'Syncs Pocket ID OIDC client Secret'
+  homelab.secrets.eso -[sync]-> homelab.telemetry.loki 'Syncs Garage S3 credentials (loki-chunks)'
+  homelab.secrets.eso -[sync]-> homelab.telemetry.tempo 'Syncs Garage S3 credentials (tempo-traces)'
+  homelab.clusterCore.strimzi -[sync]-> homelab.telemetry.telemetryKafka 'Reconciles telemetry-kafka KRaft broker'
+
+  // --- Dual-Tier OTel -> Kafka -> OTel -> LGTM Push Pipeline ---
+  homelab.telemetry.otelAgent -> homelab.telemetry.telemetryKafka 'Publishes zstd OTLP logs, traces & metrics' {
+    technology 'Kafka / otlp_proto (zstd)'
+  }
+  homelab.telemetry.otelIngestor -> homelab.telemetry.telemetryKafka 'Consumes telemetry.*.otlp topics' {
+    technology 'Kafka Consumer Group'
+  }
+  homelab.telemetry.otelIngestor -[https]-> homelab.telemetry.loki 'Pushes structured logs'
+  homelab.telemetry.otelIngestor -[https]-> homelab.telemetry.tempo 'Pushes OTLP distributed traces'
+  homelab.telemetry.otelIngestor -[https]-> homelab.telemetry.prometheus 'Pushes OTLP metrics (OTLP receiver)'
+
+  // --- Direct Prometheus Scrape Bypass & Alerting ---
+  homelab.telemetry.prometheus -[telemetry]-> homelab.telemetry.amdExporter 'Scrapes Radeon Vega 8 GPU metrics'
+  homelab.telemetry.prometheus -[telemetry]-> homelab.telemetry.telemetryKafka 'Direct scrape: JMX & kafkaExporter lag'
+  homelab.telemetry.prometheus -[telemetry]-> homelab.telemetry.otelAgent 'Scrapes OTel Agent queue health'
+  homelab.telemetry.prometheus -[telemetry]-> homelab.telemetry.otelIngestor 'Scrapes OTel Ingestor queue health'
+  homelab.telemetry.prometheus -[telemetry]-> homelab.storage.zot 'Direct authenticated scrape (/metrics)'
+  homelab.telemetry.prometheus -> homelab.telemetry.alertmanager 'Fires PrometheusRule alerts' {
+    technology 'HTTP Webhook'
+  }
+
+  // --- Grafana Cross-Signal Queries ---
+  homelab.telemetry.grafana -> homelab.telemetry.prometheus 'Queries PromQL & exemplars' {
     technology 'PromQL / HTTP'
+  }
+  homelab.telemetry.grafana -> homelab.telemetry.loki 'Queries LogQL (trace_id linked)' {
+    technology 'LogQL / HTTP'
+  }
+  homelab.telemetry.grafana -> homelab.telemetry.tempo 'Queries TraceQL & GenAI spans' {
+    technology 'TraceQL / HTTP'
+  }
+
+  // --- Storage Backing (Longhorn best-effort + Garage S3) ---
+  homelab.telemetry.prometheus -[replication]-> homelab.storage.longhorn '20Gi longhorn-local-best-effort TSDB'
+  homelab.telemetry.telemetryKafka -[replication]-> homelab.storage.longhorn '10Gi longhorn-local-best-effort log PVC'
+  homelab.telemetry.loki -[replication]-> homelab.storage.longhorn '2Gi WAL PVC (longhorn-local-best-effort)'
+  homelab.telemetry.tempo -[replication]-> homelab.storage.longhorn '2Gi WAL PVC (longhorn-local-best-effort)'
+  homelab.telemetry.loki -[https]-> homelab.storage.garage 'Compacts 14d chunks to s3://loki-chunks' {
+    technology 'HTTPS / S3 SigV4'
+  }
+  homelab.telemetry.tempo -[https]-> homelab.storage.garage 'Compacts 7d traces to s3://tempo-traces' {
+    technology 'HTTPS / S3 SigV4'
+  }
+}
+
+views {
+  // ===========================================================================
+  // 6. Production Observability & OTel-Kafka Pipeline
+  // ===========================================================================
+  view observability-pipeline {
+    title '06 — Production Observability & OTel-Kafka Pipeline'
+    description '''
+      Self-managing `observability` plane (~15–30 GiB steady-state, replacing retired `inference-telemetry`):
+      - **Push Pipeline**: **OTel Agent** DaemonSet -> Strimzi **telemetry-kafka** KRaft (`24h`/`4GB`, 3 `zstd` topics) -> **OTel Ingestor** -> **Loki** (`14d` S3), **Tempo** (`7d` S3), and **Prometheus** OTLP receiver.
+      - **Direct Scrape Bypass**: **Prometheus** (`20Gi`, `30d`/`15GB`, 46/46 targets UP) directly scrapes `telemetry-kafka` JMX/`kafkaExporter`, OTel collectors, authenticated **Zot** `/metrics`, **amd-metrics**, and **LiteLLM** `/metrics/`.
+      - **Unified UI & Alerting**: Native Pocket ID OIDC **Grafana** (`grafana.lab.beavertech.xyz`) with cross-linked Prom/Loki/Tempo + 4 migrated GPU dashboards, and **Alertmanager** + `alert-triage-sink`.
+    '''
+
+    include
+      homelab.clusterCore.strimzi,
+      homelab.telemetry.*,
+      homelab.storage.longhorn,
+      homelab.storage.garage,
+      homelab.storage.zot,
+      homelab.aiPlatform.litellm,
+      homelab.identity.pocketId
+
+    include homelab.telemetry.grafana with {
+      navigateTo ingress-sso-flow
+    }
+    include homelab.aiPlatform.litellm with {
+      navigateTo ai-platform
+    }
+
+    style homelab.telemetry {
+      color indigo
+      opacity 14%
+    }
+    style homelab.storage {
+      color storage-teal
+      opacity 14%
+    }
+    style homelab.aiPlatform {
+      color gpu-emerald
+      opacity 14%
+    }
+
+    autoLayout LeftRight 110 80
   }
 }

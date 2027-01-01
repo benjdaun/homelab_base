@@ -1,31 +1,27 @@
-// Homelab Private Development Platform — Kafka Zero-Downtime CA Rotation Lab (kafka-demo)
-// Self-contained workload module: Strimzi 1.4.0, Kafka 4.4.0 KRaft, KafkaTrustRollout, mTLS clients,
+// Homelab Private Development Platform — Kafka Zero-Downtime CA Rotation Lab (Parked / On-Demand)
+// Self-contained workload module: Kafka 4.4.0 KRaft, KafkaTrustRollout, mTLS clients,
 // Vault PKI / cert-manager / trust-manager edges, and dedicated static + dynamic views.
+// Note: Strimzi Operator 1.4.0 was promoted to strimzi-system (homelab.clusterCore.strimzi) and
+// actively manages observability/telemetry-kafka; kafka-demo is parked under workloads/kafka-pki-demo-inactive.
 
 model {
   extend homelab {
-    kafkaLab = subsystem 'Kafka CA Rotation Lab' {
+    kafkaLab = subsystem 'Kafka CA Rotation Lab (Parked)' {
       #poc #pki
-      technology 'Strimzi 1.4.0 • Kafka 4.4.0 KRaft • mTLS (kafka-demo)'
+      technology 'Kafka 4.4.0 KRaft • mTLS (kafka-pki-demo-inactive)'
       icon tech:kafka-icon
-      summary 'Proof-of-concept zero-downtime CA rotation for a 3-node mTLS Kafka 4.4.0 KRaft cluster.'
-
-      strimzi = controller 'Strimzi Operator 1.4.0' {
-        #poc #pki
-        technology 'generateCertificateAuthority: false'
-        icon tech:kubernetes
-        summary 'Manages Kafka 4.4.0 KRaft cluster lifecycle using externally managed cert-manager/Vault PKI certs.'
-      }
+      summary 'On-demand PoC for zero-downtime Vault PKI CA rotation on a 3-node mTLS Kafka 4.4.0 KRaft cluster.'
 
       kafkaCluster = broker 'Kafka 4.4.0 KRaft Cluster' {
         #poc #pki #ha
-        technology 'orders-dual-0..2 • mTLS :9093 • KRaft'
+        technology 'orders-dual-0..2 • mTLS :9093 • KRaft (on-demand)'
         icon tech:kafka-icon
         summary '3-node KRaft Kafka cluster enforcing mTLS on port 9093 with Longhorn persistent volumes.'
         metadata {
           brokers 'orders-dual-0, orders-dual-1, orders-dual-2'
           listener 'mTLS :9093'
           mode 'KRaft (ZooKeeper-less)'
+          status 'Parked (workloads/kafka-pki-demo-inactive)'
         }
       }
 
@@ -60,7 +56,7 @@ model {
   homelab.kafkaLab.kafkaCluster -[replication]-> homelab.storage.longhorn 'Persists KRaft log & topic partitions'
 
   // --- Kafka Lab Internal & Operator Relationships ---
-  homelab.kafkaLab.strimzi -[sync]-> homelab.kafkaLab.kafkaCluster 'Reconciles 3-node KRaft brokers (orders-dual-0..2)'
+  homelab.clusterCore.strimzi -[sync]-> homelab.kafkaLab.kafkaCluster 'Reconciles 3-node KRaft brokers (on-demand)'
   homelab.ingress.certManager -[sync]-> homelab.kafkaLab.kafkaCluster 'Rotates broker leaf certs & keys'
   homelab.ingress.certManager -[sync]-> homelab.kafkaLab.ordersProducer 'Rotates producer mTLS client cert'
   homelab.ingress.certManager -[sync]-> homelab.kafkaLab.ordersConsumer 'Rotates consumer mTLS client cert'
@@ -79,21 +75,22 @@ views {
   view secrets-kafka-pki {
     title '05 — Secrets, Vault PKI & Kafka mTLS Rotation'
     description '''
-      End-to-end private PKI & zero-downtime CA rotation architecture (`kafka-demo`):
-      **Vault 2.2.3** (`pki-cluster-v1`, `pki-cluster-v2`, `pki-clients`, K8s Auth roles) ->
-      **cert-manager** & **External Secrets Operator** -> **Strimzi 1.4.0** (`generateCertificateAuthority: false`)
+      End-to-end private PKI & zero-downtime CA rotation architecture (`kafka-pki-demo-inactive`, parked on-demand):
+      **Vault 2.2.3** (`pki-cluster-v1`, `pki-cluster-v2`, `pki-clients`, K8s Auth roles) + nightly S3 backups ->
+      **cert-manager** & **External Secrets Operator** -> cluster-wide **Strimzi 1.4.0** (`strimzi-system`)
       managing 3-node **Kafka 4.4.0 KRaft** (`orders-dual-0..2`, mTLS :9093) -> **trust-manager** (`orders-trust`) ->
       custom Go **KafkaTrustRollout** controller -> mTLS producer & consumer clients.
       Click **KafkaTrustRollout Controller** to open the step-by-step zero-downtime rotation sequence.
     '''
 
     include
-      homelab.secrets.vault,
-      homelab.secrets.eso,
+      homelab.secrets.*,
       homelab.ingress.certManager,
       homelab.ingress.trustManager,
+      homelab.clusterCore.strimzi,
       homelab.kafkaLab.*,
-      homelab.storage.longhorn
+      homelab.storage.longhorn,
+      homelab.storage.garage
 
     include homelab.kafkaLab.trustRolloutCtrl with {
       navigateTo kafka-ca-rotation-flow

@@ -1,6 +1,6 @@
 // Homelab Private Development Platform — Physical Hardware & Dual-Network Deployment Model
 // Wi-Fi LAN (192.168.0.0/24) carries default route & VIPs;
-// Unmanaged Switch (10.10.0.0/24, ipv4.never-default yes) carries K3s Flannel & Longhorn replication.
+// Unmanaged Switch (10.10.0.0/24, ipv4.never-default yes) carries K3s Flannel, Longhorn & Garage replication.
 
 deployment {
   lanWifi = network 'Wi-Fi LAN (192.168.0.0/24)' {
@@ -32,7 +32,7 @@ deployment {
     macWorkstation = host 'Command Center (Mac)' {
       technology 'macOS • mac-host.homelab.local:8080'
       icon tech:mac-os
-      summary 'Operator workstation (~/.kube/config, Ed25519 SSH, Ansible) and primary LLM inference host.'
+      summary 'Operator workstation (~/.kube/config, Ed25519 SSH, Ansible) and optional LLM inference upstream.'
       workstation = instanceOf commandCenter
     }
   }
@@ -45,49 +45,51 @@ deployment {
       never hijacks the Wi-Fi default route. Carries:
       - Inter-node K3s Flannel VXLAN (`flannel-iface`, Pods `10.42.0.0/16`, Services `10.43.0.0/16`)
       - Embedded etcd Raft consensus across all 3 nodes
-      - Longhorn 2-replica block storage replication (`open-iscsi`)
+      - Longhorn 2-replica block storage replication (`open-iscsi`, default + `longhorn-local-best-effort`)
       - Garage 3-node S3 RPC & partition replication (`:3901`)
     '''
 
     beelinkAmd = host 'beelink-amd' {
       technology 'Pop!_OS 24.04 • Wi-Fi 192.168.0.135 (wlo1) • Switch 10.10.0.11 (enp1s0)'
       icon tech:amd
-      summary 'AMD Ryzen 7 5800H • Radeon Vega 8 (gfx90c, 16 GiB UMA) • Local Registry :5050.'
+      summary 'AMD Ryzen 7 5800H • Radeon Vega 8 (gfx90c, dynamic TTM GTT, 18 GiB OS floor) • Vulkan SLM host.'
       description '''
-        - **CPU / GPU**: AMD Ryzen 7 5800H / Radeon Vega 8 (`gfx90c`, 16 GiB UMA, `/dev/dri/renderD128`)
+        - **CPU / GPU**: AMD Ryzen 7 5800H / Radeon Vega 8 (`gfx90c`, `/dev/dri/renderD128`)
+        - **GPU Memory Tuning**: Ansible `kernelstub` sets dynamic `ttm.pages_limit`/`ttm.page_pool_size` preserving an `18 GiB` OS floor (no deprecated `amdgpu.gttsize`; ready for optional BIOS UMA `16G -> 1G` flip)
         - **Network**: Wi-Fi `192.168.0.135` (`wlo1`), Switch `10.10.0.11` (`enp1s0`)
-        - **OS Hardening**: Pop!_OS 24.04 LTS, key-only SSH, `open-iscsi`, quiet-mode CPU turbo disabled, BIOS fan curve
-        - **Extra**: Hosts local OCI container registry `127.0.0.1:5050` for Kafka demo images
+        - **OS & K3s**: Pop!_OS 24.04 LTS, key-only SSH, `open-iscsi`, quiet-mode CPU turbo disabled, BIOS fan curve, `/etc/rancher/k3s/registries.yaml` (`registry.lab.beavertech.xyz`)
+        - **Workload Pinning**: Hosts `dri-render-device-plugin` (`count: 4`), `llama-swap + llama.cpp Vulkan` (`50Gi` `local-path` cache), and `amd-metrics`; Zot, LiteLLM, and LGTM stack are scheduled off `beelink-amd`
       '''
       metadata {
         wifi_ip '192.168.0.135 (wlo1)'
         switch_ip '10.10.0.11 (enp1s0)'
-        hardware 'AMD Ryzen 7 5800H / Vega 8 gfx90c (16 GiB UMA)'
+        hardware 'AMD Ryzen 7 5800H / Vega 8 gfx90c (dynamic TTM GTT, 18 GiB OS floor)'
       }
 
       k3sAmd = k3sRuntime 'K3s Node (control-plane, etcd)' {
-        technology 'v1.37.4+k3s1 • containerd 2.3.8'
+        technology 'v1.37.4+k3s1 • containerd 2.3.8 • registries.yaml'
         k3s = instanceOf homelab.clusterCore.k3sServer
         flannel = instanceOf homelab.clusterCore.flannel
         storage = instanceOf homelab.storage.longhorn
         garage = instanceOf homelab.storage.garage
-        llama = instanceOf homelab.inferenceLab.llamaStandby
-        registry = instanceOf homelab.clusterCore.localRegistry
+        driPlugin = instanceOf homelab.aiPlatform.driPlugin
+        llama = instanceOf homelab.aiPlatform.llamaSwap
+        amdExporter = instanceOf homelab.telemetry.amdExporter
       }
 
       vega8 = gpuDevice 'Radeon Vega 8 (gfx90c)' {
-        technology '16 GiB UMA • /dev/dri/renderD128 • dri-device-plugin'
-        summary 'Exposed to K3s as devic.es/dri-render for Vulkan standby inference.'
+        technology 'Dynamic TTM GTT (18 GiB OS floor) • /dev/dri/renderD128 • count: 4'
+        summary 'Exposed to K3s as devic.es/dri-render (count: 4) for llama-swap + llama.cpp Vulkan SLMs.'
       }
     }
 
     beelinkIntel = host 'beelink-intel' {
       technology 'Pop!_OS 24.04 • Wi-Fi 192.168.0.129 (wlp3s0) • Switch 10.10.0.12 (enp1s0)'
       icon tech:intel
-      summary 'HA K3s control-plane/etcd node; Wi-Fi 192.168.0.129, Switch 10.10.0.12.'
+      summary 'HA K3s control-plane/etcd node; hosts Traefik, Pocket ID, Zot, Prometheus & Grafana.'
       description '''
         - **Network**: Wi-Fi `192.168.0.129` (`wlp3s0`), Switch `10.10.0.12` (`enp1s0`)
-        - **OS Hardening**: Pop!_OS 24.04 LTS, key-only SSH, `open-iscsi`, quiet-mode CPU turbo disabled
+        - **OS & K3s**: Pop!_OS 24.04 LTS, key-only SSH, `open-iscsi`, quiet-mode CPU turbo disabled, `/etc/rancher/k3s/registries.yaml` (`registry.lab.beavertech.xyz`)
       '''
       metadata {
         wifi_ip '192.168.0.129 (wlp3s0)'
@@ -95,23 +97,26 @@ deployment {
       }
 
       k3sIntel = k3sRuntime 'K3s Node (control-plane, etcd)' {
-        technology 'v1.37.4+k3s1 • containerd 2.3.8'
+        technology 'v1.37.4+k3s1 • containerd 2.3.8 • registries.yaml'
         k3s = instanceOf homelab.clusterCore.k3sServer
         flannel = instanceOf homelab.clusterCore.flannel
         storage = instanceOf homelab.storage.longhorn
         garage = instanceOf homelab.storage.garage
         traefik = instanceOf homelab.ingress.traefik
         pocketId = instanceOf homelab.identity.pocketId
+        zot = instanceOf homelab.storage.zot
+        prometheus = instanceOf homelab.telemetry.prometheus
+        grafana = instanceOf homelab.telemetry.grafana
       }
     }
 
     dell = host 'dell' {
       technology 'Pop!_OS 24.04 • Wi-Fi 192.168.0.144 (wlp2s0) • Switch 10.10.0.13 (enp0s31f6)'
       icon tech:linux-tux
-      summary 'HA K3s control-plane/etcd node; Wi-Fi 192.168.0.144, Switch 10.10.0.13.'
+      summary 'HA K3s control-plane/etcd node; hosts Argo CD, Vault, LiteLLM, telemetry-kafka, Loki & Tempo.'
       description '''
         - **Network**: Wi-Fi `192.168.0.144` (`wlp2s0`), Switch `10.10.0.13` (`enp0s31f6`)
-        - **OS Hardening**: Pop!_OS 24.04 LTS, key-only SSH, `open-iscsi`, quiet-mode CPU turbo disabled
+        - **OS & K3s**: Pop!_OS 24.04 LTS, key-only SSH, `open-iscsi`, quiet-mode CPU turbo disabled, `/etc/rancher/k3s/registries.yaml` (`registry.lab.beavertech.xyz`)
       '''
       metadata {
         wifi_ip '192.168.0.144 (wlp2s0)'
@@ -119,13 +124,17 @@ deployment {
       }
 
       k3sDell = k3sRuntime 'K3s Node (control-plane, etcd)' {
-        technology 'v1.37.4+k3s1 • containerd 2.3.8'
+        technology 'v1.37.4+k3s1 • containerd 2.3.8 • registries.yaml'
         k3s = instanceOf homelab.clusterCore.k3sServer
         flannel = instanceOf homelab.clusterCore.flannel
         storage = instanceOf homelab.storage.longhorn
         garage = instanceOf homelab.storage.garage
         argocd = instanceOf homelab.gitops.argocd
         vault = instanceOf homelab.secrets.vault
+        litellm = instanceOf homelab.aiPlatform.litellm
+        telemetryKafka = instanceOf homelab.telemetry.telemetryKafka
+        loki = instanceOf homelab.telemetry.loki
+        tempo = instanceOf homelab.telemetry.tempo
       }
     }
 

@@ -1,0 +1,82 @@
+---
+title: "07 — AI & Local SLM Platform (beelink-amd)"
+---
+graph LR
+  Operator@{ icon: "fa:user", shape: rounded, label: "Platform Engineer" }
+  subgraph Homelab["`Homelab Private Dev Platform`"]
+    subgraph Homelab.Telemetry["`Observability & Telemetry`"]
+      Homelab.Telemetry.Prometheus@{ shape: rectangle, label: "Prometheus (kube-prometheus-stack)" }
+      Homelab.Telemetry.AmdExporter@{ shape: rectangle, label: "AMD GPU Metrics Exporter" }
+      Homelab.Telemetry.OtelAgent@{ shape: rectangle, label: "OTel Agent (DaemonSet)" }
+    end
+    subgraph Homelab.Ingress["`Ingress & TLS`"]
+      Homelab.Ingress.Traefik@{ shape: rectangle, label: "Traefik Ingress" }
+    end
+    subgraph Homelab.AiPlatform["`AI & Local SLM Platform`"]
+      Homelab.AiPlatform.Litellm@{ shape: rectangle, label: "LiteLLM AI Proxy" }
+      Homelab.AiPlatform.DriPlugin@{ shape: rectangle, label: "dri-render-device-plugin" }
+      Homelab.AiPlatform.LitellmPg@{ shape: disk, label: "Crunchy PG 16 + pgvector" }
+      Homelab.AiPlatform.LlamaSwap@{ shape: rectangle, label: "llama-swap + llama.cpp Vulkan" }
+    end
+    subgraph Homelab.Storage["`Distributed Storage & Registry`"]
+      Homelab.Storage.Longhorn@{ shape: disk, label: "Longhorn" }
+      Homelab.Storage.Garage@{ shape: disk, label: "Garage S3" }
+    end
+  end
+  subgraph CommandCenter["`Command Center (Mac)`"]
+    CommandCenter.MacInference@{ shape: rectangle, label: "Mac Primary Inference Host" }
+  end
+  Operator -- "`Accesses *.lab.beavertech.xyz UIs`" --> Homelab.Ingress.Traefik
+  Operator -- "`Sends OpenAI API chat
+& embedding requests`" --> Homelab.AiPlatform.Litellm
+  Homelab.Ingress.Traefik -- "`Routes ai.lab.beavertech.xyz
+(LiteLLM API & UI)`" --> Homelab.AiPlatform.Litellm
+  Homelab.AiPlatform.Litellm -. "`Optional upstream route
+(Apple Silicon Mac)`" .-> CommandCenter.MacInference
+  Homelab.AiPlatform.DriPlugin -. "`Allocates devic.es/dri-
+render GPU slots`" .-> Homelab.AiPlatform.LlamaSwap
+  Homelab.AiPlatform.Litellm -- "`Routes local SLM &
+embedding requests`" --> Homelab.AiPlatform.LlamaSwap
+  Homelab.AiPlatform.Litellm -. "`Stores virtual keys, spend
+logs & pgvector embeddings`" .-> Homelab.AiPlatform.LitellmPg
+  Homelab.Ingress.Traefik -- "`Routes
+longhorn.lab.beavertech.xyz
+(ForwardAuth)`" --> Homelab.Storage.Longhorn
+  Homelab.AiPlatform.LitellmPg -- "`Persists litellm-pg
+& pgvector volumes`" --> Homelab.Storage.Longhorn
+  Homelab.Ingress.Traefik -- "`Routes s3.lab.beavertech.xyz
+(:3900) & docs (:3902)`" --> Homelab.Storage.Garage
+  Homelab.AiPlatform.LlamaSwap -- "`Optional GGUF mirror
+sync (s3://ai-models/)`" --> Homelab.Storage.Garage
+  Homelab.AiPlatform.LitellmPg -- "`Ships pgBackRest repo2
+backups (s3://pg-backups/)`" --> Homelab.Storage.Garage
+  Homelab.Storage.Longhorn -- "`BackupTarget daily
+snapshot / weekly backup
+(s3://longhorn-backups/)`" --> Homelab.Storage.Garage
+  Homelab.AiPlatform.Litellm -. "`Emits OTel gen_ai.* traces & spans`" .-> Homelab.Telemetry.OtelAgent
+  Homelab.Telemetry.Prometheus -. "`Scrapes Bearer-
+authenticated /metrics/`" .-> Homelab.AiPlatform.Litellm
+  Homelab.Telemetry.Prometheus -- "`20Gi longhorn-local-best-
+effort TSDB`" --> Homelab.Storage.Longhorn
+  Homelab.Telemetry.Prometheus -. "`Scrapes OTel Agent queue health`" .-> Homelab.Telemetry.OtelAgent
+  Homelab.Telemetry.Prometheus -. "`Scrapes Radeon
+Vega 8 GPU metrics`" .-> Homelab.Telemetry.AmdExporter
+  CommandCenter -- "`Publishes LikeC4 portal via
+aws s3 sync (s3://docs/)`" --> Homelab.Storage.Garage
+  classDef blue fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class Homelab.Telemetry.Prometheus,Homelab.Telemetry.AmdExporter,Homelab.Telemetry.OtelAgent blue
+  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class Homelab.Ingress.Traefik,Homelab.AiPlatform.Litellm sky
+  classDef security_violet fill:#7C3AED,stroke:#4e0cc3,color:#ffffff
+  class Homelab.AiPlatform.DriPlugin security_violet
+  classDef storage_teal fill:#0D9488,stroke:#006f64,color:#ffffff
+  class Homelab.AiPlatform.LitellmPg,Homelab.Storage.Longhorn,Homelab.Storage.Garage storage_teal
+  classDef gpu_emerald fill:#059669,stroke:#007046,color:#ffffff
+  class Homelab.AiPlatform.LlamaSwap gpu_emerald
+  classDef slate fill:#64748b,stroke:#475569,color:#f8fafc
+  class CommandCenter.MacInference slate
+  linkStyle 0,1,2,5,7,9,10,11,12,18 stroke:#3b82f6
+  linkStyle 3,6 stroke:#64748b,stroke-dasharray:8 4
+  linkStyle 4 stroke:#6366f1
+  linkStyle 8,15 stroke:#0a6f66
+  linkStyle 13,14,16,17 stroke:#64748b

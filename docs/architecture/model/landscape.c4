@@ -16,12 +16,12 @@ model {
 
   commandCenter = workstation 'Command Center (Mac)' {
     technology 'macOS • Ansible • kubectl • SSH'
-    summary 'Primary operator workstation and primary AI inference host.'
+    summary 'Primary operator workstation and optional Apple Silicon AI inference upstream.'
     description '''
       - **K3s API**: `~/.kube/config` targeting Keepalived VIP `192.168.0.239:6443`
       - **SSH**: Dedicated per-node Ed25519 keys (`~/.ssh/<node>_ed25519`, `IdentitiesOnly yes`)
       - **IaC**: Runs Ansible (`ansible/base.yml`, `ansible/playbook.yml`) from `homelab_base`
-      - **GitOps**: Pushes manifests to `benjdaun/homelab-gitops`
+      - **GitOps**: Opens PRs against `benjdaun/homelab-gitops` and `benjdaun/homelab_base`
     '''
     metadata {
       kube_vip '192.168.0.239:6443'
@@ -33,11 +33,11 @@ model {
       #gpu
       technology 'mac-host.homelab.local:8080'
       icon tech:mac-os
-      summary 'Primary local LLM inference endpoint hosted on Apple Silicon Mac.'
+      summary 'Optional local LLM inference upstream hosted on Apple Silicon Mac.'
       description '''
-        Serves OpenAI-compatible inference traffic as the primary backend for
-        [[homelab.inferenceLab.inferenceGateway]]. When unavailable, traffic fails over
-        automatically to [[homelab.inferenceLab.llamaStandby]] on `beelink-amd`.
+        Serves OpenAI-compatible inference traffic as an upstream route for
+        [[homelab.aiPlatform.litellm]], alongside on-cluster Vulkan SLMs served by
+        [[homelab.aiPlatform.llamaSwap]] on `beelink-amd`.
       '''
     }
   }
@@ -48,7 +48,7 @@ model {
     icon tech:github-icon
     summary 'Single source of truth for IaC (homelab_base) and GitOps (homelab-gitops).'
     description '''
-      - **benjdaun/homelab_base**: Ansible inventory (`prod-hosts.ini`), OS hardening, K3s bootstrap, Terraform, architecture docs
+      - **benjdaun/homelab_base**: Ansible inventory (`prod-hosts.ini`), OS hardening, dynamic TTM GTT tuning, K3s bootstrap, Terraform, architecture docs
       - **benjdaun/homelab-gitops**: Argo CD App-of-Apps manifests (`applications/`, `platform/`, `workloads/`)
     '''
     link https://github.com/benjdaun/homelab_base 'homelab_base'
@@ -86,11 +86,12 @@ model {
     #ha
     technology '3-Node HA K3s v1.37.4+k3s1 (Pop!_OS 24.04 LTS)'
     icon tech:k3s
-    summary 'Self-hosted 3-node HA Kubernetes platform with GitOps, SSO, Vault PKI, Longhorn, and PoC workloads.'
+    summary 'Self-hosted 3-node HA Kubernetes platform with GitOps, SSO, Vault PKI, S3/Block storage, LGTM observability, local Vulkan AI, and agentic ops guardrails.'
     description '''
       3-node embedded-etcd HA K3s cluster (`beelink-amd`, `beelink-intel`, `dell`) running over a
       dual-network split: Wi-Fi LAN (`192.168.0.0/24`) for default route & VIPs, and an unmanaged
-      Ethernet switch (`10.10.0.0/24`) for Flannel VXLAN and Longhorn block replication.
+      Ethernet switch (`10.10.0.0/24`) for Flannel VXLAN, Longhorn replication, and Garage S3 RPC.
+      Reconciles 34 Argo CD applications (`Synced` + `Healthy`).
     '''
     metadata {
       k3s_version 'v1.37.4+k3s1'
@@ -99,22 +100,28 @@ model {
       service_cidr '10.43.0.0/16'
       api_vip '192.168.0.239:6443'
       metallb_pool '192.168.0.240-192.168.0.250'
+      argocd_apps '34 Synced / Healthy'
     }
 
     // -------------------------------------------------------------------------
-    // Subsystem: K3s Cluster Core (Control Plane, CNI, Local Registry)
+    // Subsystem: K3s Cluster Core (Control Plane, CNI, Shared Operators)
     // -------------------------------------------------------------------------
     clusterCore = subsystem 'K3s Cluster Core' {
       #ha
-      technology 'K3s v1.37.4+k3s1 • etcd • Keepalived • Flannel'
+      technology 'K3s v1.37.4+k3s1 • etcd • Keepalived • Flannel • Strimzi'
       icon tech:k3s
-      summary 'Embedded-etcd HA control plane, VRRP API VIP, Flannel VXLAN CNI, and local registry.'
+      summary 'Embedded-etcd HA control plane, VRRP API VIP, Flannel VXLAN CNI, cluster-wide registry auth, and Strimzi operator.'
 
       k3sServer = infraComponent 'K3s Control Plane & etcd' {
         #ha
         technology 'K3s v1.37.4+k3s1 • embedded etcd • containerd 2.3.8'
         icon tech:etcd
-        summary 'All 3 nodes run control-plane + embedded etcd quorum behind VIP 192.168.0.239:6443.'
+        summary 'All 3 nodes run control-plane + embedded etcd quorum behind VIP 192.168.0.239:6443 with cluster-wide Zot registries.yaml.'
+        description '''
+          - Embedded etcd quorum across `beelink-amd`, `beelink-intel`, and `dell`
+          - Ansible-managed `/etc/rancher/k3s/registries.yaml` on all 3 nodes authenticates containerd image pulls against [[homelab.storage.zot]] (`registry.lab.beavertech.xyz`) using pull-only Vault credentials
+          - Enforces native Kubernetes `ValidatingAdmissionPolicy` CEL guardrails
+        '''
       }
 
       keepalived = infraComponent 'Keepalived VRRP' {
@@ -130,10 +137,11 @@ model {
         summary 'Routes pod-to-pod overlay traffic across the dedicated Ethernet switch mesh.'
       }
 
-      localRegistry = infraComponent 'Local Container Registry' {
-        technology 'OCI Registry • 127.0.0.1:5050 (beelink-amd)'
-        icon tech:docker-icon
-        summary 'Local container registry on beelink-amd serving custom Kafka demo images.'
+      strimzi = controller 'Strimzi Operator 1.4.0' {
+        #ha
+        technology 'strimzi-system • watchAnyNamespace: true'
+        icon tech:kafka-icon
+        summary 'Cluster-wide Kafka KRaft operator managing telemetry-kafka in observability and on-demand Kafka labs.'
       }
     }
   }
@@ -149,7 +157,7 @@ model {
   commandCenter -[https]-> homelab.clusterCore.k3sServer 'Administers cluster via VIP 192.168.0.239:6443' {
     technology 'kubectl / K8s API'
   }
-  commandCenter -> homelab.clusterCore.keepalived 'Applies Ansible hardening & VRRP config' {
+  commandCenter -> homelab.clusterCore.keepalived 'Applies Ansible hardening, TTM GTT & VRRP config' {
     technology 'Ansible over Ed25519 SSH'
   }
 }
