@@ -49,7 +49,10 @@ model {
         summary 'Turnkey AI gateway (scheduled off beelink-amd) with virtual keys, routing, OTel gen_ai.* traces & Bearer /metrics/.'
         description '''
           Exposed at `https://ai.lab.beavertech.xyz` (replacing retired PoC `inference-failover`):
-          - Routes OpenAI-compatible requests only to `llama-swap` on `beelink-amd`. `default-chat` uses `qwen3-30b-a3b`
+          - Routes OpenAI-compatible requests only to `llama-swap` on `beelink-amd`
+          - `default-chat` uses Qwen3-30B-A3B (Q4_K_M) for general chat. Add `/no_think` to the prompt for direct replies.
+          - `coder` uses Qwen3-Coder-30B-A3B-Instruct (Q4_K_M) for code and tool-assisted tasks. For dependent calls, wait for each result before issuing the next call.
+          - `lfm2` uses LFM2-8B-A1B (Q5_K_M) for fast chat.
           - Manages virtual API keys, budgets, and token tracking in [[homelab.aiPlatform.litellmPg]]
           - Emits OpenTelemetry `gen_ai.*` traces to [[homelab.telemetry.otelAgent]] -> `telemetry-kafka` -> `Tempo`
           - Exposes Bearer-authenticated `/metrics/` scraped directly by [[homelab.telemetry.prometheus]]
