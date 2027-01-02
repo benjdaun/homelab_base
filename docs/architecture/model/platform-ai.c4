@@ -24,13 +24,13 @@ model {
 
       llamaSwap = workload 'llama-swap + llama.cpp Vulkan' {
         #gpu
-        technology 'beelink-amd • 125 GiB model budget • model-sync-v2 • ttl: 900'
+        technology 'beelink-amd • 125 GiB model budget • model-sync-v3 • ttl: 900'
         icon tech:vulkan
         summary 'Resident Qwen3-Embedding-0.6B + on-demand Qwen3-30B-A3B / Qwen3-4B / Gemma-3-4B-it / Qwen3-Coder / LFM2 with 900s idle GTT unload.'
         description '''
           Runs on `beelink-amd` Radeon Vega 8 (`gfx90c`, dynamic `ttm.pages_limit`/`ttm.page_pool_size`
           preserving an `18 GiB` OS floor):
-          - **Model Cache**: `50Gi` nominal `local-path` claim, with a 125 GiB download budget and a 100 GiB node free-space floor for candidate files. The `model-sync-v2` Job verifies SHA-256 before installing each GGUF.
+          - **Model Cache**: `50Gi` nominal `local-path` claim, with a 125 GiB download budget and a 100 GiB node free-space floor for candidate files. The `model-sync-v3` Job verifies SHA-256 before installing each GGUF.
           - **Resident Group**: `Qwen3-Embedding-0.6B` always warm for low-latency RAG embeddings
           - **Hot-Swapped Chat/VLM Group (`ttl: 900`)**: `Qwen3-30B-A3B`, `Qwen3-4B`, `Gemma-3-4B-it`, `Qwen3-Coder-30B-A3B` and `LFM2-8B-A1B` unload after 15m idle. The serving pod requests 16 GiB and is limited to 36 GiB.
         '''
@@ -39,7 +39,7 @@ model {
           gpu_resource 'devic.es/dri-render (/dev/dri/renderD128)'
           resident_model 'Qwen3-Embedding-0.6B'
           swapped_models ['Qwen3-30B-A3B', 'Qwen3-4B', 'Gemma-3-4B-it', 'Qwen3-Coder-30B-A3B', 'LFM2-8B-A1B']
-          cache_pvc '50Gi local-path claim; 125 GiB download budget; SHA-256 model-sync-v2'
+          cache_pvc '50Gi local-path claim; 125 GiB download budget; SHA-256 model-sync-v3'
         }
       }
 
