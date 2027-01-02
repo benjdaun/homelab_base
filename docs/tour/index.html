@@ -604,14 +604,19 @@ kubectl -n observability exec deploy/alert-triage-sink -- \
                 <td>Compact fast dense / instruct models loaded on demand via <code>llama-swap</code> from the node-local model cache</td>
               </tr>
               <tr>
-                <td><code>coder</code> / <code>lfm2</code></td>
+                <td><code>default-chat</code></td>
                 <td><span class="badge badge-amber">Hot-Swap (ttl: 900s)</span></td>
-                <td>Qwen3-Coder-30B-A3B and LFM2-8B-A1B. The serving pod requests 16 GiB and has a 36 GiB limit.</td>
+                <td>Qwen3-30B-A3B (<code>Q4_K_M</code>) for general chat. Add <code>/no_think</code> to the prompt for a direct reply.</td>
               </tr>
               <tr>
-                <td><code>default-chat</code></td>
-                <td><span class="badge badge-blue">Beelink only</span></td>
-                <td>Routes directly to <code>qwen3-30b-a3b</code></td>
+                <td><code>coder</code></td>
+                <td><span class="badge badge-amber">Hot-Swap (ttl: 900s)</span></td>
+                <td>Qwen3-Coder-30B-A3B-Instruct (<code>Q4_K_M</code>) for coding and tool tasks. For dependent calls, wait for each tool result before making the next call.</td>
+              </tr>
+              <tr>
+                <td><code>lfm2</code></td>
+                <td><span class="badge badge-amber">Hot-Swap (ttl: 900s)</span></td>
+                <td>LFM2-8B-A1B (<code>Q5_K_M</code>) for fast chat. Use <code>coder</code> for tool tasks.</td>
               </tr>
             </tbody>
           </table>
@@ -636,12 +641,12 @@ curl -fsSL https://ai.lab.beavertech.xyz/v1/embeddings \
         </div>
 
         <div class="code-block">
-          <div class="code-header"><span>Test /v1/chat/completions (hot-swapped Qwen3-30B-A3B or default-chat)</span><button class="copy-btn" type="button">Copy</button></div>
+          <div class="code-header"><span>Test /v1/chat/completions with default-chat, coder or lfm2</span><button class="copy-btn" type="button">Copy</button></div>
           <pre><code>curl -fsSL https://ai.lab.beavertech.xyz/v1/chat/completions \
   -H "Authorization: Bearer ${LITELLM_API_KEY}" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "qwen3-30b-a3b",
+    "model": "default-chat",
     "messages": [
       {"role": "system", "content": "You are a concise Kubernetes &amp; ISA-95 reliability engineer."},
       {"role": "user", "content": "Explain why Purdue Level 3.5 iDMZ forbids direct ot-cell to it-mes traffic in 2 sentences."}
